@@ -453,9 +453,9 @@
     flex-shrink: 0;
   }
   
-  .entry-title-input {
-    flex: 1;
-    min-width: 120px;
+    .entry-title-input {
+    flex: 1 1 50%;
+    min-width: 80px;
     background: transparent;
     border: none;
     box-shadow: none;
@@ -509,10 +509,10 @@
     padding-top: 8px;
     border-top: 1px dashed var(--line);
   }
-  
-  .entry-meta-row {
+    .entry-meta-row {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 6px;
     width: 100%;
   }
@@ -716,15 +716,21 @@
   
   /* 变量项 */
   .var-item {
-    display: grid;
-    grid-template-columns: 1fr 1fr 44px;
-    gap: 6px;
-    align-items: center;
-    background: var(--paper);
-    border: 1px solid var(--line);
-    padding: 8px;
-    margin-bottom: 8px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 38px 38px;
+  gap: 6px;
+  align-items: center;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 8px;
+  margin-bottom: 8px;
+}
+
+@media (max-width: 380px) {
+  .var-item {
+    grid-template-columns: 1fr 1fr;
   }
+}
   
   .var-item input {
     box-shadow: none;
@@ -1139,6 +1145,198 @@
       font-size: 16px;
     }
   }
+  /* ============ 选择修改：可视化选中状态 ============ */
+.pick-option {
+  position: relative;
+  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+}
+
+.pick-option input {
+  flex-shrink: 0;
+}
+
+.pick-option.selected {
+  background: var(--paper-2) !important;
+  border-color: var(--seal) !important;
+  box-shadow: 3px 3px 0 var(--seal);
+}
+
+.pick-option.selected::after {
+  content: "已选";
+  position: absolute;
+  top: -8px;
+  right: 8px;
+  background: var(--seal);
+  color: var(--paper);
+  font-family: 'Ma Shan Zheng', cursive;
+  font-size: 11px;
+  padding: 2px 8px;
+}
+
+.pick-option-title {
+  font-family: 'ZCOOL XiaoWei', serif;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.pick-option-sub {
+  margin-top: 3px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--ink-dim);
+  line-height: 1.5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pick-count {
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border-left: 3px solid var(--seal);
+  background: rgba(200, 54, 42, 0.08);
+  font-size: 12px;
+  color: var(--ink-dim);
+}
+/* ============ 多角色管理 ============ */
+.character-manager {
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--shadow);
+  padding: 14px;
+  margin-bottom: 18px;
+}
+
+.character-manager-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.character-manager-title {
+  font-family: 'ZCOOL XiaoWei', serif;
+  font-size: 17px;
+}
+
+.character-manager-sub {
+  margin-left: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  color: var(--ink-dim);
+  letter-spacing: 0.15em;
+}
+
+.character-pills {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 2px 10px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.character-pill {
+  flex: 0 0 auto;
+  min-width: 92px;
+  max-width: 150px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow: none;
+  padding: 8px 10px;
+  text-align: left;
+}
+
+.character-pill.active {
+  background: var(--paper-2);
+  border-color: var(--seal);
+  box-shadow: 3px 3px 0 var(--seal);
+  color: var(--seal);
+}
+
+.character-pill-name {
+  display: block;
+  font-family: 'ZCOOL XiaoWei', serif;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.character-pill-meta {
+  display: block;
+  margin-top: 2px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  color: var(--ink-dim);
+}
+
+.character-tools {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.character-tools button {
+  flex: 1;
+  min-width: 92px;
+}
+
+.project-title-input {
+  box-shadow: none;
+  background: var(--paper-2);
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+/* ============ 修复 checkbox / radio 被 appearance:none 干掉的问题 ============ */
+input[type="checkbox"],
+input[type="radio"] {
+  -webkit-appearance: auto;
+  appearance: auto;
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  padding: 0;
+  margin: 0;
+  box-shadow: none;
+  accent-color: var(--seal);
+  flex-shrink: 0;
+}
+
+/* 专门给“是否角色专用”这种选择条用 */
+.check-line {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 8px 0;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  cursor: pointer;
+  position: relative;
+  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+
+.check-line.selected {
+  background: var(--paper-2);
+  border-color: var(--seal);
+  box-shadow: 3px 3px 0 var(--seal);
+}
+
+.check-line .state-badge {
+  margin-left: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--paper);
+  background: var(--seal);
+  padding: 3px 7px;
+  white-space: nowrap;
+}
+
+.check-line:not(.selected) .state-badge {
+  background: var(--line);
+  color: var(--ink-dim);
+}
 </style>
 </head>
 <body>
@@ -1172,13 +1370,94 @@
         <div class="page-title">角色卡</div>
         <div class="page-title-en">CHARACTER CARD</div>
       </div>
-      
-      <div class="ai-bar">
-        <label>一句话生成角色 <span class="en">AI</span></label>
-        <textarea id="aiCardPrompt" rows="2" placeholder="例如：明朝末年的女道士，性格冷淡但内心炽热，用桃木剑驱邪..."></textarea>
-        <button id="aiCardBtn" onclick="aiGenerate('card')">▶ 炼化</button>
-        <div class="ai-hint">AI 会填入姓名、描述、性格、场景、对话示例</div>
+     <div class="character-manager">
+  <!-- 项目 / 卡库管理 -->
+  <div class="character-manager-head">
+    <div class="chapter-num">库</div>
+    <div class="character-manager-title">卡库 / 项目</div>
+    <div class="character-manager-sub" id="projectCount">1 项</div>
+  </div>
+
+  <select id="projectSelect" onchange="switchProject(this.value)" style="margin-bottom:10px;"></select>
+
+  <input
+    class="project-title-input"
+    id="projectTitle"
+    type="text"
+    placeholder="项目名，例如：江湖群像 / 恋爱向双人卡"
+    oninput="saveProjectTitle()"
+  >
+
+  <div class="character-tools">
+    <button type="button" class="small primary" onclick="newProjectFlow()">＋ 新项目</button>
+    <button type="button" class="small" onclick="duplicateCurrentProject()">复制项目</button>
+    <button type="button" class="small ghost" onclick="openProjectTools()">项目工具</button>
+  </div>
+
+  <div style="height:1px; background:var(--line); margin:14px 0;"></div>
+
+  <!-- 共享世界背景 -->
+  <div class="character-manager-head">
+    <div class="chapter-num">世</div>
+    <div class="character-manager-title">共享世界背景</div>
+    <div class="character-manager-sub" id="sharedWorldCount">0 条</div>
+  </div>
+
+  <div id="sharedWorldPreview" style="
+    border:1px dashed var(--line);
+    padding:10px;
+    font-size:12px;
+    line-height:1.6;
+    color:var(--ink-dim);
+    margin-bottom:10px;
+    background:rgba(255,255,255,0.16);
+  ">暂无世界背景。建议先建立世界背景，再创建角色。</div>
+
+  <div class="character-tools">
+  <button type="button" class="small primary" onclick="openSharedWorldbookEditor()">编辑世界背景</button>
+  <button type="button" class="small" onclick="openImportLoreToSharedPicker()">从世界书引入</button>
+  <button type="button" class="small" onclick="aiGenerateSharedWorld()">AI 生成背景</button>
+</div>
+
+<div class="character-tools">
+  <button type="button" class="small gold" onclick="syncSharedWorldToCurrentLorebook()">同步到当前世界书</button>
+
+</div>
+
+  <div style="height:1px; background:var(--line); margin:14px 0;"></div>
+
+  <!-- 当前项目内角色管理 -->
+  <div class="character-manager-head">
+    <div class="chapter-num">角</div>
+    <div class="character-manager-title">角色管理</div>
+    <div class="character-manager-sub" id="characterCount">1 人</div>
+  </div>
+
+  <div class="character-pills" id="characterPills"></div>
+
+  <div class="character-tools">
+    <button type="button" class="small primary" onclick="addCharacter(event)">＋ 新角色</button>
+    <button type="button" class="small" onclick="openCharacterTools()">角色工具</button>
+    <button type="button" class="small ghost" onclick="duplicateCurrentCharacter(event)">复制当前</button>
+    <button type="button" class="small ghost" onclick="deleteCurrentCharacter(event)">删除当前</button>
+  </div>
+
+  <div class="help">
+    一个项目就是一张正在创作的卡。项目内可以有多个角色，也可以先建立共享世界背景，再让角色根据背景生成。
+  </div>
+</div>
+
+ 
+            <div class="ai-bar">
+        <label>生成 / 修改角色 <span class="en">AI</span></label>
+        <textarea id="aiCardPrompt" rows="2" placeholder="填写要求（如：明朝末年女道士... 或：在当前基础上让性格更傲娇一点）"></textarea>
+        <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+          <button id="aiCardBtn" onclick="aiGenerateCardFlow('current')">▶ 全新生成</button>
+          <button id="aiCardEditBtn" style="background: transparent; border: 1px solid var(--paper); color: var(--paper); box-shadow: none;" onclick="aiEditCard()">✨ 润色当前</button>
+        </div>
+        <div class="ai-hint">全新生成会覆盖数据；润色当前会保留未提及的设定。</div>
       </div>
+
       
       <div class="chapter">
         <div class="chapter-head">
@@ -1275,10 +1554,17 @@
       </div>
       
       <div class="ai-bar">
-        <label>生成开场白 <span class="en">AI</span></label>
-        <textarea id="aiGreetPrompt" rows="2" placeholder="例如：月下竹林初次相遇，神秘冷淡"></textarea>
-        <button id="aiGreetBtn" onclick="aiGenerate('greeting')">▶ 生成</button>
-      </div>
+  <label>生成 / 修改开场白 <span class="en">AI</span></label>
+  <textarea id="aiGreetPrompt" rows="2" placeholder="例如：月下竹林初次相遇，神秘冷淡；或输入修改要求"></textarea>
+  
+  <div style="display:flex; gap:8px; margin-bottom:8px;">
+    <button id="aiGreetBtn" onclick="aiGenerate('greeting')">▶ 新增一条</button>
+    <button id="aiFirstGreetEditBtn" style="background: transparent; border: 1px solid var(--paper); color: var(--paper); box-shadow: none;" onclick="aiEditMainGreeting()">✨ 改主开场</button>
+    <button id="aiGreetPickEditBtn" style="background: transparent; border: 1px solid var(--paper); color: var(--paper); box-shadow: none;" onclick="aiEditGreetingsAll()">🎯 选择修改</button>
+  </div>
+  
+  <div class="ai-hint">新增会添加到备选；改主开场只改第一条；选择修改可以指定主开场或任意备选。</div>
+</div>
       
       <div class="chapter">
         <div class="chapter-head">
@@ -1308,10 +1594,16 @@
       </div>
       
       <div class="ai-bar">
-        <label>生成世界书 <span class="en">AI</span></label>
-        <textarea id="aiLorePrompt" rows="2" placeholder="例如：生成相关的师门、法宝、世界观条目"></textarea>
-        <button id="aiLoreBtn" onclick="aiGenerate('lore')">▶ 生成 3-5 条</button>
-      </div>
+  <label>生成 / 修改世界书 <span class="en">AI</span></label>
+  <textarea id="aiLorePrompt" rows="2" placeholder="例如：生成相关的师门、法宝、世界观条目；或输入修改要求"></textarea>
+  
+  <div style="display:flex; gap:8px; margin-bottom:8px;">
+    <button id="aiLoreBtn" onclick="aiGenerateLoreFlow()">▶ 生成 1 条</button>
+    <button id="aiLoreEditBtn" style="background: transparent; border: 1px solid var(--paper); color: var(--paper); box-shadow: none;" onclick="aiEditLorebook()">✨ 选择修改</button>
+  </div>
+  
+  <div class="ai-hint">一次只生成一条世界书。生成前会询问是否设为当前角色专用。</div>
+</div>
       
       <div class="chapter">
         <div class="grid-2">
@@ -1333,7 +1625,7 @@
           <div class="chapter-sub" id="loreCount">0 条</div>
         </div>
         <div class="entry-list" id="loreEntriesList"></div>
-        <button class="add-btn" onclick="addLoreEntry()">＋ 添加条目</button>
+        <button class="add-btn" onclick="addLoreEntryFlow()">＋ 添加条目</button>
       </div>
     </div>
     
@@ -1348,11 +1640,30 @@
         正则脚本随角色卡通过 <code>extensions.regex_scripts</code> 一并导出，导入酒馆后需在「正则」扩展确认启用。
       </div>
       
-      <div class="ai-bar">
-        <label>生成正则 <span class="en">AI</span></label>
-        <textarea id="aiRegexPrompt" rows="2" placeholder="例如：把括号内的动作描写替换为斜体"></textarea>
-        <button id="aiRegexBtn" onclick="aiGenerate('regex')">▶ 生成</button>
-      </div>
+            <div class="ai-bar">
+  <label>生成 / 修改正则 <span class="en">AI</span></label>
+  <textarea id="aiRegexPrompt" rows="2" placeholder="例如：把括号内的动作描写替换为斜体；或输入修改要求"></textarea>
+  
+  <div style="display:flex; gap:8px; margin-bottom:8px;">
+    <button id="aiRegexBtn" onclick="aiGenerate('regex')">▶ 新增脚本</button>
+    <button id="aiRegexEditBtn" style="background: transparent; border: 1px solid var(--paper); color: var(--paper); box-shadow: none;" onclick="aiEditRegexAll()">✨ 选择修改</button>
+  </div>
+  
+  <div class="ai-hint">新增会添加新脚本；选择修改会先让你选具体正则，再按要求修改。</div>
+</div>
+      
+      <div class="ai-bar" style="background: var(--moss); border-color: var(--moss); box-shadow: 4px 4px 0 var(--ink);">
+  <label>生成 / 修改界面美化 <span class="en">AI UI</span></label>
+  <textarea id="aiUiPrompt" rows="2" placeholder="例如：生成一个可爱粉色风格的手机状态栏，显示时间和电量；或输入修改要求"></textarea>
+  
+  <div style="display:flex; gap:8px; margin-bottom:8px;">
+    <button id="aiUiBtn" style="background: var(--ink); color: var(--paper); box-shadow: 2px 2px 0 var(--paper);" onclick="aiGenerate('ui_beautify')">▶ 新增 UI 套装</button>
+    <button id="aiUiEditBtn" style="background: transparent; border: 1px solid var(--paper); color: var(--paper); box-shadow: none;" onclick="aiEditUiBundle()">✨ 选择 UI 修改</button>
+  </div>
+  
+  <div class="ai-hint">新增会自动生成世界书 + 正则；选择修改会先选具体 UI 正则和关联世界书。</div>
+</div>
+
       
       <div class="chapter">
         <div class="chapter-head">
@@ -1372,9 +1683,21 @@
         <div class="page-title-en">VARIABLES</div>
       </div>
       
-      <div class="banner show warn">
+            <div class="banner show warn">
         通过 <code>extensions.variables</code> 导出。酒馆中可用 <code>{{getvar::名称}}</code> 读取、<code>/setvar</code> 设置。
       </div>
+
+      <div class="ai-bar">
+  <label>生成 / 修改扩展变量 <span class="en">AI</span></label>
+  <textarea id="aiVarsPrompt" rows="2" placeholder="例如：生成跑团常用的基础属性；或输入修改要求"></textarea>
+  
+  <div style="display:flex; gap:8px; margin-bottom:8px;">
+    <button id="aiVarsBtn" onclick="aiGenerate('vars')">▶ 新增变量</button>
+    <button id="aiVarsEditBtn" style="background: transparent; border: 1px solid var(--paper); color: var(--paper); box-shadow: none;" onclick="aiEditVarsAll()">✨ 选择修改</button>
+  </div>
+  
+  <div class="ai-hint">新增会继续添加变量；选择修改会先让你选具体变量，再按要求修改。</div>
+</div>
       
       <div class="chapter">
         <div class="chapter-head">
@@ -1447,18 +1770,71 @@
         <div class="page-title-en">EXPORT · CCv3</div>
       </div>
       
-      <div class="banner show">
+            <div class="banner show">
         JSON 文件可直接导入 SillyTavern（角色 → 导入字符卡）。PNG 卡含 ccv3 元数据，直接拖入即可。
       </div>
       
-      <div class="btn-row" style="margin-bottom: 18px;">
-        <button class="primary" onclick="downloadJSON()">⬇ JSON</button>
-        <button class="gold" onclick="downloadPNG()">⬇ PNG 卡</button>
+      <div style="margin-bottom: 18px;">
+        <input type="file" id="customCoverFile" accept="image/*" style="display: none;" onchange="loadCustomCover(this)">
+        <button class="ghost full" onclick="document.getElementById('customCoverFile').click()">🖼️ 设置自定义卡片封面 (可选)</button>
+        <img id="customCoverPreview" style="display:none; width: 100%; max-height: 180px; object-fit: cover; margin-top: 8px; border: 1px solid var(--ink); box-shadow: 3px 3px 0 var(--shadow);">
       </div>
-      <div class="btn-row" style="margin-bottom: 18px;">
-        <button class="ghost" onclick="copyJSON()">⧉ 复制 JSON</button>
-        <button class="ghost" onclick="copyCharaChunk()">⧉ chara b64</button>
-      </div>
+
+      <div class="chapter">
+  <div class="chapter-head">
+    <div class="chapter-num">单</div>
+    <div class="chapter-title">当前角色导出</div>
+    <div class="chapter-sub">CURRENT</div>
+  </div>
+  
+  <div class="banner show">
+    当前导出的是角色管理里选中的角色。JSON / PNG 可直接导入 SillyTavern。
+  </div>
+  
+  <div class="btn-row" style="margin-bottom: 10px;">
+    <button class="primary" onclick="downloadJSON()">⬇ 当前角色 JSON</button>
+    <button class="gold" onclick="downloadPNG()">⬇ 当前角色 PNG</button>
+  </div>
+  
+  <div class="btn-row">
+    <button class="ghost" onclick="copyJSON()">⧉ 复制当前 JSON</button>
+    <button class="ghost" onclick="copyCharaChunk()">⧉ 当前 chara b64</button>
+  </div>
+</div>
+
+<div class="chapter">
+  <div class="chapter-head">
+    <div class="chapter-num">项</div>
+    <div class="chapter-title">项目包导出</div>
+    <div class="chapter-sub">PROJECT</div>
+  </div>
+  
+  <div class="banner show warn">
+    项目包会保存全部角色、项目名、角色顺序等造卡所数据。它用于回到本工具继续编辑，不是直接导入酒馆的角色卡。
+  </div>
+  
+  <div class="btn-row">
+    <button class="primary" onclick="downloadProjectJSON()">⬇ 导出整个项目</button>
+    <button class="ghost" onclick="copyProjectJSON()">⧉ 复制项目 JSON</button>
+  </div>
+</div>
+
+<div class="chapter">
+  <div class="chapter-head">
+    <div class="chapter-num">群</div>
+    <div class="chapter-title">合成群像卡</div>
+    <div class="chapter-sub">GROUP CARD</div>
+  </div>
+  
+  <div class="banner show warn">
+    群像卡会把所有角色合成一张可导入酒馆的角色卡。适合多 NPC、宿舍、组织、家庭、群像恋爱等玩法。
+  </div>
+  
+  <div class="btn-row">
+    <button class="gold" onclick="downloadGroupJSON()">⬇ 群像卡 JSON</button>
+    <button class="ghost" onclick="copyGroupJSON()">⧉ 复制群像卡</button>
+  </div>
+</div>
       
       <div class="out-tabs">
         <div class="out-tab active" onclick="switchOutput('json', this)">完整 JSON</div>
@@ -1546,15 +1922,24 @@
           </select>
         </div>
         
-        <div class="field">
-          <label>模型</label>
-          <input type="text" id="apiModel" placeholder="claude-sonnet-4-20250514">
+                <div class="field">
+          <label style="display: flex; justify-content: space-between; align-items: center;">
+            模型
+            <button class="ghost small" onclick="fetchModels()" style="min-height: 24px; padding: 2px 8px; font-size: 10px; margin: 0; box-shadow: none;">🔄 自动获取</button>
+          </label>
+          <input type="text" id="apiModel" list="modelDataList" placeholder="点击右侧获取或手动输入">
+          <datalist id="modelDataList"></datalist>
         </div>
+
         
-        <div class="field">
-          <label>API 端点</label>
+                <div class="field">
+          <label style="display: flex; justify-content: space-between; align-items: center;">
+            API 端点
+            <button class="ghost small" onclick="autoFixEndpoint()" style="min-height: 24px; padding: 2px 8px; font-size: 10px; margin: 0; box-shadow: none;">🪄 自动补全后缀</button>
+          </label>
           <input type="text" id="apiEndpoint" placeholder="https://...">
         </div>
+
         
         <div class="field">
           <label>API 密钥</label>
@@ -1684,22 +2069,375 @@ const PROVIDERS = {
 
 const K = {
   card: 'tavernM_card',
+  project: 'tavernM_project',
+  workspace: 'tavernM_workspace',
   apiPresets: 'tavernM_apiPresets',
   apiCurrent: 'tavernM_apiCurrent',
   prompts: 'tavernM_prompts'
 };
 
-let card = {
-  name: '', nickname: '', creator: '', character_version: '1.0',
-  tags: [], description: '', personality: '', scenario: '',
-  mes_example: '', system_prompt: '', post_history_instructions: '',
-  creator_notes: '', first_mes: '', alternate_greetings: [],
-  lorebook: { name: '', scan_depth: 2, token_budget: 2048, recursive_scanning: false, entries: [] },
-  regex_scripts: [], variables: []
+function makeId(prefix = 'id') {
+  return `${prefix}_${Date.now()}_${Math.random().toString(16).slice(2)}`;
+}
+
+function createEmptyCard(name = '') {
+  return {
+    id: makeId('char'),
+    name: name || '',
+    nickname: '',
+    creator: '',
+    character_version: '1.0',
+    tags: [],
+    description: '',
+    personality: '',
+    scenario: '',
+    mes_example: '',
+    system_prompt: '',
+    post_history_instructions: '',
+    creator_notes: '',
+    first_mes: '',
+    alternate_greetings: [],
+    lorebook: {
+      name: '',
+      scan_depth: 2,
+      token_budget: 2048,
+      recursive_scanning: false,
+      entries: []
+    },
+    regex_scripts: [],
+    variables: []
+  };
+}
+
+let workspace = null;
+let project = null;
+let card = createEmptyCard();
+
+const load = (k, d) => {
+  try {
+    return JSON.parse(localStorage.getItem(k)) ?? d;
+  } catch {
+    return d;
+  }
 };
 
-const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
-const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+function save(k, v) {
+  localStorage.setItem(k, JSON.stringify(v));
+  
+  // 兼容旧逻辑：原来很多地方只 save(K.card, card)
+  // 现在如果保存的是当前角色，也顺手保存整个项目
+  if (k === K.card && project && v === card) {
+    saveProject();
+  }
+}
+
+function clonePlain(obj) {
+  return JSON.parse(JSON.stringify(obj || {}));
+}
+
+function createEmptyProject(title = '未命名项目') {
+  const first = createEmptyCard('');
+  
+  return {
+    spec: 'tavern_atelier_project_v1',
+    id: makeId('project'),
+    title: title || '未命名项目',
+    mode: 'multi',
+    activeCharacterId: first.id,
+    characters: [first],
+    relations: [],
+    shared: {
+      worldbook: {
+        name: '共享世界背景',
+        scan_depth: 2,
+        token_budget: 2048,
+        recursive_scanning: false,
+        entries: []
+      },
+      regex_scripts: [],
+      variables: []
+    },
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  };
+}
+
+function createProjectFromCard(oldCard) {
+  const c = {
+    ...createEmptyCard(),
+    ...(oldCard || {})
+  };
+  
+  c.id = c.id || makeId('char');
+  c.lorebook = c.lorebook || {
+    name: '',
+    scan_depth: 2,
+    token_budget: 2048,
+    recursive_scanning: false,
+    entries: []
+  };
+  c.regex_scripts = c.regex_scripts || [];
+  c.variables = c.variables || [];
+  c.alternate_greetings = c.alternate_greetings || [];
+  
+  return {
+    spec: 'tavern_atelier_project_v1',
+    id: makeId('project'),
+    title: c.name ? `${c.name} 项目` : '未命名项目',
+    mode: 'multi',
+    activeCharacterId: c.id,
+    characters: [c],
+    relations: [],
+    shared: {
+      worldbook: {
+        name: '共享世界背景',
+        scan_depth: 2,
+        token_budget: 2048,
+        recursive_scanning: false,
+        entries: []
+      },
+      regex_scripts: [],
+      variables: []
+    },
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  };
+}
+
+function normalizeProject(p) {
+  if (!p) p = createEmptyProject();
+  
+  p.id = p.id || makeId('project');
+  p.spec = p.spec || 'tavern_atelier_project_v1';
+  p.title = p.title || '未命名项目';
+  p.mode = p.mode || 'multi';
+  
+  if (!Array.isArray(p.characters)) p.characters = [];
+  if (!p.characters.length) p.characters.push(createEmptyCard(''));
+  
+  p.characters.forEach((c, i) => {
+    c.id = c.id || makeId('char');
+    c.name = c.name || (i === 0 ? '' : `角色${i + 1}`);
+    c.lorebook = c.lorebook || {
+      name: '',
+      scan_depth: 2,
+      token_budget: 2048,
+      recursive_scanning: false,
+      entries: []
+    };
+    c.regex_scripts = c.regex_scripts || [];
+    c.variables = c.variables || [];
+    c.alternate_greetings = c.alternate_greetings || [];
+  });
+  
+  if (!p.activeCharacterId || !p.characters.some(c => c.id === p.activeCharacterId)) {
+    p.activeCharacterId = p.characters[0].id;
+  }
+  
+  p.shared = p.shared || {};
+  p.shared.worldbook = p.shared.worldbook || {
+    name: '共享世界背景',
+    scan_depth: 2,
+    token_budget: 2048,
+    recursive_scanning: false,
+    entries: []
+  };
+  p.shared.worldbook.entries = p.shared.worldbook.entries || [];
+  p.shared.regex_scripts = p.shared.regex_scripts || [];
+p.shared.variables = p.shared.variables || [];
+
+// 项目普通世界书：不是角色专用的世界书都放这里，切换角色不会消失
+p.commonLorebook = p.commonLorebook || {
+  name: '项目普通世界书',
+  scan_depth: 2,
+  token_budget: 2048,
+  recursive_scanning: false,
+  entries: []
+};
+
+p.commonLorebook.entries = Array.isArray(p.commonLorebook.entries) ?
+  p.commonLorebook.entries :
+  [];
+
+// 只迁移一次：把旧版本里误存在角色身上的“普通世界书”搬到项目普通世界书
+if (!p._ordinaryLoreMigratedToCommon) {
+  const seen = new Set(p.commonLorebook.entries.map(entrySignature));
+  
+  p.characters.forEach(c => {
+    c.lorebook = c.lorebook || { entries: [] };
+    c.lorebook.entries = c.lorebook.entries || [];
+    
+    const keepInCharacter = [];
+    
+    c.lorebook.entries.forEach(e => {
+      const isCharacterOnly = !!e.extensions?.character_only;
+      const isSharedSynced = e.extensions?.source === 'shared_worldbook';
+      
+      // 角色专用、从共享背景同步来的，继续留在角色身上
+      if (isCharacterOnly || isSharedSynced) {
+        keepInCharacter.push(e);
+        return;
+      }
+      
+      // 普通世界书搬到项目普通世界书
+      const moved = {
+        ...e,
+        extensions: {
+          ...stripCharacterOnlyFlags(e.extensions || {}),
+          scope: 'project_common'
+        }
+      };
+      
+      const sig = entrySignature(moved);
+      
+      if (!seen.has(sig)) {
+        p.commonLorebook.entries.push(moved);
+        seen.add(sig);
+      }
+    });
+    
+    c.lorebook.entries = keepInCharacter;
+  });
+  
+  p._ordinaryLoreMigratedToCommon = true;
+}
+
+p.relations = p.relations || [];
+
+return p;
+}
+
+function initProject() {
+  const savedWorkspace = load(K.workspace, null);
+  
+  if (savedWorkspace && Array.isArray(savedWorkspace.projects) && savedWorkspace.projects.length) {
+    workspace = savedWorkspace;
+    
+    workspace.projects = workspace.projects.map(normalizeProject);
+    
+    if (!workspace.activeProjectId || !workspace.projects.some(p => p.id === workspace.activeProjectId)) {
+      workspace.activeProjectId = workspace.projects[0].id;
+    }
+    
+    project = workspace.projects.find(p => p.id === workspace.activeProjectId);
+  } else {
+    const savedProject = load(K.project, null);
+    
+    if (savedProject && Array.isArray(savedProject.characters) && savedProject.characters.length) {
+      project = normalizeProject(savedProject);
+    } else {
+      const oldCard = load(K.card, null);
+      project = createProjectFromCard(oldCard || createEmptyCard());
+    }
+    
+    workspace = {
+      spec: 'tavern_atelier_workspace_v1',
+      activeProjectId: project.id,
+      projects: [project],
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+    
+    saveWorkspace();
+  }
+  
+  project = normalizeProject(project);
+  card = getActiveCharacter();
+  
+  localStorage.setItem(K.card, JSON.stringify(card));
+  localStorage.setItem(K.project, JSON.stringify(project));
+}
+
+function getActiveCharacter() {
+  if (!project || !Array.isArray(project.characters) || !project.characters.length) {
+    project = createEmptyProject();
+  }
+  
+  let c = project.characters.find(x => x.id === project.activeCharacterId);
+  
+  if (!c) {
+    c = project.characters[0];
+    project.activeCharacterId = c.id;
+  }
+  
+  return c;
+}
+
+function saveWorkspace() {
+  if (!workspace) return;
+  
+  workspace.updatedAt = new Date().toISOString();
+  
+  if (project) {
+    const idx = workspace.projects.findIndex(p => p.id === project.id);
+    
+    if (idx >= 0) {
+      workspace.projects[idx] = project;
+    } else {
+      workspace.projects.push(project);
+    }
+    
+    workspace.activeProjectId = project.id;
+  }
+  
+  localStorage.setItem(K.workspace, JSON.stringify(workspace));
+}
+
+function saveProject() {
+  if (!project) return;
+  
+  project.updatedAt = new Date().toISOString();
+  
+  if (workspace) {
+    const idx = workspace.projects.findIndex(p => p.id === project.id);
+    
+    if (idx >= 0) {
+      workspace.projects[idx] = project;
+    } else {
+      workspace.projects.push(project);
+    }
+    
+    workspace.activeProjectId = project.id;
+    saveWorkspace();
+  }
+  
+  localStorage.setItem(K.project, JSON.stringify(project));
+  
+  if (card) {
+    localStorage.setItem(K.card, JSON.stringify(card));
+  }
+}
+
+function getSharedWorldbook() {
+  if (!project) initProject();
+  
+  project.shared = project.shared || {};
+  project.shared.worldbook = project.shared.worldbook || {
+    name: '共享世界背景',
+    scan_depth: 2,
+    token_budget: 2048,
+    recursive_scanning: false,
+    entries: []
+  };
+  project.shared.worldbook.entries = project.shared.worldbook.entries || [];
+  
+  return project.shared.worldbook;
+}
+// ====================================================
+// 通用安全转义工具
+const esc = s => String(s ?? '').replace(/[&<>]/g, c => ({
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;'
+} [c]));
+
+const escAttr = s => String(s ?? '')
+  .replace(/"/g, '&quot;')
+  .replace(/[<>&]/g, c => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;'
+  } [c]));
 
 // ====================================================
 // 页面切换
@@ -1722,8 +2460,17 @@ function goPage(name, btn) {
   document.getElementById('fab').classList.toggle('show', name === 'preview');
   
   if (name === 'preview') renderPreview();
-  if (name === 'export') renderJSON();
-  if (name === 'presets') renderPromptPresets();
+  if (name === 'export') {
+  try {
+    renderJSON();
+  } catch (err) {
+    console.error(err);
+    modal('导出预览生成失败', `<p>${esc(err.message || err)}</p>`, [
+      { label: '关闭' }
+    ]);
+  }
+}
+if (name === 'presets') renderPromptPresets();
   if (name === 'api') renderAPIPresets();
 }
 
@@ -1761,6 +2508,12 @@ function closeModal() { document.getElementById('modal').classList.remove('show'
 
 function showBanner(id, msg, type) {
   const b = document.getElementById(id);
+  
+  if (!b) {
+    showTinyNotice?.(msg);
+    return;
+  }
+  
   b.textContent = msg;
   b.className = `banner show ${type || ''}`;
   setTimeout(() => b.classList.remove('show'), 5000);
@@ -1769,14 +2522,22 @@ function showBanner(id, msg, type) {
 // ====================================================
 // 卡片数据
 function loadCard() {
-  card = load(K.card, card);
+  initProject();
+  
+  card = getActiveCharacter();
   
   const ids = {
-    charName: 'name', charNickname: 'nickname', charCreator: 'creator',
-    charVersion: 'character_version', charDescription: 'description',
-    charPersonality: 'personality', charScenario: 'scenario',
-    charMesExample: 'mes_example', charSystemPrompt: 'system_prompt',
-    charPostHistory: 'post_history_instructions', charCreatorNotes: 'creator_notes',
+    charName: 'name',
+    charNickname: 'nickname',
+    charCreator: 'creator',
+    charVersion: 'character_version',
+    charDescription: 'description',
+    charPersonality: 'personality',
+    charScenario: 'scenario',
+    charMesExample: 'mes_example',
+    charSystemPrompt: 'system_prompt',
+    charPostHistory: 'post_history_instructions',
+    charCreatorNotes: 'creator_notes',
     firstMes: 'first_mes'
   };
   
@@ -1789,6 +2550,7 @@ function loadCard() {
   document.getElementById('loreName').value = card.lorebook?.name || '';
   document.getElementById('loreScanDepth').value = card.lorebook?.scan_depth || 2;
   
+  renderCharacterManager();
   renderAltGreetings();
   renderLoreEntries();
   renderRegex();
@@ -1796,11 +2558,18 @@ function loadCard() {
 }
 
 function saveCard() {
+  if (!project) initProject();
+  if (!card) card = getActiveCharacter();
+  
   card.name = document.getElementById('charName').value;
   card.nickname = document.getElementById('charNickname').value;
   card.creator = document.getElementById('charCreator').value;
   card.character_version = document.getElementById('charVersion').value;
-  card.tags = document.getElementById('charTags').value.split(',').map(t => t.trim()).filter(Boolean);
+  card.tags = document.getElementById('charTags').value
+    .split(',')
+    .map(t => t.trim())
+    .filter(Boolean);
+  
   card.description = document.getElementById('charDescription').value;
   card.personality = document.getElementById('charPersonality').value;
   card.scenario = document.getElementById('charScenario').value;
@@ -1809,15 +2578,1442 @@ function saveCard() {
   card.post_history_instructions = document.getElementById('charPostHistory').value;
   card.creator_notes = document.getElementById('charCreatorNotes').value;
   card.first_mes = document.getElementById('firstMes').value;
+  
+  card.lorebook = card.lorebook || {
+    name: '',
+    scan_depth: 2,
+    token_budget: 2048,
+    recursive_scanning: false,
+    entries: []
+  };
+  
   card.lorebook.name = document.getElementById('loreName').value;
   card.lorebook.scan_depth = parseInt(document.getElementById('loreScanDepth').value) || 2;
   
   save(K.card, card);
+  saveProject();
+  
+  if (document.getElementById('page-card')?.classList.contains('active')) {
+  renderCharacterManager();
+}
+}
+// ====================================================
+// 多角色管理
+
+function ensureProjectReady() {
+  if (!project) initProject();
+
+  if (!project.characters || !Array.isArray(project.characters)) {
+    project.characters = [];
+  }
+
+  if (!project.characters.length) {
+    const first = createEmptyCard('');
+    project.characters.push(first);
+    project.activeCharacterId = first.id;
+  }
+
+  card = getActiveCharacter();
 }
 
-const esc = s => String(s || '').replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-const escAttr = s => String(s || '').replace(/"/g, '&quot;').replace(/[<>&]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function renderCharacterManager() {
+  if (!project || !workspace) return;
+  
+  renderProjectManager();
+  renderSharedWorldSummary();
+  
+  const countEl = document.getElementById('characterCount');
+  const list = document.getElementById('characterPills');
+  
+  if (!countEl || !list) return;
+  
+  countEl.textContent = `${project.characters.length} 人`;
+  
+  list.innerHTML = project.characters.map((c, i) => {
+    const active = c.id === project.activeCharacterId;
+    const displayName = c.name || `未命名${i + 1}`;
+    const meta = [
+      c.nickname || '',
+      c.tags?.[0] || ''
+    ].filter(Boolean).join(' · ') || `角色 ${i + 1}`;
+    
+    return `
+      <button type="button" class="character-pill ${active ? 'active' : ''}" data-char-id="${escAttr(c.id)}">
+        <span class="character-pill-name">${esc(displayName)}</span>
+        <span class="character-pill-meta">${esc(meta)}</span>
+      </button>
+    `;
+  }).join('');
+  
+  list.querySelectorAll('[data-char-id]').forEach(btn => {
+    btn.onclick = () => switchCharacter(btn.dataset.charId);
+  });
+}
 
+// ====================================================
+// 卡库 / 项目管理
+
+function renderProjectManager() {
+  const select = document.getElementById('projectSelect');
+  const titleInput = document.getElementById('projectTitle');
+  const countEl = document.getElementById('projectCount');
+  
+  if (!select || !titleInput || !countEl || !workspace) return;
+  
+  countEl.textContent = `${workspace.projects.length} 项`;
+  
+  select.innerHTML = workspace.projects.map(p => {
+    const charCount = p.characters?.length || 0;
+    return `<option value="${escAttr(p.id)}" ${p.id === project.id ? 'selected' : ''}>
+      ${esc(p.title || '未命名项目')} · ${charCount} 人
+    </option>`;
+  }).join('');
+  
+  titleInput.value = project.title || '';
+}
+
+function switchProject(projectId) {
+  if (!workspace || !projectId || projectId === project.id) return;
+  
+  saveCard();
+  
+  const next = workspace.projects.find(p => p.id === projectId);
+  if (!next) return;
+  
+  project = normalizeProject(next);
+  workspace.activeProjectId = project.id;
+  card = getActiveCharacter();
+  
+  saveProject();
+  loadCard();
+  
+  showTinyNotice(`已切换到「${project.title || '未命名项目'}」`);
+}
+
+function saveProjectTitle() {
+  ensureProjectReady();
+  
+  const el = document.getElementById('projectTitle');
+  project.title = el?.value || '未命名项目';
+  
+  saveProject();
+  renderProjectManager();
+}
+
+function newProjectFlow() {
+  if (!workspace) initProject();
+  
+  const box = document.createElement('div');
+  box.innerHTML = `
+    <div class="field">
+      <label>新项目名</label>
+      <input id="newProjectName" type="text" placeholder="例如：赛博修仙群像卡">
+    </div>
+
+    <label style="display:flex; gap:8px; align-items:center; margin-top:8px;">
+      <input id="newProjectOpenWorld" type="checkbox" checked style="width:auto; box-shadow:none;">
+      <span>创建后立刻编辑世界背景</span>
+    </label>
+
+    <p style="font-size:12px; color:var(--ink-dim); line-height:1.7; margin-top:10px;">
+      新建项目不会删除当前项目。你可以随时在上方项目下拉框切换回来。
+    </p>
+  `;
+  
+  modal('新建项目', box, [
+    { label: '取消' },
+    {
+      label: '创建',
+      primary: true,
+      onClick: () => {
+        saveCard();
+        
+        const name = document.getElementById('newProjectName').value.trim() || '未命名项目';
+        const openWorld = document.getElementById('newProjectOpenWorld').checked;
+        
+        const p = createEmptyProject(name);
+        
+        workspace.projects.push(p);
+        workspace.activeProjectId = p.id;
+        
+        project = p;
+        card = getActiveCharacter();
+        
+        saveProject();
+        loadCard();
+        
+        showTinyNotice('已新建项目');
+        
+        if (openWorld) {
+          setTimeout(() => openSharedWorldbookEditor(), 100);
+        }
+      }
+    }
+  ]);
+  
+  setTimeout(() => document.getElementById('newProjectName')?.focus(), 60);
+}
+
+function duplicateCurrentProject() {
+  ensureProjectReady();
+  saveCard();
+  
+  const copy = clonePlain(project);
+  copy.id = makeId('project');
+  copy.title = `${project.title || '未命名项目'} 副本`;
+  copy.createdAt = new Date().toISOString();
+  copy.updatedAt = new Date().toISOString();
+  
+  copy.characters.forEach(c => {
+    c.id = makeId('char');
+  });
+  
+  copy.activeCharacterId = copy.characters[0]?.id || '';
+  
+  workspace.projects.push(copy);
+  workspace.activeProjectId = copy.id;
+  
+  project = normalizeProject(copy);
+  card = getActiveCharacter();
+  
+  saveProject();
+  loadCard();
+  
+  showTinyNotice('已复制项目');
+}
+
+function deleteCurrentProject() {
+  if (!workspace || workspace.projects.length <= 1) {
+    return modal('不能删除', '<p>至少要保留一个项目。</p>', [
+      { label: '知道了' }
+    ]);
+  }
+  
+  const name = project.title || '未命名项目';
+  
+  modal('删除当前项目？', `<p>将删除「${esc(name)}」以及其中所有角色。此操作无法撤销。</p>`, [
+    { label: '取消' },
+    {
+      label: '删除',
+      primary: true,
+      onClick: () => {
+        const idx = workspace.projects.findIndex(p => p.id === project.id);
+        
+        workspace.projects = workspace.projects.filter(p => p.id !== project.id);
+        
+        const next = workspace.projects[Math.max(0, idx - 1)] || workspace.projects[0];
+        
+        workspace.activeProjectId = next.id;
+        project = normalizeProject(next);
+        card = getActiveCharacter();
+        
+        saveProject();
+        loadCard();
+        
+        showTinyNotice('已删除项目');
+      }
+    }
+  ]);
+}
+
+function openProjectTools() {
+  ensureProjectReady();
+  
+  const body = `
+    <p style="font-size:13px; color:var(--ink-dim); line-height:1.7; margin-bottom:12px;">
+      当前项目：<strong>${esc(project.title || '未命名项目')}</strong><br>
+      角色数：${project.characters.length} 人
+    </p>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <button type="button" onclick="closeModal(); newProjectFlow()">新建项目</button>
+      <button type="button" onclick="closeModal(); duplicateCurrentProject()">复制项目</button>
+
+      <button type="button" onclick="closeModal(); openSharedWorldbookEditor()">编辑世界背景</button>
+<button type="button" onclick="closeModal(); openImportLoreToSharedPicker()">从世界书引入</button>
+
+<button type="button" onclick="closeModal(); aiGenerateSharedWorld()">AI 生成背景</button>
+<button type="button" class="ghost" onclick="closeModal(); goPage('lorebook')">去当前世界书</button>
+
+      <button type="button" class="ghost" onclick="closeModal(); goPage('export')">导出项目</button>
+      <button type="button" class="ghost" onclick="closeModal(); renderProjectManager()">刷新列表</button>
+      <button type="button" class="ghost" onclick="closeModal(); repairWrongCharacterOnlyFlags()">修复错误标记</button>
+    </div>
+
+    <div style="margin-top:12px;">
+      <button type="button" class="ghost full" onclick="closeModal(); deleteCurrentProject()">删除当前项目</button>
+    </div>
+  `;
+  
+  modal('项目工具', body, [
+    { label: '关闭' }
+  ]);
+}
+
+// ====================================================
+// 共享世界背景
+
+function renderSharedWorldSummary() {
+  const book = getSharedWorldbook();
+  
+  const countEl = document.getElementById('sharedWorldCount');
+  const preview = document.getElementById('sharedWorldPreview');
+  
+  if (!countEl || !preview) return;
+  
+  const entries = book.entries || [];
+  countEl.textContent = `${entries.length} 条`;
+  
+  if (!entries.length) {
+    preview.textContent = '暂无世界背景。建议先建立世界背景，再创建角色。';
+    return;
+  }
+  
+  preview.innerHTML = entries.slice(0, 3).map((e, i) => {
+    return `<div style="margin-bottom:6px;">
+      <strong>${esc(e.comment || e.name || `背景${i + 1}`)}</strong><br>
+      <span>${esc(String(e.content || '').slice(0, 80))}${String(e.content || '').length > 80 ? '…' : ''}</span>
+    </div>`;
+  }).join('') + (entries.length > 3 ? `<div style="font-family:'JetBrains Mono'; font-size:10px;">还有 ${entries.length - 3} 条...</div>` : '');
+}
+
+function isSameSharedWorldEntry(sourceEntry) {
+  const book = getSharedWorldbook();
+  const sourceId = String(sourceEntry.id || '');
+  
+  return (book.entries || []).some(e => {
+    const sameSourceId =
+      sourceId &&
+      e.extensions &&
+      String(e.extensions.sourceLoreId || '') === sourceId;
+    
+    const sameContent =
+      String(e.comment || e.name || '') === String(sourceEntry.comment || sourceEntry.name || '') &&
+      String(e.content || '') === String(sourceEntry.content || '');
+    
+    return sameSourceId || sameContent;
+  });
+}
+
+function openImportLoreToSharedPicker() {
+  saveCard();
+  
+  const sourceEntries = card.lorebook?.entries || [];
+  
+  if (!sourceEntries.length) {
+    return modal('没有可引入的世界书', `
+      <p>当前角色的世界书还是空的。你可以先去「世界书」页面添加条目，再回来选择性引入共享世界背景。</p>
+    `, [
+      { label: '知道了' },
+      { label: '去世界书', primary: true, onClick: () => goPage('lorebook') }
+    ]);
+  }
+  
+  const box = document.createElement('div');
+  
+  box.innerHTML = `
+    <p style="font-size:13px; color:var(--ink-dim); line-height:1.7; margin-bottom:10px;">
+      勾选你想共享到「项目世界背景」里的条目。没勾选的不会被引入。
+    </p>
+
+    <div class="pick-count" id="importLorePickCount">已选择 0 条</div>
+    <div class="banner err" id="importLorePickWarn" style="display:none; margin-bottom:10px;">请至少选择一条世界书。</div>
+
+    <div style="display:flex; flex-direction:column; gap:8px; max-height:46vh; overflow:auto; padding-right:4px;">
+      ${sourceEntries.map((e, i) => {
+        const existed = isSameSharedWorldEntry(e);
+
+        return `
+          <label class="pick-option ${existed ? 'selected' : ''}" data-import-row="${i}" style="
+            display:flex;
+            align-items:flex-start;
+            gap:10px;
+            padding:10px;
+            border:1px solid ${existed ? 'var(--line)' : 'var(--seal)'};
+            background:${existed ? 'rgba(0,0,0,0.03)' : 'var(--paper)'};
+            margin:0;
+            cursor:${existed ? 'not-allowed' : 'pointer'};
+            opacity:${existed ? '0.55' : '1'};
+          ">
+            <input
+              type="checkbox"
+              class="importLorePick"
+              value="${i}"
+              ${existed ? 'disabled' : ''}
+              style="width:auto; margin-top:3px; box-shadow:none;"
+            >
+
+            <div style="flex:1; min-width:0;">
+              <div class="pick-option-title">
+                ${esc(e.comment || e.name || `世界书 ${i + 1}`)}
+                ${existed ? ' · 已在共享背景中' : ''}
+              </div>
+              <div class="pick-option-sub">
+                关键词：${esc((e.keys || []).join(', ') || '无')}
+              </div>
+              <div style="font-size:12px; color:var(--ink-dim); line-height:1.6; margin-top:5px;">
+                ${esc(String(e.content || '').slice(0, 120))}${String(e.content || '').length > 120 ? '…' : ''}
+              </div>
+            </div>
+          </label>
+        `;
+      }).join('')}
+    </div>
+
+    <div class="btn-row" style="margin-top:10px;">
+      <button type="button" class="ghost small" id="importLoreSelectAll">全选可引入</button>
+      <button type="button" class="ghost small" id="importLoreClearAll">清空</button>
+    </div>
+  `;
+  
+  function getSelectedImportLore() {
+    return [...box.querySelectorAll('.importLorePick:checked')]
+      .map(el => parseInt(el.value))
+      .filter(n => Number.isInteger(n));
+  }
+  
+  function updateImportLoreVisual() {
+    const selected = getSelectedImportLore();
+    const count = box.querySelector('#importLorePickCount');
+    const warn = box.querySelector('#importLorePickWarn');
+    
+    box.querySelectorAll('[data-import-row]').forEach(row => {
+      const input = row.querySelector('.importLorePick');
+      row.classList.toggle('selected', !!input?.checked);
+    });
+    
+    if (count) count.textContent = `已选择 ${selected.length} 条`;
+    if (warn && selected.length) warn.style.display = 'none';
+  }
+  
+  modal('从当前世界书引入共享背景', box, [
+    { label: '取消' },
+    {
+      label: '引入选中',
+      primary: true,
+      close: false,
+      onClick: () => {
+        const selected = getSelectedImportLore();
+        const warn = box.querySelector('#importLorePickWarn');
+        
+        if (!selected.length) {
+          if (warn) warn.style.display = 'block';
+          return;
+        }
+        
+        const result = importSelectedLoreToSharedWorld(selected);
+        
+        modal('引入完成', `
+          <p>已引入 <strong>${result.added}</strong> 条到共享世界背景。</p>
+          ${result.skipped ? `<p>有 ${result.skipped} 条已存在，已自动跳过。</p>` : ''}
+        `, [
+          { label: '查看共享背景', primary: true, onClick: () => openSharedWorldbookEditor() },
+          { label: '关闭' }
+        ]);
+      }
+    }
+  ]);
+  
+  setTimeout(() => {
+    box.addEventListener('change', updateImportLoreVisual);
+    
+    const allBtn = document.getElementById('importLoreSelectAll');
+    const clearBtn = document.getElementById('importLoreClearAll');
+    
+    if (allBtn) {
+      allBtn.onclick = () => {
+        box.querySelectorAll('.importLorePick:not(:disabled)').forEach(el => {
+          el.checked = true;
+        });
+        updateImportLoreVisual();
+      };
+    }
+    
+    if (clearBtn) {
+      clearBtn.onclick = () => {
+        box.querySelectorAll('.importLorePick').forEach(el => {
+          el.checked = false;
+        });
+        updateImportLoreVisual();
+      };
+    }
+    
+    updateImportLoreVisual();
+  }, 0);
+}
+
+function importSelectedLoreToSharedWorld(indices) {
+  const book = getSharedWorldbook();
+  const sourceEntries = card.lorebook?.entries || [];
+  
+  let added = 0;
+  let skipped = 0;
+  
+  indices.forEach(i => {
+    const source = sourceEntries[i];
+    if (!source) return;
+    
+    if (isSameSharedWorldEntry(source)) {
+      skipped++;
+      return;
+    }
+    
+    book.entries.push({
+      id: Date.now() + Math.random(),
+      keys: Array.isArray(source.keys) ? [...source.keys] : [],
+      content: source.content || '',
+      comment: source.comment || source.name || `共享背景 ${book.entries.length + 1}`,
+      enabled: source.enabled !== false,
+      insertion_order: source.insertion_order ?? 50,
+      case_sensitive: !!source.case_sensitive,
+      use_regex: !!source.use_regex,
+      constant: true,
+      position: 'before_char',
+      extensions: {
+  ...stripCharacterOnlyFlags(source.extensions || {}),
+  source: 'current_character_lorebook',
+  sourceLoreId: source.id || '',
+  sourceCharacterId: card.id || '',
+  sourceCharacterName: card.name || ''
+}
+    });
+    
+    added++;
+  });
+  
+  saveProject();
+  renderSharedWorldSummary();
+  
+  return { added, skipped };
+}
+
+function openSharedWorldbookEditor() {
+  const book = getSharedWorldbook();
+  const entries = book.entries || [];
+  
+  const body = document.createElement('div');
+  
+  body.innerHTML = `
+    <p style="font-size:13px; color:var(--ink-dim); line-height:1.7; margin-bottom:12px;">
+      这里写的是整个项目共用的世界背景。新建角色或 AI 生成角色时，可以勾选这些背景作为依据。
+    </p>
+
+    <div id="sharedWorldEditorList">
+      ${entries.length ? entries.map((e, i) => `
+        <div class="entry" style="margin-bottom:10px;">
+          <div class="entry-head">
+            <div class="entry-num">世 ${String(i + 1).padStart(2, '0')}</div>
+            <input class="entry-title-input" value="${escAttr(e.comment || e.name || '')}" placeholder="背景名"
+              onchange="updateSharedWorldEntry(${i}, 'comment', this.value)">
+            <button class="icon-btn danger" onclick="delSharedWorldEntry(${i})">×</button>
+          </div>
+
+          <div class="entry-body">
+            <label style="font-size:11px;">关键词 <span class="en">逗号分隔</span></label>
+            <input type="text" value="${escAttr((e.keys || []).join(', '))}" placeholder="时代, 地点, 势力"
+              onchange="updateSharedWorldKeys(${i}, this.value)">
+
+            <label style="font-size:11px;">内容</label>
+            <textarea rows="5" placeholder="世界背景、规则、时代、地点、势力..." onchange="updateSharedWorldEntry(${i}, 'content', this.value)">${esc(e.content || '')}</textarea>
+          </div>
+        </div>
+      `).join('') : `<div style="padding:20px; border:2px dashed var(--line); color:var(--ink-dim); text-align:center;">暂无共享世界背景</div>`}
+    </div>
+
+    <button type="button" class="add-btn" onclick="addSharedWorldEntry()">＋ 添加世界背景</button>
+  `;
+  
+  modal('共享世界背景', body, [
+    { label: '关闭' }
+  ]);
+}
+
+function addSharedWorldEntry() {
+  const book = getSharedWorldbook();
+  
+  book.entries.push({
+    id: Date.now() + Math.random(),
+    keys: [],
+    content: '',
+    comment: '新世界背景',
+    enabled: true,
+    insertion_order: 50,
+    case_sensitive: false,
+    use_regex: false,
+    constant: true,
+    position: 'before_char',
+    extensions: {}
+  });
+  
+  saveProject();
+  renderSharedWorldSummary();
+  openSharedWorldbookEditor();
+}
+
+function updateSharedWorldEntry(i, field, value) {
+  const book = getSharedWorldbook();
+  
+  if (!book.entries[i]) return;
+  
+  book.entries[i][field] = value;
+  saveProject();
+  renderSharedWorldSummary();
+}
+
+function updateSharedWorldKeys(i, value) {
+  const book = getSharedWorldbook();
+  
+  if (!book.entries[i]) return;
+  
+  book.entries[i].keys = value.split(',').map(x => x.trim()).filter(Boolean);
+  saveProject();
+  renderSharedWorldSummary();
+}
+
+function delSharedWorldEntry(i) {
+  const book = getSharedWorldbook();
+  
+  if (!book.entries[i]) return;
+  
+  book.entries.splice(i, 1);
+  saveProject();
+  renderSharedWorldSummary();
+  openSharedWorldbookEditor();
+}
+
+function formatWorldEntries(entries) {
+  if (!entries || !entries.length) return '无';
+  
+  return entries.map((e, i) => {
+    return `【世界背景 ${i + 1}：${e.comment || e.name || '未命名'}】
+关键词：${(e.keys || []).join('、') || '无'}
+内容：
+${e.content || '空'}`;
+  }).join('\n\n---\n\n');
+}
+
+function entrySignature(e) {
+  return [
+    String(e.comment || e.name || '').trim(),
+    String(e.content || '').trim(),
+    (e.keys || []).join(',')
+  ].join('::');
+}
+
+function stripCharacterOnlyFlags(ext = {}) {
+  const clean = { ...(ext || {}) };
+  
+  delete clean.character_only;
+  delete clean.ownerCharacterId;
+  delete clean.ownerCharacterName;
+  delete clean.ownerMode;
+  delete clean.included_in_group_card;
+  delete clean.group_owner_character;
+  
+  return clean;
+}
+
+function ensureCardLorebook() {
+  card.lorebook = card.lorebook || {
+    name: '',
+    scan_depth: 2,
+    token_budget: 2048,
+    recursive_scanning: false,
+    entries: []
+  };
+  
+  card.lorebook.entries = card.lorebook.entries || [];
+  return card.lorebook;
+}
+
+function getProjectCommonLorebook() {
+  if (!project) initProject();
+  
+  project.commonLorebook = project.commonLorebook || {
+    name: '项目普通世界书',
+    scan_depth: 2,
+    token_budget: 2048,
+    recursive_scanning: false,
+    entries: []
+  };
+  
+  project.commonLorebook.entries = project.commonLorebook.entries || [];
+  
+  return project.commonLorebook;
+}
+
+function getVisibleLoreRows() {
+  const commonBook = getProjectCommonLorebook();
+  const charBook = ensureCardLorebook();
+  
+  return [
+    ...(commonBook.entries || []).map((entry, index) => ({
+      scope: 'common',
+      index,
+      entry
+    })),
+    ...(charBook.entries || []).map((entry, index) => ({
+      scope: 'character',
+      index,
+      entry
+    }))
+  ];
+}
+
+function getLoreBookByScope(scope) {
+  return scope === 'common' ?
+    getProjectCommonLorebook() :
+    ensureCardLorebook();
+}
+
+function getLoreEntryByScope(scope, index) {
+  const book = getLoreBookByScope(scope);
+  return book.entries?.[index] || null;
+}
+
+function saveLoreChange() {
+  saveProject();
+  localStorage.setItem(K.card, JSON.stringify(card));
+}
+
+function makeSharedEntryForLore(e, idx = 0) {
+  const sharedId = e.id || makeId('shared_world');
+  
+  if (!e.id) e.id = sharedId;
+  
+  return {
+    id: makeId('lore_from_shared'),
+    keys: Array.isArray(e.keys) ?
+      [...e.keys] :
+      String(e.keys || '').split(',').map(k => k.trim()).filter(Boolean),
+    content: e.content || '',
+    comment: `[共享] ${e.comment || e.name || `世界背景${idx + 1}`}`,
+    enabled: e.enabled !== false,
+    insertion_order: e.insertion_order ?? 50,
+    case_sensitive: !!e.case_sensitive,
+    use_regex: !!e.use_regex,
+    constant: true,
+    position: e.position || 'before_char',
+    extensions: {
+      ...stripCharacterOnlyFlags(e.extensions || {}),
+      source: 'shared_worldbook',
+      shared_world_id: sharedId
+    },
+    selective: e.selective !== false,
+    secondary_keys: e.secondary_keys || [],
+    priority: e.priority ?? 10
+  };
+}
+
+function syncOneSharedWorldToCurrentLorebook(sharedEntry) {
+  ensureProjectReady();
+  saveCard();
+  
+  const lorebook = ensureCardLorebook();
+  const loreEntry = makeSharedEntryForLore(sharedEntry, 0);
+  const sharedId = loreEntry.extensions.shared_world_id;
+  
+  const oldIndex = lorebook.entries.findIndex(x =>
+    String(x.extensions?.shared_world_id || '') === String(sharedId)
+  );
+  
+  if (oldIndex >= 0) {
+    const oldId = lorebook.entries[oldIndex].id;
+    
+    lorebook.entries[oldIndex] = {
+      ...lorebook.entries[oldIndex],
+      ...loreEntry,
+      id: oldId
+    };
+    
+    showTinyNotice('已更新这一条共享背景');
+  } else {
+    lorebook.entries.push(loreEntry);
+    showTinyNotice('已同步这一条到当前世界书');
+  }
+  
+  save(K.card, card);
+  saveProject();
+  loadCard();
+  
+  return true;
+}
+
+function syncSharedWorldToCurrentLorebook(silent = false) {
+  ensureProjectReady();
+  saveCard();
+  
+  const sharedBook = getSharedWorldbook();
+  const sharedEntries = sharedBook.entries || [];
+  
+  if (!sharedEntries.length) {
+    if (!silent) {
+      modal('暂无共享世界背景', '<p>当前项目还没有共享世界背景，无法同步。</p>', [
+        { label: '知道了' }
+      ]);
+    }
+    return { added: 0, updated: 0 };
+  }
+  
+  const lorebook = ensureCardLorebook();
+  const existingSignatures = new Set(lorebook.entries.map(entrySignature));
+  
+  let added = 0;
+  let updated = 0;
+  
+  sharedEntries.forEach((e, i) => {
+    const loreEntry = makeSharedEntryForLore(e, i);
+    const sharedId = loreEntry.extensions.shared_world_id;
+    
+    const oldIndex = lorebook.entries.findIndex(x =>
+      String(x.extensions?.shared_world_id || '') === String(sharedId)
+    );
+    
+    if (oldIndex >= 0) {
+      const oldId = lorebook.entries[oldIndex].id;
+      
+      lorebook.entries[oldIndex] = {
+        ...lorebook.entries[oldIndex],
+        ...loreEntry,
+        id: oldId
+      };
+      
+      updated++;
+      return;
+    }
+    
+    const sig = entrySignature(loreEntry);
+    
+    if (!existingSignatures.has(sig)) {
+      lorebook.entries.push(loreEntry);
+      existingSignatures.add(sig);
+      added++;
+    }
+  });
+  
+  save(K.card, card);
+  saveProject();
+  
+  if (!silent) {
+    loadCard();
+    modal('同步完成', `<p>已新增 ${added} 条，更新 ${updated} 条到当前角色世界书。</p>`, [
+      { label: '好的' }
+    ]);
+  } else {
+    renderLoreEntries();
+  }
+  
+  return { added, updated };
+}
+
+function importCurrentLorebookToSharedWorld() {
+  ensureProjectReady();
+  saveCard();
+  
+  const loreEntries = card.lorebook?.entries || [];
+  
+  if (!loreEntries.length) {
+    return modal('当前世界书为空', '<p>当前角色世界书里还没有条目，无法引入共享背景。</p>', [
+      { label: '知道了' }
+    ]);
+  }
+  
+  const sharedBook = getSharedWorldbook();
+  const existingSignatures = new Set((sharedBook.entries || []).map(entrySignature));
+  
+  let added = 0;
+  
+  loreEntries.forEach((e, i) => {
+    // 已经是从共享世界背景同步来的，就不要再倒回去重复导入
+    if (e.extensions?.source === 'shared_worldbook') return;
+    
+    const next = {
+      id: makeId('shared_from_lore'),
+      keys: Array.isArray(e.keys) ?
+        e.keys :
+        String(e.keys || '').split(',').map(k => k.trim()).filter(Boolean),
+      content: e.content || '',
+      comment: e.comment || e.name || `来自世界书${i + 1}`,
+      enabled: e.enabled !== false,
+      insertion_order: e.insertion_order ?? 50,
+      case_sensitive: !!e.case_sensitive,
+      use_regex: !!e.use_regex,
+      constant: true,
+      position: 'before_char',
+      extensions: {
+        ...(e.extensions || {}),
+        source: 'character_lorebook',
+        from_character_id: card.id,
+        from_character_name: card.name || '',
+        original_lore_id: e.id || ''
+      }
+    };
+    
+    const sig = entrySignature(next);
+    
+    if (!existingSignatures.has(sig)) {
+      sharedBook.entries.push(next);
+      existingSignatures.add(sig);
+      added++;
+    }
+  });
+  
+  saveProject();
+  renderSharedWorldSummary();
+  
+  modal('引入完成', `<p>已从当前角色世界书引入 ${added} 条到共享世界背景。</p>`, [
+    { label: '查看共享背景', primary: true, onClick: () => openSharedWorldbookEditor() },
+    { label: '关闭' }
+  ]);
+}
+
+function aiGenerateSharedWorld() {
+  const cfg = load(K.apiCurrent, null) || getAPIConfig();
+  
+  if (!cfg) {
+    return modal('请先配置 API', '<p>前往「接口」配置 AI 后再使用。</p>', [
+      { label: '取消' },
+      { label: '去配置', primary: true, onClick: () => goPage('api') }
+    ]);
+  }
+  
+  const inp = document.createElement('textarea');
+  inp.rows = 4;
+  inp.placeholder = '例如：赛博修仙世界，城市由宗门和财阀共同掌控，灵气通过芯片接入...';
+  inp.style.width = '100%';
+  
+  modal('AI 生成共享世界背景', inp, [
+    { label: '取消' },
+    {
+      label: '生成',
+      primary: true,
+      close: false,
+      onClick: async () => {
+        const req = inp.value.trim();
+        if (!req) return;
+        
+        const btn = document.querySelector('#modalActions .primary');
+        const old = btn.textContent;
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner"></span>生成中...';
+        
+        try {
+          const prompt = `你是 SillyTavern 世界书作者。请根据用户要求，生成适合整个角色项目共用的世界背景条目。
+
+项目名：${project.title || '未命名项目'}
+用户要求：
+${req}
+
+请严格返回一个 JSON 对象：
+{
+  "comment": "背景条目名",
+  "keys": ["关键词1", "关键词2"],
+  "content": "世界背景内容，包含时代、规则、地点、势力、禁忌等。"
+}
+
+要求：
+1. 只生成 1 条共享世界背景。
+2. 必须紧扣用户本次要求， 不要扩展成多条。
+3. 内容 100 - 300 字。
+4. 适合后续生成多个角色。
+5. 不要 Markdown， 不要解释`;
+          
+          const result = await callAPI(cfg, prompt, 4000);
+          const data = parseAIJSON(result);
+const e = Array.isArray(data) ? data[0] : data;
+
+if (!e || typeof e !== 'object') {
+  throw new Error('AI 返回的共享世界背景不是有效对象。');
+}
+
+const book = getSharedWorldbook();
+
+const newSharedEntry = {
+  id: Date.now() + Math.random(),
+  keys: Array.isArray(e.keys) ?
+    e.keys :
+    String(e.keys || '').split(',').map(k => k.trim()).filter(Boolean),
+  content: e.content || '',
+  comment: e.comment || e.name || '世界背景',
+  enabled: true,
+  insertion_order: 50,
+  case_sensitive: false,
+  use_regex: false,
+  constant: true,
+  position: 'before_char',
+  extensions: {}
+};
+
+book.entries.push(newSharedEntry);
+
+saveProject();
+renderSharedWorldSummary();
+
+modal('生成完成', `
+  <p>已按你的要求新增 1 条共享世界背景：<strong>${esc(newSharedEntry.comment || '世界背景')}</strong></p>
+  <p style="font-size:12px; color:var(--ink-dim); line-height:1.7;">
+    现在只新增到共享背景里，不会自动把所有共享背景同步进当前角色世界书。
+  </p>
+`, [
+  {
+    label: '同步这一条',
+    primary: true,
+    onClick: () => {
+      syncOneSharedWorldToCurrentLorebook(newSharedEntry);
+      goPage('lorebook');
+    }
+  },
+  { label: '查看共享背景', onClick: () => openSharedWorldbookEditor() },
+  { label: '关闭' }
+]);
+          
+        } catch (err) {
+          console.error(err);
+          modal('生成失败', `<p>${esc(err.message || err)}</p>`, [
+            { label: '关闭' }
+          ]);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = old;
+        }
+      }
+    }
+  ]);
+}
+
+function switchCharacter(id) {
+  ensureProjectReady();
+
+  if (!id || id === project.activeCharacterId) return;
+
+  saveCard();
+
+  project.activeCharacterId = id;
+  card = getActiveCharacter();
+
+  saveProject();
+  loadCard();
+
+  showTinyNotice(`已切换到「${card.name || '未命名角色'}」`);
+}
+
+function addCharacter(e) {
+  if (e) e.preventDefault();
+
+  ensureProjectReady();
+  saveCard();
+
+  const book = getSharedWorldbook();
+  const entries = book.entries || [];
+
+  const box = document.createElement('div');
+
+  box.innerHTML = `
+    <div class="field">
+      <label>角色名 <span class="en">可空</span></label>
+      <input id="newCharName" type="text" placeholder="例如：白庭轲 / 江迟 / 苏暖暖">
+    </div>
+
+    <div class="field">
+      <label>额外要求</label>
+      <textarea id="newCharReq" rows="4" placeholder="例如：温柔男二、药师、和当前主角有旧识、表面冷淡实际很会照顾人..."></textarea>
+    </div>
+
+    <div class="field">
+      <label>是否参考共享世界背景</label>
+      ${
+        entries.length
+          ? `<div style="display:flex; flex-direction:column; gap:8px; max-height:26vh; overflow:auto;">
+              ${entries.map((w, i) => `
+                <label class="pick-option selected" style="
+                  display:flex;
+                  gap:10px;
+                  padding:10px;
+                  border:1px solid var(--seal);
+                  background:var(--paper-2);
+                  margin:0;
+                  cursor:pointer;
+                  position:relative;
+                ">
+                  <input type="checkbox" class="newCharWorldPick" value="${i}" checked style="width:auto; box-shadow:none; margin-top:3px;">
+                  <div style="flex:1; min-width:0;">
+                    <div class="pick-option-title">${esc(w.comment || w.name || `世界背景${i + 1}`)}</div>
+                    <div class="pick-option-sub">${esc(String(w.content || '').slice(0, 80))}</div>
+                  </div>
+                </label>
+              `).join('')}
+            </div>`
+          : `<div style="padding:12px; border:1px dashed var(--line); color:var(--ink-dim); font-size:12px; line-height:1.6;">
+              当前项目还没有共享世界背景。可以先创建空白角色，也可以稍后去「共享世界背景」里补。
+            </div>`
+      }
+    </div>
+
+    <p style="font-size:12px; color:var(--ink-dim); line-height:1.7;">
+      空白创建只建立角色壳；AI 生成会使用：做卡预设 + 勾选的世界背景 + 你的额外要求。
+    </p>
+  `;
+
+  modal('新建角色', box, [
+    {
+      label: '空白创建',
+      onClick: () => {
+        const name = document.getElementById('newCharName').value.trim();
+        createBlankCharacter(name);
+      }
+    },
+    {
+      label: 'AI 生成',
+      primary: true,
+      close: false,
+      onClick: async () => {
+        await createCharacterByAI(box);
+      }
+    }
+  ]);
+}
+
+function createBlankCharacter(name = '') {
+  ensureProjectReady();
+  saveCard();
+  
+  const next = createEmptyCard(name || `角色${project.characters.length + 1}`);
+  next.creator = card.creator || '';
+  next.character_version = card.character_version || '1.0';
+  
+  project.characters.push(next);
+  project.activeCharacterId = next.id;
+  card = next;
+  
+  saveProject();
+  loadCard();
+  
+  showTinyNotice('已新增角色');
+}
+
+async function createCharacterByAI(box) {
+  const cfg = load(K.apiCurrent, null) || getAPIConfig();
+  
+  if (!cfg) {
+    return modal('请先配置 API', '<p>前往「接口」配置 AI 后再使用。</p>', [
+      { label: '取消' },
+      { label: '去配置', primary: true, onClick: () => goPage('api') }
+    ]);
+  }
+  
+  const name = box.querySelector('#newCharName')?.value.trim() || '';
+  const req = box.querySelector('#newCharReq')?.value.trim() || '';
+  
+  const book = getSharedWorldbook();
+  const checked = [...box.querySelectorAll('.newCharWorldPick:checked')]
+    .map(el => parseInt(el.value))
+    .filter(n => Number.isInteger(n));
+  
+  const selectedWorld = checked.map(i => book.entries[i]).filter(Boolean);
+  
+  const btn = document.querySelector('#modalActions .primary');
+  const old = btn.textContent;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>生成中...';
+  
+  try {
+    const promptMap = activePresetPrompts || DEFAULT_PROMPTS;
+    const basePrompt = promptMap.card || DEFAULT_PROMPTS.card;
+    
+    const prompt = `${basePrompt}
+
+【当前项目】
+${project.title || '未命名项目'}
+
+【共享世界背景】
+${formatWorldEntries(selectedWorld)}
+
+【新角色要求】
+角色名：${name || '由 AI 根据设定生成'}
+额外要求：
+${req || '请根据世界背景生成适合该项目的新角色。'}
+
+请注意：
+1. 角色必须符合共享世界背景。
+2. 不要和已有角色完全重复。
+3. 如果世界背景包含势力、规则、时代，请让角色自然嵌入其中。
+4. 严格返回角色卡 JSON，不要 Markdown。`;
+    
+    const result = await callAPI(cfg, prompt, 5000);
+    const data = parseAIJSON(result);
+    
+    const next = createEmptyCard(data.name || name || `角色${project.characters.length + 1}`);
+    
+    Object.assign(next, {
+      name: data.name || name || '',
+      nickname: data.nickname || '',
+      tags: data.tags || [],
+      description: data.description || '',
+      personality: data.personality || '',
+      scenario: data.scenario || '',
+      first_mes: data.first_mes || '',
+      mes_example: data.mes_example || '',
+      creator: card.creator || '',
+      character_version: card.character_version || '1.0'
+    });
+    
+    // 记录这个角色参考过哪些共享世界背景，方便以后追溯
+    next.world_refs = selectedWorld.map(w => ({
+      id: w.id,
+      comment: w.comment || w.name || ''
+    }));
+    
+    project.characters.push(next);
+    project.activeCharacterId = next.id;
+    card = next;
+    
+    saveProject();
+    loadCard();
+    
+    modal('生成完成', `<p>已生成角色：<strong>${esc(next.name || '未命名角色')}</strong></p>`, [
+      { label: '好的' }
+    ]);
+    
+  } catch (err) {
+    console.error(err);
+    modal('生成失败', `<p>${esc(err.message || err)}</p>`, [
+      { label: '关闭' }
+    ]);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = old;
+  }
+}
+
+function duplicateCurrentCharacter(e) {
+  if (e) e.preventDefault();
+
+  try {
+    ensureProjectReady();
+
+    saveCard();
+
+    const copy = clonePlain(card);
+    copy.id = makeId('char');
+    copy.name = `${card.name || '未命名角色'} 副本`;
+
+    project.characters.push(copy);
+    project.activeCharacterId = copy.id;
+    card = copy;
+
+    saveProject();
+    loadCard();
+
+    showTinyNotice('已复制当前角色');
+
+  } catch (err) {
+    console.error(err);
+    modal('复制失败', `<p>${esc(err.message || err)}</p>`, [
+      { label: '关闭' }
+    ]);
+  }
+}
+
+function deleteCurrentCharacter(e) {
+  if (e) e.preventDefault();
+
+  ensureProjectReady();
+
+  if (project.characters.length <= 1) {
+    return modal('不能删除', '<p>至少要保留一个角色。</p>', [
+      { label: '知道了' }
+    ]);
+  }
+
+  const name = card.name || '未命名角色';
+
+  modal('删除当前角色？', `<p>将删除「${esc(name)}」，此操作无法撤销。</p>`, [
+    { label: '取消' },
+    {
+      label: '删除',
+      primary: true,
+      onClick: () => {
+        const idx = project.characters.findIndex(c => c.id === project.activeCharacterId);
+
+        project.characters = project.characters.filter(c => c.id !== project.activeCharacterId);
+
+        const next = project.characters[Math.max(0, idx - 1)] || project.characters[0];
+
+        project.activeCharacterId = next.id;
+        card = next;
+
+        saveProject();
+        loadCard();
+
+        showTinyNotice('已删除角色');
+      }
+    }
+  ]);
+}
+
+function moveCurrentCharacter(dir) {
+  ensureProjectReady();
+
+  const idx = project.characters.findIndex(c => c.id === project.activeCharacterId);
+  const nextIdx = idx + dir;
+
+  if (idx < 0 || nextIdx < 0 || nextIdx >= project.characters.length) {
+    showTinyNotice('已经到边界了');
+    return;
+  }
+
+  const arr = project.characters;
+  [arr[idx], arr[nextIdx]] = [arr[nextIdx], arr[idx]];
+
+  saveProject();
+  renderCharacterManager();
+
+  showTinyNotice(dir < 0 ? '已前移' : '已后移');
+}
+
+function renameCurrentCharacter() {
+  ensureProjectReady();
+
+  const inp = document.createElement('input');
+  inp.type = 'text';
+  inp.value = card.name || '';
+  inp.placeholder = '输入角色名';
+  inp.style.width = '100%';
+
+  modal('重命名当前角色', inp, [
+    { label: '取消' },
+    {
+      label: '保存',
+      primary: true,
+      onClick: () => {
+        const name = inp.value.trim();
+        card.name = name;
+
+        const el = document.getElementById('charName');
+        if (el) el.value = name;
+
+        saveCard();
+        renderCharacterManager();
+        showTinyNotice('已重命名');
+      }
+    }
+  ]);
+
+  setTimeout(() => inp.focus(), 50);
+}
+
+function clearCurrentCharacterContent() {
+  ensureProjectReady();
+
+  modal('清空当前角色内容？', '<p>只清空当前角色，不影响其他角色。角色会保留在列表里。</p>', [
+    { label: '取消' },
+    {
+      label: '清空',
+      primary: true,
+      onClick: () => {
+        const keep = {
+          id: card.id,
+          creator: card.creator,
+          character_version: card.character_version
+        };
+
+        Object.assign(card, createEmptyCard(''), keep);
+
+        saveProject();
+        loadCard();
+
+        showTinyNotice('已清空当前角色');
+      }
+    }
+  ]);
+}
+
+function openCharacterTools() {
+  ensureProjectReady();
+
+  const body = `
+    <p style="font-size:13px; color:var(--ink-dim); line-height:1.7; margin-bottom:12px;">
+      当前角色：<strong>${esc(card.name || '未命名角色')}</strong>
+    </p>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <button type="button" onclick="closeModal(); renameCurrentCharacter()">重命名</button>
+      <button type="button" onclick="closeModal(); aiEditCard()">AI 修改</button>
+
+      <button type="button" onclick="closeModal(); moveCurrentCharacter(-1)">前移</button>
+      <button type="button" onclick="closeModal(); moveCurrentCharacter(1)">后移</button>
+
+      <button type="button" onclick="closeModal(); duplicateCurrentCharacter()">复制角色</button>
+      <button type="button" onclick="closeModal(); clearCurrentCharacterContent()">清空内容</button>
+
+      <button type="button" class="ghost" onclick="closeModal(); goPage('greetings')">编辑开场白</button>
+      <button type="button" class="ghost" onclick="closeModal(); goPage('preview')">预览当前</button>
+    </div>
+
+    <div style="margin-top:12px;">
+      <button type="button" class="ghost full" onclick="closeModal(); deleteCurrentCharacter()">删除当前角色</button>
+    </div>
+  `;
+
+  modal('角色工具', body, [
+    { label: '关闭' }
+  ]);
+}
+
+function showTinyNotice(text) {
+  const old = document.getElementById('tinyNotice');
+  if (old) old.remove();
+
+  const div = document.createElement('div');
+  div.id = 'tinyNotice';
+  div.textContent = text;
+  div.style.cssText = `
+    position: fixed;
+    left: 50%;
+    bottom: calc(92px + var(--bottom-safe));
+    transform: translateX(-50%);
+    z-index: 999;
+    background: var(--ink);
+    color: var(--paper);
+    border: 1px solid var(--paper);
+    box-shadow: 3px 3px 0 var(--seal);
+    padding: 8px 14px;
+    font-size: 13px;
+    font-family: 'ZCOOL XiaoWei', serif;
+    pointer-events: none;
+  `;
+
+  document.body.appendChild(div);
+
+  setTimeout(() => {
+    div.style.opacity = '0';
+    div.style.transition = 'opacity 0.2s';
+  }, 1200);
+
+  setTimeout(() => div.remove(), 1500);
+}
+
+function bindCheckLineVisual(box, inputId, onText = '角色专用', offText = '普通') {
+  const input = box.querySelector(`#${inputId}`);
+  if (!input) return;
+  
+  const line = input.closest('.check-line');
+  if (!line) return;
+  
+  const badge = line.querySelector('.state-badge');
+  
+  const update = () => {
+    line.classList.toggle('selected', input.checked);
+    if (badge) badge.textContent = input.checked ? onText : offText;
+  };
+  
+  input.addEventListener('change', update);
+  line.addEventListener('click', () => {
+    setTimeout(update, 0);
+  });
+  
+  update();
+}
 // ====================================================
 // 备选开场白
 function renderAltGreetings() {
@@ -1835,10 +4031,12 @@ function renderAltGreetings() {
         <div style="flex:1;"></div>
         <div class="entry-actions">
           <button class="icon-btn" onclick="moveAltGreet(${i}, -1)">↑</button>
-          <button class="icon-btn" onclick="moveAltGreet(${i}, 1)">↓</button>
+                    <button class="icon-btn" onclick="moveAltGreet(${i}, 1)">↓</button>
+          <button class="icon-btn" onclick="aiEditEntry('greet', ${i})" style="color: var(--seal); border-color: var(--seal);">✨</button>
           <button class="icon-btn danger" onclick="delAltGreet(${i})">×</button>
         </div>
       </div>
+
       <textarea rows="4" onchange="updateAltGreet(${i}, this.value)" placeholder="备选开场白...">${esc(g)}</textarea>
     `;
     list.appendChild(div);
@@ -1863,90 +4061,314 @@ function moveAltGreet(i, dir) {
 
 // ====================================================
 // 世界书
+
+function getCurrentCharLabel() {
+  return card?.name || '当前角色';
+}
+
+function makeLoreTitleWithOwner(title, ownerName) {
+  const cleanTitle = String(title || '').trim() || '新条目';
+  const cleanOwner = String(ownerName || '').trim() || '当前角色';
+  
+  if (cleanTitle.startsWith(`[${cleanOwner}]`) || cleanTitle.startsWith(`${cleanOwner} ·`)) {
+    return cleanTitle;
+  }
+  
+  return `[${cleanOwner}] ${cleanTitle}`;
+}
+
+function createLoreEntryBase(options = {}) {
+  const ownerName = getCurrentCharLabel();
+  const isCharacterOnly = !!options.characterOnly;
+  
+  const rawTitle = options.comment || options.name || '新条目';
+  
+  return {
+    id: Date.now() + Math.random(),
+    keys: options.keys || [],
+    content: options.content || '',
+    comment: isCharacterOnly ? makeLoreTitleWithOwner(rawTitle, ownerName) : rawTitle,
+    enabled: options.enabled !== false,
+    insertion_order: options.insertion_order ?? 100,
+    case_sensitive: !!options.case_sensitive,
+    use_regex: !!options.use_regex,
+    constant: !!options.constant,
+    position: options.position || 'after_char',
+    extensions: {
+      ...(options.extensions || {}),
+      character_only: isCharacterOnly,
+      ownerCharacterId: isCharacterOnly ? card.id : '',
+      ownerCharacterName: isCharacterOnly ? ownerName : '',
+      ownerMode: isCharacterOnly ? 'character_only' : 'normal'
+    }
+  };
+}
+
+function isLoreCharacterOnly(entry) {
+  return !!entry?.extensions?.character_only;
+}
+
+function getLoreOwnerName(entry) {
+  return entry?.extensions?.ownerCharacterName || card?.name || '当前角色';
+}
+
 function renderLoreEntries() {
   const list = document.getElementById('loreEntriesList');
   list.innerHTML = '';
-  const arr = card.lorebook?.entries || [];
-  document.getElementById('loreCount').textContent = `${arr.length} 条`;
   
-  arr.forEach((e, i) => {
+  const rows = getVisibleLoreRows();
+  
+  document.getElementById('loreCount').textContent = `${rows.length} 条`;
+  
+  rows.forEach((row, showIndex) => {
+    const e = row.entry;
+    const scope = row.scope;
+    const realIndex = row.index;
+    
+    const isCommon = scope === 'common';
+    const isCharacterOnly = isLoreCharacterOnly(e);
+    
     const div = document.createElement('div');
     div.className = 'entry';
+    
     div.innerHTML = `
       <div class="entry-head">
-        <div class="entry-num">${String(i+1).padStart(2,'0')}</div>
-        <input type="text" class="entry-title-input" value="${escAttr(e.comment || e.name || '')}" placeholder="条目名" onchange="updateLore(${i}, 'comment', this.value)">
+        <div class="entry-num">${String(showIndex + 1).padStart(2, '0')}</div>
+
+        <input
+          type="text"
+          class="entry-title-input"
+          value="${escAttr(e.comment || e.name || '')}"
+          placeholder="条目名"
+          onchange="updateLoreScoped('${scope}', ${realIndex}, 'comment', this.value)"
+        >
+
+        ${
+          isCommon
+            ? `<span style="
+                font-family:'JetBrains Mono', monospace;
+                font-size:9px;
+                color:var(--paper);
+                background:var(--moss);
+                padding:3px 7px;
+                white-space:nowrap;
+              ">项目普通</span>`
+            : ''
+        }
+
+        ${
+          isCharacterOnly
+            ? `<span style="
+                font-family:'JetBrains Mono', monospace;
+                font-size:9px;
+                color:var(--paper);
+                background:var(--seal);
+                padding:3px 7px;
+                white-space:nowrap;
+              ">角色专用</span>`
+            : ''
+        }
+
         <div class="entry-actions">
-          <button class="toggle-pill ${e.enabled !== false ? 'on' : ''}" onclick="toggleLore(${i})">${e.enabled !== false ? 'ON' : 'OFF'}</button>
+          <button class="toggle-pill ${e.enabled !== false ? 'on' : ''}" onclick="toggleLoreScoped('${scope}', ${realIndex})">
+            ${e.enabled !== false ? 'ON' : 'OFF'}
+          </button>
         </div>
       </div>
+
       <div class="entry-body">
         <div>
           <label style="font-size:11px; margin-bottom:4px;">关键词 <span class="en">逗号分隔</span></label>
-          <input type="text" value="${escAttr((e.keys || []).join(', '))}" onchange="updateLoreKeys(${i}, this.value)" placeholder="关键词1, 关键词2">
+          <input
+            type="text"
+            value="${escAttr((e.keys || []).join(', '))}"
+            onchange="updateLoreKeysScoped('${scope}', ${realIndex}, this.value)"
+            placeholder="关键词1, 关键词2"
+          >
         </div>
+
         <div>
           <label style="font-size:11px; margin-bottom:4px;">内容</label>
-          <textarea rows="3" onchange="updateLore(${i}, 'content', this.value)" placeholder="触发时插入到 AI 的内容">${esc(e.content || '')}</textarea>
+          <textarea
+            rows="3"
+            onchange="updateLoreScoped('${scope}', ${realIndex}, 'content', this.value)"
+            placeholder="触发时插入到 AI 的内容"
+          >${esc(e.content || '')}</textarea>
         </div>
+
         <div class="entry-meta">
           <div class="entry-meta-row">
             <label>顺序</label>
-            <input type="number" value="${e.insertion_order ?? 100}" onchange="updateLore(${i}, 'insertion_order', parseInt(this.value))">
+            <input
+              type="number"
+              value="${e.insertion_order ?? 100}"
+              onchange="updateLoreScoped('${scope}', ${realIndex}, 'insertion_order', parseInt(this.value))"
+            >
+
             <label>位置</label>
-            <select onchange="updateLore(${i}, 'position', this.value)">
+            <select onchange="updateLoreScoped('${scope}', ${realIndex}, 'position', this.value)">
               <option value="before_char" ${e.position === 'before_char' ? 'selected' : ''}>角色前</option>
               <option value="after_char" ${(e.position || 'after_char') === 'after_char' ? 'selected' : ''}>角色后</option>
             </select>
           </div>
+
           <div style="display:flex; gap:6px; flex-wrap:wrap; width:100%;">
-            <button class="toggle-pill ${e.constant ? 'on' : ''}" onclick="toggleLoreField(${i}, 'constant')">常驻</button>
-            <button class="toggle-pill ${e.case_sensitive ? 'on' : ''}" onclick="toggleLoreField(${i}, 'case_sensitive')">大小写</button>
-            <button class="toggle-pill ${e.use_regex ? 'on' : ''}" onclick="toggleLoreField(${i}, 'use_regex')">正则</button>
-            <button class="icon-btn danger" onclick="delLore(${i})" style="margin-left:auto;">删除</button>
+            <button class="toggle-pill ${e.constant ? 'on' : ''}" onclick="toggleLoreFieldScoped('${scope}', ${realIndex}, 'constant')">常驻</button>
+            <button class="toggle-pill ${e.case_sensitive ? 'on' : ''}" onclick="toggleLoreFieldScoped('${scope}', ${realIndex}, 'case_sensitive')">大小写</button>
+            <button class="toggle-pill ${e.use_regex ? 'on' : ''}" onclick="toggleLoreFieldScoped('${scope}', ${realIndex}, 'use_regex')">正则</button>
+
+            <div style="margin-left:auto; display:flex; gap:6px;">
+              <button class="icon-btn" onclick="aiEditLorebook()" style="color: var(--seal); border-color: var(--seal);">✨修改</button>
+              <button class="icon-btn danger" onclick="delLoreScoped('${scope}', ${realIndex})">删除</button>
+            </div>
           </div>
         </div>
       </div>
     `;
+    
     list.appendChild(div);
   });
 }
 
-function addLoreEntry() {
-  card.lorebook = card.lorebook || { entries: [] };
-  card.lorebook.entries = card.lorebook.entries || [];
-  card.lorebook.entries.push({
-    id: Date.now(), keys: [], content: '', comment: '新条目',
-    enabled: true, insertion_order: 100, case_sensitive: false,
-    use_regex: false, constant: false, position: 'after_char', extensions: {}
-  });
-  save(K.card, card);
-  renderLoreEntries();
-}
-function updateLore(i, f, v) { card.lorebook.entries[i][f] = v; save(K.card, card); }
-function updateLoreKeys(i, v) {
-  card.lorebook.entries[i].keys = v.split(',').map(k => k.trim()).filter(Boolean);
-  save(K.card, card);
-}
-function toggleLore(i) {
-  card.lorebook.entries[i].enabled = card.lorebook.entries[i].enabled === false;
-  save(K.card, card);
-  renderLoreEntries();
-}
-function toggleLoreField(i, f) {
-  card.lorebook.entries[i][f] = !card.lorebook.entries[i][f];
-  save(K.card, card);
-  renderLoreEntries();
-}
-function delLore(i) {
-  modal('删除此条目？', '<p>无法撤销</p>', [
+function addLoreEntryFlow() {
+  saveCard();
+  
+  const box = document.createElement('div');
+  
+  box.innerHTML = `
+    <p style="font-size:13px; color:var(--ink-dim); line-height:1.7; margin-bottom:12px;">
+      这条世界书是给当前角色专用，还是普通世界书？
+    </p>
+
+    <div class="field">
+      <label>条目名</label>
+      <input id="newLoreTitle" type="text" placeholder="例如：身世背景 / 家族规则 / 特殊能力">
+    </div>
+
+    <label class="check-line selected">
+      <input id="newLoreCharacterOnly" type="checkbox" checked>
+      <span>设为「${esc(getCurrentCharLabel())}」专用世界书</span>
+      <span class="state-badge">角色专用</span>
+    </label>
+
+    <p style="font-size:12px; color:var(--ink-dim); line-height:1.7;">
+      勾选后，只会让<strong>这一条</strong>世界书变成当前角色专用，不会影响其他条目。
+    </p>
+  `;
+  
+  modal('新增世界书条目', box, [
     { label: '取消' },
-    { label: '删除', primary: true, onClick: () => {
-      card.lorebook.entries.splice(i, 1);
-      save(K.card, card);
-      renderLoreEntries();
-    }}
+    {
+      label: '创建',
+      primary: true,
+      onClick: () => {
+        const title = document.getElementById('newLoreTitle').value.trim() || '新条目';
+        const characterOnly = document.getElementById('newLoreCharacterOnly').checked;
+        
+        const newEntry = createLoreEntryBase({
+  comment: title,
+  characterOnly
+});
+
+if (characterOnly) {
+  const book = ensureCardLorebook();
+  book.entries.push(newEntry);
+} else {
+  const commonBook = getProjectCommonLorebook();
+  
+  newEntry.extensions = {
+    ...stripCharacterOnlyFlags(newEntry.extensions || {}),
+    scope: 'project_common'
+  };
+  
+  commonBook.entries.push(newEntry);
+}
+
+saveLoreChange();
+renderLoreEntries();
+        
+        showTinyNotice(characterOnly ? '已创建角色专用世界书' : '已创建普通世界书');
+      }
+    }
   ]);
+  
+  setTimeout(() => {
+    bindCheckLineVisual(box, 'newLoreCharacterOnly', '角色专用', '普通');
+  }, 0);
+}
+function updateLoreScoped(scope, i, f, v) {
+  const entry = getLoreEntryByScope(scope, i);
+  if (!entry) return;
+  
+  entry[f] = v;
+  saveLoreChange();
+}
+
+function updateLoreKeysScoped(scope, i, v) {
+  const entry = getLoreEntryByScope(scope, i);
+  if (!entry) return;
+  
+  entry.keys = v.split(',').map(k => k.trim()).filter(Boolean);
+  saveLoreChange();
+}
+
+function toggleLoreScoped(scope, i) {
+  const entry = getLoreEntryByScope(scope, i);
+  if (!entry) return;
+  
+  entry.enabled = entry.enabled === false;
+  saveLoreChange();
+  renderLoreEntries();
+}
+
+function toggleLoreFieldScoped(scope, i, f) {
+  const entry = getLoreEntryByScope(scope, i);
+  if (!entry) return;
+  
+  entry[f] = !entry[f];
+  saveLoreChange();
+  renderLoreEntries();
+}
+
+function delLoreScoped(scope, i) {
+  const book = getLoreBookByScope(scope);
+  const entry = book.entries?.[i];
+  
+  if (!entry) return;
+  
+  modal('删除此条目？', `<p>将删除「${esc(entry.comment || entry.name || '未命名条目')}」，无法撤销。</p>`, [
+    { label: '取消' },
+    {
+      label: '删除',
+      primary: true,
+      onClick: () => {
+        book.entries.splice(i, 1);
+        saveLoreChange();
+        renderLoreEntries();
+      }
+    }
+  ]);
+}
+
+// 兼容旧按钮，避免旧代码有地方还调用这些函数时报错
+function updateLore(i, f, v) {
+  updateLoreScoped('character', i, f, v);
+}
+
+function updateLoreKeys(i, v) {
+  updateLoreKeysScoped('character', i, v);
+}
+
+function toggleLore(i) {
+  toggleLoreScoped('character', i);
+}
+
+function toggleLoreField(i, f) {
+  toggleLoreFieldScoped('character', i, f);
+}
+
+function delLore(i) {
+  delLoreScoped('character', i);
 }
 
 // ====================================================
@@ -1971,10 +4393,10 @@ function renderRegex() {
           <label style="font-size:11px;">查找 <span class="en">/pattern/flags</span></label>
           <input type="text" value="${escAttr(r.findRegex || '')}" onchange="updateRegex(${i}, 'findRegex', this.value)" placeholder="/pattern/gi" style="font-family: 'JetBrains Mono', monospace;">
         </div>
-        <div>
-          <label style="font-size:11px;">替换</label>
-          <input type="text" value="${escAttr(r.replaceString || '')}" onchange="updateRegex(${i}, 'replaceString', this.value)" placeholder="替换内容 $1" style="font-family: 'JetBrains Mono', monospace;">
-        </div>
+          <div>
+  <label style="font-size:11px;">替换 <span class="en">HTML / CSS / $1</span></label>
+  <textarea rows="4" onchange="updateRegex(${i}, 'replaceString', this.value)" placeholder="替换内容，可写 HTML 和 $1 捕获组" style="font-family: 'JetBrains Mono', monospace; font-size: 12px;">${esc(r.replaceString || '')}</textarea>
+</div>
         <div class="entry-meta">
           <div class="entry-meta-row">
             <label>作用域</label>
@@ -1987,10 +4409,15 @@ function renderRegex() {
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap; width:100%;">
             <button class="toggle-pill ${r.markdownOnly ? 'on' : ''}" onclick="toggleRegexField(${i}, 'markdownOnly')">仅显示</button>
-            <button class="toggle-pill ${r.promptOnly ? 'on' : ''}" onclick="toggleRegexField(${i}, 'promptOnly')">仅提示</button>
-            <button class="icon-btn danger" onclick="delRegex(${i})" style="margin-left:auto;">删除</button>
+                        <button class="toggle-pill ${r.promptOnly ? 'on' : ''}" onclick="toggleRegexField(${i}, 'promptOnly')">仅提示</button>
+            <div style="margin-left:auto; display:flex; gap:6px;">
+              <button class="icon-btn" onclick="previewRegexUI(${i})">👁️预览</button>
+              <button class="icon-btn" onclick="aiEditEntry('regex', ${i})" style="color: var(--seal); border-color: var(--seal);">✨修改</button>
+              <button class="icon-btn danger" onclick="delRegex(${i})">删除</button>
+            </div>
           </div>
         </div>
+
       </div>
     `;
     list.appendChild(div);
@@ -2035,10 +4462,12 @@ function renderVars() {
     const div = document.createElement('div');
     div.className = 'var-item';
     div.innerHTML = `
-      <input type="text" value="${escAttr(v.name || '')}" onchange="updateVar(${i}, 'name', this.value)" placeholder="变量名" style="color: var(--seal); font-weight: bold;">
+            <input type="text" value="${escAttr(v.name || '')}" onchange="updateVar(${i}, 'name', this.value)" placeholder="变量名" style="color: var(--seal); font-weight: bold;">
       <input type="text" value="${escAttr(v.value || '')}" onchange="updateVar(${i}, 'value', this.value)" placeholder="初始值">
+      <button class="icon-btn" onclick="aiEditEntry('vars', ${i})" style="color: var(--seal); border-color: var(--seal);">✨</button>
       <button class="icon-btn danger" onclick="delVar(${i})">×</button>
     `;
+
     list.appendChild(div);
   });
 }
@@ -2084,49 +4513,70 @@ function renderPreview() {
 
 // ====================================================
 // V3 JSON 构建
-function buildV3() {
+function buildV3FromCard(sourceCard) {
+  const c = {
+    ...createEmptyCard(),
+    ...(sourceCard || {})
+  };
+  
+  c.lorebook = c.lorebook || {
+    name: '',
+    scan_depth: 2,
+    token_budget: 2048,
+    recursive_scanning: false,
+    entries: []
+  };
+  
+  c.regex_scripts = c.regex_scripts || [];
+  c.variables = c.variables || [];
+  c.alternate_greetings = c.alternate_greetings || [];
+  
   const extensions = {
     talkativeness: '0.5',
     fav: false,
-    world: card.lorebook?.name || '',
+    world: c.lorebook?.name || '',
     depth_prompt: { prompt: '', depth: 4, role: 'system' }
   };
   
-  if (card.regex_scripts?.length) extensions.regex_scripts = card.regex_scripts;
+  if (c.regex_scripts?.length) {
+    extensions.regex_scripts = c.regex_scripts;
+  }
   
-  if (card.variables?.length) {
+  if (c.variables?.length) {
     extensions.variables = {};
-    card.variables.forEach(v => { if (v.name) extensions.variables[v.name] = v.value || ''; });
+    c.variables.forEach(v => {
+      if (v.name) extensions.variables[v.name] = v.value || '';
+    });
   }
   
   const data = {
-    name: card.name || '',
-    description: card.description || '',
-    personality: card.personality || '',
-    scenario: card.scenario || '',
-    first_mes: card.first_mes || '',
-    mes_example: card.mes_example || '',
-    creator_notes: card.creator_notes || '',
-    system_prompt: card.system_prompt || '',
-    post_history_instructions: card.post_history_instructions || '',
-    tags: card.tags || [],
-    creator: card.creator || '',
-    character_version: card.character_version || '1.0',
-    alternate_greetings: card.alternate_greetings || [],
+    name: c.name || '',
+    description: c.description || '',
+    personality: c.personality || '',
+    scenario: c.scenario || '',
+    first_mes: c.first_mes || '',
+    mes_example: c.mes_example || '',
+    creator_notes: c.creator_notes || '',
+    system_prompt: c.system_prompt || '',
+    post_history_instructions: c.post_history_instructions || '',
+    tags: c.tags || [],
+    creator: c.creator || '',
+    character_version: c.character_version || '1.0',
+    alternate_greetings: c.alternate_greetings || [],
     extensions: extensions,
     group_only_greetings: [],
-    nickname: card.nickname || ''
+    nickname: c.nickname || ''
   };
   
-  if (card.lorebook?.entries?.length) {
+  if (c.lorebook?.entries?.length) {
     data.character_book = {
-      name: card.lorebook.name || '',
+      name: c.lorebook.name || '',
       description: '',
-      scan_depth: card.lorebook.scan_depth || 2,
-      token_budget: card.lorebook.token_budget || 2048,
-      recursive_scanning: card.lorebook.recursive_scanning || false,
+      scan_depth: c.lorebook.scan_depth || 2,
+      token_budget: c.lorebook.token_budget || 2048,
+      recursive_scanning: c.lorebook.recursive_scanning || false,
       extensions: {},
-      entries: card.lorebook.entries.map((e, idx) => ({
+      entries: c.lorebook.entries.map((e, idx) => ({
         keys: e.keys || [],
         content: e.content || '',
         extensions: e.extensions || {},
@@ -2165,6 +4615,44 @@ function buildV3() {
   };
 }
 
+function mergeCardWithProjectCommonLore(sourceCard) {
+  const c = clonePlain(sourceCard || card);
+  
+  c.lorebook = c.lorebook || {
+    name: '',
+    scan_depth: 2,
+    token_budget: 2048,
+    recursive_scanning: false,
+    entries: []
+  };
+  
+  const commonBook = getProjectCommonLorebook();
+  const commonEntries = (commonBook.entries || []).map(e => ({
+    ...clonePlain(e),
+    extensions: {
+      ...stripCharacterOnlyFlags(e.extensions || {}),
+      scope: 'project_common'
+    }
+  }));
+  
+  const characterEntries = c.lorebook.entries || [];
+  
+  c.lorebook.name = c.lorebook.name || commonBook.name || '';
+  c.lorebook.scan_depth = c.lorebook.scan_depth || commonBook.scan_depth || 2;
+  c.lorebook.token_budget = c.lorebook.token_budget || commonBook.token_budget || 2048;
+  
+  c.lorebook.entries = [
+    ...commonEntries,
+    ...characterEntries
+  ];
+  
+  return c;
+}
+
+function buildV3() {
+  return buildV3FromCard(mergeCardWithProjectCommonLore(card));
+}
+
 function highlightJSON(s) {
   return s
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -2183,7 +4671,10 @@ function renderJSON() {
   document.getElementById('compactOutput').textContent = compact;
   
   const e = v3.data;
-  document.getElementById('summaryOutput').textContent = `角色: ${e.name || '(空)'}
+  document.getElementById('summaryOutput').textContent = `当前导出角色: ${e.name || '(空)'}
+所属项目: ${project?.title || '未命名项目'}
+项目角色数: ${project?.characters?.length || 1}
+
 昵称: ${e.nickname || '无'}
 作者: ${e.creator || '空'} · v${e.character_version}
 标签: ${(e.tags || []).join(', ') || '无'}
@@ -2203,9 +4694,9 @@ function renderJSON() {
 完整: ${(full.length / 1024).toFixed(2)} KB
 紧凑: ${(compact.length / 1024).toFixed(2)} KB
 
-✓ chara_card_v3
-✓ 兼容 V1/V2
-✓ 可导入酒馆`;
+✓ 当前角色：可导入酒馆
+✓ 项目包：可回到造卡所继续编辑
+✓ 群像卡：可作为多角色卡导入酒馆`;
 }
 
 function switchOutput(name, btn) {
@@ -2218,20 +4709,70 @@ function switchOutput(name, btn) {
 // ====================================================
 // 导出
 function downloadJSON() {
-  const json = JSON.stringify(buildV3(), null, 2);
-  const blob = new Blob([json], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `${(card.name || 'character').replace(/[^\w\u4e00-\u9fa5]/g, '_')}.json`;
-  a.click();
+  try {
+    saveCard();
+    
+    const json = JSON.stringify(buildV3(), null, 2);
+    const filename = `${safeFileName(card.name || 'character', 'character')}.json`;
+    
+    downloadBlobText(json, filename);
+  } catch (err) {
+    console.error(err);
+    modal('当前角色 JSON 导出失败', `<p>${esc(err.message || err)}</p>`, [
+      { label: '关闭' }
+    ]);
+  }
 }
 
 function copyJSON() {
-  navigator.clipboard.writeText(JSON.stringify(buildV3(), null, 2)).then(() => {
-    showBanner('apiBanner', '✓ 已复制', '');
-  }).catch(() => {
-    modal('提示', '<p>无法访问剪贴板，请手动复制下方代码框内容</p>');
-  });
+  try {
+    saveCard();
+    
+    const text = JSON.stringify(buildV3(), null, 2);
+    
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(() => {
+        modal('已复制', '<p>当前角色 JSON 已复制。</p>', [
+          { label: '好的' }
+        ]);
+      }).catch(() => {
+        showCopyFallback('当前角色 JSON', text);
+      });
+    } else {
+      showCopyFallback('当前角色 JSON', text);
+    }
+  } catch (err) {
+    console.error(err);
+    modal('复制失败', `<p>${esc(err.message || err)}</p>`, [
+      { label: '关闭' }
+    ]);
+  }
+}
+
+function showCopyFallback(title, text) {
+  const box = document.createElement('div');
+  
+  box.innerHTML = `
+    <p style="font-size:13px; color:var(--ink-dim); line-height:1.7; margin-bottom:10px;">
+      当前环境不能直接访问剪贴板。请长按下面内容，全选复制。
+    </p>
+    <textarea
+      rows="12"
+      style="width:100%; font-family:'JetBrains Mono', monospace; font-size:12px;"
+    >${esc(text)}</textarea>
+  `;
+  
+  modal(title, box, [
+    { label: '关闭' }
+  ]);
+  
+  setTimeout(() => {
+    const ta = box.querySelector('textarea');
+    if (ta) {
+      ta.focus();
+      ta.select();
+    }
+  }, 100);
 }
 
 function copyCharaChunk() {
@@ -2242,21 +4783,383 @@ function copyCharaChunk() {
   });
 }
 
+// ====================================================
+// 项目包导出 / 群像卡导出
+
+function safeFileName(name, fallback = 'export') {
+  return String(name || fallback)
+    .trim()
+    .replace(/[^\w\u4e00-\u9fa5-]+/g, '_')
+    .replace(/^_+|_+$/g, '') ||
+    fallback;
+}
+
+function safeDownloadBlob(blob, filename) {
+  try {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    
+    a.href = url;
+    a.download = filename;
+    a.style.display = 'none';
+    
+    // 移动端必须 append 到页面里，不然经常点了没反应
+    document.body.appendChild(a);
+    a.click();
+    
+    setTimeout(() => {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 800);
+    
+    showTinyNotice(`已开始导出：${filename}`);
+    return true;
+  } catch (err) {
+    console.error('导出失败：', err);
+    
+    modal('导出失败', `
+      <p>${esc(err.message || err)}</p>
+      <p style="font-size:12px; color:var(--ink-dim); line-height:1.7;">
+        如果你是在 iPhone / App 内预览页面里打开，浏览器可能拦截了文件下载。可以先用“复制 JSON”，再手动保存成 .json 文件。
+      </p>
+    `, [
+      { label: '知道了' }
+    ]);
+    
+    return false;
+  }
+}
+
+function downloadBlobText(text, filename, type = 'application/json') {
+  const blob = new Blob([text], { type });
+  safeDownloadBlob(blob, filename);
+}
+
+function buildProjectPackage() {
+  ensureProjectReady();
+  saveCard();
+  
+  const pkg = clonePlain(project);
+  
+  pkg.spec = 'tavern_atelier_project_v1';
+  pkg.exportedAt = new Date().toISOString();
+  pkg.app = '造卡所 · Mobile';
+  pkg.note = '此文件是造卡所项目包，包含项目、共享世界背景、多个角色和关系数据；用于回到本工具继续编辑，不是 SillyTavern 标准角色卡。';
+  
+  return pkg;
+}
+
+function downloadProjectJSON() {
+  const pkg = buildProjectPackage();
+  const json = JSON.stringify(pkg, null, 2);
+  const name = safeFileName(pkg.title || '造卡所项目', 'tavern_project');
+  downloadBlobText(json, `${name}.tavern-project.json`);
+}
+
+function copyProjectJSON() {
+  try {
+    const json = JSON.stringify(buildProjectPackage(), null, 2);
+    
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(json).then(() => {
+        modal('已复制项目包', '<p>整个项目 JSON 已复制。可保存为 .tavern-project.json 文件。</p>');
+      }).catch(() => {
+        showCopyFallback('项目包 JSON', json);
+      });
+    } else {
+      showCopyFallback('项目包 JSON', json);
+    }
+  } catch (err) {
+    console.error(err);
+    modal('复制项目包失败', `<p>${esc(err.message || err)}</p>`, [
+      { label: '关闭' }
+    ]);
+  }
+}
+
+function normalizeVarNameForGroup(s) {
+  return String(s || '')
+    .trim()
+    .replace(/[^\w\u4e00-\u9fa5]+/g, '_')
+    .replace(/^_+|_+$/g, '') ||
+    '角色';
+}
+
+function collectGroupLorebookEntries(chars) {
+  const entries = [];
+  
+  chars.forEach((c, charIndex) => {
+    const charName = c.name || `角色${charIndex + 1}`;
+    const list = c.lorebook?.entries || [];
+    
+    list.forEach((e, i) => {
+      const copied = clonePlain(e);
+const characterOnly = isLoreCharacterOnly(copied);
+const ownerName = copied.extensions?.ownerCharacterName || charName;
+
+const rawName = copied.comment || copied.name || `世界书${i + 1}`;
+const finalName = characterOnly ?
+  makeLoreTitleWithOwner(rawName, ownerName) :
+  `[${charName}] ${rawName}`;
+
+entries.push({
+  ...copied,
+  id: Date.now() + Math.random(),
+  enabled: true,
+  constant: copied.constant || characterOnly,
+  comment: finalName,
+  name: finalName,
+  keys: [
+    charName,
+    ownerName,
+    ...(copied.keys || [])
+  ].filter(Boolean),
+  content: characterOnly ?
+    `【角色专用世界书：${ownerName}】\n${copied.content || ''}` :
+    `【关联角色：${charName}】\n${copied.content || ''}`,
+  extensions: {
+    ...(copied.extensions || {}),
+    included_in_group_card: true,
+    group_owner_character: ownerName
+  }
+});
+    });
+  });
+  
+  return entries;
+}
+
+function collectGroupRegex(chars) {
+  const result = [];
+  const seen = new Set();
+  
+  chars.forEach((c, charIndex) => {
+    (c.regex_scripts || []).forEach((r, i) => {
+      const key = `${r.scriptName || ''}::${r.findRegex || ''}::${r.replaceString || ''}`;
+      
+      if (seen.has(key)) return;
+      seen.add(key);
+      
+      const copy = normalizeRegexScript(clonePlain(r), i);
+      copy.id = uid();
+      
+      // 不要给正则强行加角色名前缀。
+      // 正则是显示规则，不应该默认变成某个角色专用。
+      result.push(copy);
+    });
+  });
+  
+  return result;
+}
+
+function collectGroupVars(chars) {
+  const vars = [];
+  const used = new Set();
+  
+  chars.forEach((c, charIndex) => {
+    const charName = c.name || `角色${charIndex + 1}`;
+    const prefix = normalizeVarNameForGroup(charName);
+    
+    (c.variables || []).forEach(v => {
+      if (!v.name) return;
+      
+      let name = v.name;
+      
+      if (used.has(name)) {
+        name = `${prefix}_${v.name}`;
+      }
+      
+      used.add(name);
+      vars.push({
+        name,
+        value: v.value || ''
+      });
+    });
+  });
+  
+  return vars;
+}
+
+function buildGroupCardSource() {
+  ensureProjectReady();
+  saveCard();
+  
+  const chars = project.characters || [];
+  const projectTitle = project.title || '群像卡';
+  
+  const description = chars.map((c, i) => {
+    return `【角色 ${i + 1}：${c.name || '未命名角色'}】
+昵称：${c.nickname || '无'}
+标签：${(c.tags || []).join('、') || '无'}
+
+人物描述：
+${c.description || '暂无'}
+
+性格：
+${c.personality || '暂无'}
+
+场景相关：
+${c.scenario || '暂无'}`;
+  }).join('\n\n---\n\n');
+  
+  const personality = `这是一张多角色群像卡。AI 需要同时维护多个角色的人设边界，不能把不同角色的经历、语气、性格混在一起。
+
+角色发言规则：
+1. 每个角色说话前应明确体现说话者身份。
+2. 不要让角色互相串台，不要把 A 的背景写到 B 身上。
+3. 如果用户指定互动对象，优先让该角色回应。
+4. 如果场景适合多人互动，可以让多个角色依次回应。
+5. 角色关系应依据各自设定自然发展，不要强行让所有人同时出现。`;
+  
+  const scenario = `项目名：${projectTitle}
+
+这是一个由多个角色组成的群像项目。当前包含 ${chars.length} 名角色：
+${chars.map((c, i) => `${i + 1}. ${c.name || `角色${i + 1}`}：${(c.tags || []).join('、') || '暂无标签'}`).join('\n')}
+
+使用方式：
+- 用户可以指定想和哪位角色互动。
+- 如果用户没有指定角色，可以根据当前剧情自然安排角色登场。
+- 多角色同时出现时，需要保持每个人的语气和立场差异。`;
+  
+  const first_mes = chars[0]?.first_mes ?
+    `【${chars[0].name || '角色1'}】\n${chars[0].first_mes}` :
+    `*故事从这里开始。${projectTitle}中的角色们已经准备登场。你可以指定想见谁，也可以让剧情自然展开。*`;
+  
+  const alternate_greetings = [];
+  
+  chars.forEach((c, i) => {
+    const name = c.name || `角色${i + 1}`;
+    
+    if (c.first_mes) {
+      alternate_greetings.push(`【${name}】\n${c.first_mes}`);
+    }
+    
+    (c.alternate_greetings || []).forEach(g => {
+      if (g) alternate_greetings.push(`【${name}】\n${g}`);
+    });
+  });
+  
+  const mes_example = chars.map(c => {
+    const name = c.name || '{{char}}';
+    return `<START>\n{{user}}: 你是谁？\n${name}: *抬眸看向你* 我是${name}。`;
+  }).join('\n\n');
+  
+  const groupCard = createEmptyCard(projectTitle);
+  
+  Object.assign(groupCard, {
+    name: projectTitle,
+    nickname: '群像卡',
+    creator: chars[0]?.creator || '',
+    character_version: '1.0',
+    tags: ['群像', '多角色', ...(chars.flatMap(c => c.tags || []).slice(0, 8))],
+    description,
+    personality,
+    scenario,
+    first_mes,
+    alternate_greetings,
+    mes_example,
+    system_prompt: chars[0]?.system_prompt || '',
+    post_history_instructions: chars[0]?.post_history_instructions || '',
+    creator_notes: `由造卡所项目「${projectTitle}」合成。原项目包含 ${chars.length} 名角色。`,
+    lorebook: {
+      name: `${projectTitle} · 群像世界书`,
+      scan_depth: 2,
+      token_budget: 2048,
+      recursive_scanning: false,
+      entries: collectGroupLorebookEntries(chars)
+    },
+    regex_scripts: collectGroupRegex(chars),
+    variables: collectGroupVars(chars)
+  });
+  
+  return groupCard;
+}
+
+function buildGroupV3() {
+  const source = buildGroupCardSource();
+  return buildV3FromCard(source);
+}
+
+function downloadGroupJSON() {
+  const v3 = buildGroupV3();
+  const json = JSON.stringify(v3, null, 2);
+  const name = safeFileName(v3.data?.name || project?.title || 'group_card', 'group_card');
+  downloadBlobText(json, `${name}_群像卡.json`);
+}
+
+function copyGroupJSON() {
+  try {
+    const json = JSON.stringify(buildGroupV3(), null, 2);
+    
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(json).then(() => {
+        modal('已复制群像卡', '<p>群像卡 JSON 已复制，可保存为 JSON 文件后导入酒馆。</p>');
+      }).catch(() => {
+        showCopyFallback('群像卡 JSON', json);
+      });
+    } else {
+      showCopyFallback('群像卡 JSON', json);
+    }
+  } catch (err) {
+    console.error(err);
+    modal('复制群像卡失败', `<p>${esc(err.message || err)}</p>`, [
+      { label: '关闭' }
+    ]);
+  }
+}
+
+let customCoverImg = null;
+
+function loadCustomCover(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    customCoverImg = new Image();
+    customCoverImg.onload = () => {
+      const preview = document.getElementById('customCoverPreview');
+      preview.src = e.target.result;
+      preview.style.display = 'block';
+    };
+    customCoverImg.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
 async function downloadPNG() {
-  modal('生成中', '<p>正在生成 PNG 角色卡...</p>', []);
+    try {
+      saveCard();
+      
+      modal('生成中', '<p>正在生成 PNG 角色卡...</p>', []);
   
   const canvas = document.createElement('canvas');
   canvas.width = 400;
   canvas.height = 600;
-  const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d');
   
-  const grad = ctx.createLinearGradient(0, 0, 400, 600);
-  grad.addColorStop(0, '#f0e6d2');
-  grad.addColorStop(1, '#d9c89a');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 400, 600);
+  if (customCoverImg) {
+    const imgRatio = customCoverImg.width / customCoverImg.height;
+    let drawWidth = 400, drawHeight = 600, offsetX = 0, offsetY = 0;
+    if (imgRatio > (400/600)) {
+      drawWidth = 600 * imgRatio;
+      offsetX = (400 - drawWidth) / 2;
+    } else {
+      drawHeight = 400 / imgRatio;
+      offsetY = (600 - drawHeight) / 2;
+    }
+    ctx.drawImage(customCoverImg, offsetX, offsetY, drawWidth, drawHeight);
+    ctx.fillStyle = 'rgba(26, 20, 16, 0.4)';
+    ctx.fillRect(0, 0, 400, 600);
+    ctx.strokeStyle = '#f0e6d2';
+  } else {
+    const grad = ctx.createLinearGradient(0, 0, 400, 600);
+    grad.addColorStop(0, '#f0e6d2');
+    grad.addColorStop(1, '#d9c89a');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 400, 600);
+    ctx.strokeStyle = '#1a1410';
+  }
   
-  ctx.strokeStyle = '#1a1410';
   ctx.lineWidth = 3;
   ctx.strokeRect(20, 20, 360, 560);
   ctx.lineWidth = 1;
@@ -2269,13 +5172,13 @@ async function downloadPNG() {
   ctx.textAlign = 'center';
   ctx.fillText('印', 345, 73);
   
-  ctx.fillStyle = '#1a1410';
+    ctx.fillStyle = customCoverImg ? '#ffffff' : '#1a1410';
   ctx.font = 'bold 48px serif';
   ctx.textAlign = 'left';
   ctx.fillText(card.name || '未命名', 40, 350);
   
   ctx.font = '14px serif';
-  ctx.fillStyle = '#6b5544';
+  ctx.fillStyle = customCoverImg ? '#dddddd' : '#6b5544';
   ctx.fillText(card.creator ? `by ${card.creator}` : '', 40, 380);
   
   ctx.font = '12px monospace';
@@ -2298,13 +5201,34 @@ async function downloadPNG() {
   const newPng2 = injectTextChunk(newPng, 'ccv3', b64);
   
   const finalBlob = new Blob([newPng2], { type: 'image/png' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(finalBlob);
-  a.download = `${(card.name || 'character').replace(/[^\w\u4e00-\u9fa5]/g, '_')}.png`;
-  a.click();
-  
-  closeModal();
-  setTimeout(() => modal('✓ 完成', '<p>PNG 角色卡已保存，可直接拖入酒馆。</p>'), 300);
+const filename = `${safeFileName(card.name || 'character', 'character')}.png`;
+
+safeDownloadBlob(finalBlob, filename);
+
+closeModal();
+setTimeout(() => {
+  modal('✓ 已生成 PNG', `
+    <p>PNG 角色卡已生成。</p>
+    <p style="font-size:12px; color:var(--ink-dim); line-height:1.7;">
+      如果手机浏览器没有弹出保存，请换用“当前角色 JSON”导出，或者用电脑浏览器打开这个页面再导出 PNG。
+    </p>
+  `, [
+    { label: '好的' }
+  ]);
+}, 300);
+  } catch (err) {
+    console.error(err);
+    closeModal();
+    
+    modal('PNG 导出失败', `
+      <p>${esc(err.message || err)}</p>
+      <p style="font-size:12px; color:var(--ink-dim); line-height:1.7;">
+        PNG 导出最容易被手机浏览器限制。建议先导出 JSON，JSON 一样可以导入酒馆。
+      </p>
+    `, [
+      { label: '关闭' }
+    ]);
+  }
 }
 
 function injectTextChunk(pngBytes, keyword, text) {
@@ -2362,8 +5286,15 @@ function importCard(input) {
     reader.onload = e => {
       try {
         const data = JSON.parse(e.target.result);
-        importCardData(data);
-        modal('✓ 已导入', `<p>角色：<strong>${card.name}</strong></p>`);
+
+if (data.spec === 'tavern_atelier_project_v1') {
+  importProjectData(data);
+  modal('✓ 项目包已导入', `<p>项目：<strong>${esc(project.title || '未命名项目')}</strong><br>角色数：${project.characters.length}</p>`);
+  return;
+}
+
+importCardData(data);
+modal('✓ 已导入', `<p>角色：<strong>${esc(card.name)}</strong></p>`);
       } catch (err) {
         modal('✗ 失败', `<p>${err.message}</p>`);
       }
@@ -2413,6 +5344,44 @@ function extractCharaChunk(bytes) {
     if (type === 'IEND') break;
   }
   return null;
+}
+
+function importProjectData(data) {
+  if (!data || data.spec !== 'tavern_atelier_project_v1') {
+    throw new Error('不是有效的造卡所项目包。');
+  }
+  
+  if (!Array.isArray(data.characters) || !data.characters.length) {
+    throw new Error('项目包里没有角色数据。');
+  }
+  
+  project = clonePlain(data);
+  
+  project.characters.forEach((c, i) => {
+    c.id = c.id || makeId('char');
+    c.name = c.name || (i === 0 ? '' : `角色${i + 1}`);
+    c.lorebook = c.lorebook || {
+      name: '',
+      scan_depth: 2,
+      token_budget: 2048,
+      recursive_scanning: false,
+      entries: []
+    };
+    c.regex_scripts = c.regex_scripts || [];
+    c.variables = c.variables || [];
+    c.alternate_greetings = c.alternate_greetings || [];
+  });
+  
+  if (!project.activeCharacterId || !project.characters.some(c => c.id === project.activeCharacterId)) {
+    project.activeCharacterId = project.characters[0].id;
+  }
+  
+  card = getActiveCharacter();
+  
+  saveProject();
+  localStorage.setItem(K.card, JSON.stringify(card));
+  
+  loadCard();
 }
 
 function importCardData(data) {
@@ -2499,23 +5468,26 @@ const DEFAULT_PROMPTS = {
 
 200-400字，*星号*包裹动作，有故事钩子。直接输出文本。`,
 
-  lore: `你是酒馆世界书作者。基于角色生成 3-5 条世界书：
+  lore: `你是酒馆世界书作者。请基于角色信息和用户要求，只生成 1 条世界书条目。
 
 角色：{{name}}
 描述：{{description}}
 场景：{{scenario}}
-要求：{{userPrompt}}
+用户要求：{{userPrompt}}
 
-格式：
-[
-  {
-    "comment": "条目名",
-    "keys": ["关键词1", "关键词2"],
-    "content": "100-300字的背景设定"
-  }
-]
+请严格返回一个 JSON 对象：
+{
+  "comment": "条目名",
+  "keys": ["关键词1", "关键词2"],
+  "content": "100-300字的背景设定"
+}
 
-直接输出 JSON 数组。`,
+要求：
+1. 只生成 1 条，不要生成多条。
+2. 必须紧扣用户要求，不要擅自扩展成一堆无关设定。
+3. 关键词要适合 SillyTavern 世界书触发。
+4. 内容要具体、可直接放入世界书。
+5. 不要 Markdown，不要解释。`,
 
   regex: `生成酒馆正则脚本：{{userPrompt}}
 
@@ -2529,7 +5501,35 @@ const DEFAULT_PROMPTS = {
 
 placement: 1=用户输入 2=AI输出 3=提示词 4=世界书
 
-直接输出 JSON。`
+直接输出 JSON。`,
+
+  ui_beautify: `你是 SillyTavern 高级美化专家。请根据要求生成一个前端美化界面。
+要求：{{userPrompt}}
+
+请输出包含正则和世界书的 JSON：
+{
+  "lore": {
+    "comment": "界面美化触发规则",
+    "keys": ["查看状态", "手机", "界面"],
+    "content": "当用户触发特定情节时，你必须严格使用以下格式输出数据，禁止包含其他多余文本：\\n<UI_Box>\\n数据内容\\n</UI_Box>"
+  },
+  "regex": {
+    "scriptName": "界面美化样式",
+    "findRegex": "<UI_Box>\\\\s*([\\\\s\\\\S]*?)\\\\s*</UI_Box>",
+    "replaceString": "<div style=\\"background:#fff; border-radius:8px; padding:10px;\\">$1</div>",
+        "placement": [2]
+  }
+}
+注意：replaceString 中请写入完整的行内 CSS 样式，匹配捕获组 $1, $2 等。直接输出 JSON。`,
+
+  vars: `生成用于 SillyTavern 角色卡的局部变量。
+要求：{{userPrompt}}
+格式规范：请严格返回一个 JSON 数组，包含变量名和初始值。例如：
+[
+  {"name": "HP", "value": "100"},
+  {"name": "Gold", "value": "0"}
+]
+只输出 JSON 数组，不要任何多余文本。`
 };
 
 function savePromptPreset() {
@@ -2556,25 +5556,47 @@ function savePromptPreset() {
 function importPreset(input) {
   const file = input.files[0];
   if (!file) return;
+  
   const reader = new FileReader();
+  
   reader.onload = e => {
     try {
       const data = JSON.parse(e.target.result);
+      
+      // 如果其实导入的是角色卡，就走角色卡导入
       if (data.spec === 'chara_card_v3' || data.first_mes || data.data?.first_mes) {
         importCardData(data);
-        modal('✓ 角色卡已导入', '<p>已识别为角色卡格式</p>');
-      } else if (data.prompts || data.name) {
-        const presets = load(K.prompts, []);
-        if (Array.isArray(data)) data.forEach(p => presets.push({ ...p, id: Date.now() + Math.random() }));
-        else presets.push({ ...data, id: Date.now() });
-        save(K.prompts, presets);
-        renderPromptPresets();
-        modal('✓ 已导入', '<p>预设已添加</p>');
-      } else throw new Error('未识别的格式');
+        modal('✓ 角色卡已导入', '<p>已识别为角色卡格式。</p>');
+        return;
+      }
+      
+      const presets = load(K.prompts, []);
+      
+      // 如果是多个预设
+      if (Array.isArray(data) && data.some(x => x?.prompts || x?.name || x?.title)) {
+        data.forEach((item, idx) => {
+          const p = normalizePromptPreset(item, `${file.name.replace(/\.json$/i, '')}-${idx + 1}`);
+          presets.push(p);
+        });
+      } else {
+        // 单个预设，或者一组提示词块
+        const p = normalizePromptPreset(data, file.name.replace(/\.json$/i, ''));
+        presets.push(p);
+      }
+      
+      save(K.prompts, presets);
+      renderPromptPresets();
+      
+      modal('✓ 已导入做卡预设', `
+        <p>系统已自动识别并映射提示词块。</p>
+        <p style="font-size:12px; color:var(--ink-dim);">可以在预设详情里查看：角色卡、开场白、世界书、正则、UI美化、变量分别是否识别成功。</p>
+      `);
+      
     } catch (err) {
-      modal('✗ 失败', `<p>${err.message}</p>`);
+      modal('✗ 导入失败', `<p>${esc(err.message)}</p>`);
     }
   };
+  
   reader.readAsText(file);
   input.value = '';
 }
@@ -2589,17 +5611,30 @@ function renderPromptPresets() {
     return;
   }
   
-  list.innerHTML = presets.map(p => `
-    <div class="preset-card" onclick="showPresetDetail(${p.id})">
-      <div class="preset-name">${esc(p.name)}</div>
-      <div class="preset-info">${esc(p.desc || '— 无描述 —')}<br>${Object.keys(p.prompts || {}).length} 条提示词</div>
-      <div class="preset-actions">
-        <button class="small" onclick="event.stopPropagation(); applyPreset(${p.id})">使用</button>
-        <button class="small ghost" onclick="event.stopPropagation(); exportPreset(${p.id})">导出</button>
-        <button class="small ghost" onclick="event.stopPropagation(); delPreset(${p.id})">删除</button>
+  list.innerHTML = presets.map(p => {
+    const prompts = p.prompts || {};
+    const count = Object.keys(prompts).length;
+    
+    return `
+      <div class="preset-card" onclick="showPresetDetail(${p.id})">
+        <div class="preset-name">${esc(p.name)}</div>
+        <div class="preset-info">
+          ${esc(p.desc || '— 无描述 —')}<br>
+          已识别 ${count} 个提示词块
+        </div>
+
+        <div style="margin-top:7px;">
+          ${presetPromptChips(prompts)}
+        </div>
+
+        <div class="preset-actions">
+          <button class="small" onclick="event.stopPropagation(); applyPreset(${p.id})">使用</button>
+          <button class="small ghost" onclick="event.stopPropagation(); exportPreset(${p.id})">导出</button>
+          <button class="small ghost" onclick="event.stopPropagation(); delPreset(${p.id})">删除</button>
+        </div>
       </div>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 }
 
 let activePresetPrompts = null;
@@ -2617,34 +5652,49 @@ function showPresetDetail(id) {
   const presets = load(K.prompts, []);
   const p = presets.find(x => x.id === id);
   if (!p) return;
-  
+
+  const prompts = p.prompts || {};
+
   document.getElementById('presetDetailChapter').style.display = 'block';
   document.getElementById('presetDetailName').textContent = `· ${p.name}`;
-  
-  const labels = { card: '角色卡', greeting: '开场白', lore: '世界书', regex: '正则' };
-  
+
   document.getElementById('presetDetail').innerHTML = `
     <div style="background: var(--paper); border: 1px solid var(--ink); padding: 14px; margin-bottom: 14px;">
       <strong>${esc(p.name)}</strong><br>
       <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-dim);">${esc(p.desc || '— 无描述 —')}</span>
+      <div style="margin-top:8px;">${presetPromptChips(prompts)}</div>
     </div>
-  ` + Object.entries(p.prompts || {}).map(([key, prompt]) => `
-    <div style="background: var(--paper); border-left: 3px solid var(--seal); padding: 10px 14px; margin-bottom: 8px;">
-      <div style="font-family: 'ZCOOL XiaoWei'; font-size: 15px; margin-bottom: 2px;">📜 ${labels[key] || key}生成</div>
-      <div style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--ink-dim);">${prompt.length} 字符</div>
-      <details>
-        <summary>查看完整提示词</summary>
-        <pre>${esc(prompt)}</pre>
-      </details>
-    </div>
-  `).join('') + `
+
+    ${Object.entries(PRESET_LABELS).map(([key, label]) => {
+      const prompt = prompts[key];
+
+      if (!prompt) {
+        return `
+          <div style="background: var(--paper); border-left: 3px solid var(--line); padding: 10px 14px; margin-bottom: 8px; opacity:0.65;">
+            <div style="font-family: 'ZCOOL XiaoWei'; font-size: 15px; margin-bottom: 2px;">— ${label}</div>
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--ink-dim);">未识别到这一块，将使用系统默认提示词</div>
+          </div>
+        `;
+      }
+
+      return `
+        <div style="background: var(--paper); border-left: 3px solid var(--seal); padding: 10px 14px; margin-bottom: 8px;">
+          <div style="font-family: 'ZCOOL XiaoWei'; font-size: 15px; margin-bottom: 2px;">📜 ${label}</div>
+          <div style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--ink-dim);">${String(prompt).length} 字符</div>
+          <details>
+            <summary>查看完整提示词</summary>
+            <pre>${esc(prompt)}</pre>
+          </details>
+        </div>
+      `;
+    }).join('')}
+
     <div class="btn-row" style="margin-top: 14px;">
-      <button class="primary" onclick="applyPreset(${id})">✓ 使用</button>
+      <button class="primary" onclick="applyPreset(${id})">✓ 使用此预设</button>
       <button onclick="exportPreset(${id})">⬇ 导出</button>
     </div>
   `;
-  
-  // 滚到详情位置
+
   document.getElementById('presetDetailChapter').scrollIntoView({ behavior: 'smooth' });
 }
 
@@ -2673,22 +5723,181 @@ function delPreset(id) {
 }
 
 function newCard() {
-  modal('新建空卡？', '<p>当前内容会被清空</p>', [
+  modal('新建空项目？', '<p>当前项目里的所有角色都会被清空，请确认已经导出或备份。</p>', [
     { label: '取消' },
-    { label: '新建', primary: true, onClick: () => {
-      card = {
-        name: '', nickname: '', creator: '', character_version: '1.0',
-        tags: [], description: '', personality: '', scenario: '',
-        mes_example: '', system_prompt: '', post_history_instructions: '',
-        creator_notes: '', first_mes: '', alternate_greetings: [],
-        lorebook: { name: '', scan_depth: 2, token_budget: 2048, recursive_scanning: false, entries: [] },
-        regex_scripts: [], variables: []
-      };
-      save(K.card, card);
-      loadCard();
-      goPage('card');
-    }}
+    {
+      label: '新建',
+      primary: true,
+      onClick: () => {
+        const first = createEmptyCard('');
+        project = {
+          spec: 'tavern_atelier_project_v1',
+          title: '未命名项目',
+          mode: 'multi',
+          activeCharacterId: first.id,
+          characters: [first],
+          relations: [],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        };
+        
+        card = first;
+        
+        saveProject();
+        localStorage.setItem(K.card, JSON.stringify(card));
+        
+        loadCard();
+        goPage('card');
+        
+        showTinyNotice('已新建空项目');
+      }
+    }
   ]);
+}
+// ====================================================
+// 🧩 做卡预设导入：自动识别每一块对应关系
+
+const PRESET_LABELS = {
+  card: '角色卡',
+  greeting: '开场白',
+  lore: '世界书',
+  regex: '正则',
+  ui_beautify: 'UI美化',
+  vars: '变量'
+};
+
+function normalizePromptKey(rawKey, value = '') {
+  const key = String(rawKey || '').trim();
+  const text = `${key}\n${String(value || '')}`;
+  
+  // UI 美化要放在正则前面判断，因为 UI 美化通常也包含正则字段
+  if (/ui[_\s-]*beautify|ai\s*ui|ui美化|界面美化|状态栏|手机界面|ui套装|前端美化/i.test(text)) {
+    return 'ui_beautify';
+  }
+  
+  if (/greeting|greetings|first_mes|firstmes|开场|开场白|问候|初始消息|初始开场/i.test(text)) {
+    return 'greeting';
+  }
+  
+  if (/lore|lorebook|world[_\s-]*info|worldbook|世界书|世界设定|世界观|条目/i.test(text)) {
+    return 'lore';
+  }
+  
+  if (/regex|正则|findRegex|replaceString|替换规则|脚本/i.test(text)) {
+    return 'regex';
+  }
+  
+  if (/vars|variables|变量|getvar|setvar|局部变量|扩展变量/i.test(text)) {
+    return 'vars';
+  }
+  
+  if (/card|character|角色卡|人物卡|人设|角色设定|description|personality|scenario/i.test(text)) {
+    return 'card';
+  }
+  
+  return null;
+}
+
+function extractPromptText(v) {
+  if (typeof v === 'string') return v;
+  
+  if (!v || typeof v !== 'object') {
+    return String(v ?? '');
+  }
+  
+  const possibleKeys = [
+    'prompt',
+    'content',
+    'text',
+    'value',
+    'template',
+    'system',
+    'system_prompt',
+    'message'
+  ];
+  
+  for (const k of possibleKeys) {
+    if (typeof v[k] === 'string') return v[k];
+  }
+  
+  return JSON.stringify(v, null, 2);
+}
+
+function normalizePromptPreset(data, fallbackName = '导入预设') {
+  const preset = {
+    id: Date.now() + Math.random(),
+    name: data?.name || data?.title || fallbackName || '导入预设',
+    desc: data?.desc || data?.description || data?.note || '由导入文件自动识别',
+    prompts: {}
+  };
+  
+  let source = null;
+  
+  if (data?.prompts) {
+    source = data.prompts;
+  } else if (data?.prompt) {
+    source = data.prompt;
+  } else if (data?.templates) {
+    source = data.templates;
+  } else if (data?.items) {
+    source = data.items;
+  } else {
+    source = data;
+  }
+  
+  // 数组格式：[{name/type/key/title, prompt/content/text}]
+  if (Array.isArray(source)) {
+    source.forEach((item, idx) => {
+      const rawKey = item?.type || item?.key || item?.name || item?.title || item?.label || `未命名${idx + 1}`;
+      const text = extractPromptText(item);
+      const mappedKey = normalizePromptKey(rawKey, text);
+      
+      if (mappedKey && text) {
+        preset.prompts[mappedKey] = text;
+      }
+    });
+  }
+  
+  // 对象格式：{"开场白": "...", "正则": "..."}
+  else if (source && typeof source === 'object') {
+    Object.entries(source).forEach(([rawKey, val]) => {
+      // 跳过明显不是提示词的元信息
+      if (['id', 'name', 'title', 'desc', 'description', 'note', 'createdAt', 'updatedAt'].includes(rawKey)) {
+        return;
+      }
+      
+      const text = extractPromptText(val);
+      const mappedKey = normalizePromptKey(rawKey, text);
+      
+      if (mappedKey && text) {
+        preset.prompts[mappedKey] = text;
+      }
+    });
+  }
+  
+  if (Object.keys(preset.prompts).length === 0) {
+    throw new Error('没有识别到可用的提示词块。请确认文件里包含角色卡、开场白、世界书、正则、UI美化或变量相关内容。');
+  }
+  
+  return preset;
+}
+
+function presetPromptChips(prompts) {
+  const keys = Object.keys(PRESET_LABELS);
+  
+  return keys.map(k => {
+    const has = !!prompts?.[k];
+    return `<span style="
+      display:inline-block;
+      margin:3px 4px 0 0;
+      padding:2px 7px;
+      font-family:'JetBrains Mono', monospace;
+      font-size:10px;
+      border:1px solid ${has ? 'var(--seal)' : 'var(--line)'};
+      color:${has ? 'var(--seal)' : 'var(--ink-dim)'};
+      background:${has ? 'rgba(200,54,42,0.08)' : 'transparent'};
+    ">${has ? '✓' : '—'} ${PRESET_LABELS[k]}</span>`;
+  }).join('');
 }
 
 // ====================================================
@@ -2728,6 +5937,92 @@ function detectProvider() {
     document.getElementById('apiProvider').value = p;
     showBanner('apiBanner', `✓ ${p}`, '');
   } else showBanner('apiBanner', '未识别', 'warn');
+}
+
+function autoFixEndpoint() {
+  let ep = document.getElementById('apiEndpoint').value.trim();
+  const provider = document.getElementById('apiProvider').value;
+  const format = PROVIDERS[provider]?.format || 'openai';
+  
+  if (!ep) {
+    showBanner('apiBanner', '请先输入端点地址', 'warn');
+    return;
+  }
+  
+  ep = ep.replace(/\/+$/, ''); // 去除末尾斜杠
+  
+  if (format === 'openai' && !ep.endsWith('/chat/completions')) {
+    if (ep.endsWith('/v1')) {
+      document.getElementById('apiEndpoint').value = ep + '/chat/completions';
+    } else if (!ep.includes('/api/paas') && !ep.includes('/v1')) {
+      document.getElementById('apiEndpoint').value = ep + '/v1/chat/completions';
+    }
+    showBanner('apiBanner', '✓ 路径已自动补全', '');
+  } else if (format === 'anthropic' && !ep.endsWith('/messages')) {
+     if (ep.endsWith('/v1')) {
+       document.getElementById('apiEndpoint').value = ep + '/messages';
+     } else {
+       document.getElementById('apiEndpoint').value = ep + '/v1/messages';
+     }
+     showBanner('apiBanner', '✓ Anthropic路径已补全', '');
+  } else {
+    showBanner('apiBanner', '路径正常，无需补全', '');
+  }
+}
+
+async function fetchModels() {
+  let ep = document.getElementById('apiEndpoint').value.trim();
+  const apiKey = document.getElementById('apiKey').value.trim();
+  
+  if (!ep || !apiKey) {
+    showBanner('apiBanner', '请先填写端点和密钥', 'warn');
+    return;
+  }
+  
+  // 智能推断 /models 路径 (兼容 OpenAI / Anthropic 代理常见格式)
+  let modelsUrl = ep.replace(/\/chat\/completions\/?$/, '/models').replace(/\/messages\/?$/, '/models');
+  if (modelsUrl === ep && ep.endsWith('/v1')) {
+    modelsUrl = ep + '/models';
+  }
+  
+  showBanner('apiBanner', '正在拉取模型列表...', '');
+  
+  try {
+    const res = await fetch(modelsUrl, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+        'x-api-key': apiKey // 兼容部分特殊代理
+      }
+    });
+    
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    
+    // 兼容不同的 API 返回格式 (标准 OpenAI 放在 data.data 数组里)
+    const models = data.data || (Array.isArray(data) ? data : []);
+    
+    if (Array.isArray(models) && models.length > 0) {
+      const list = document.getElementById('modelDataList');
+      list.innerHTML = '';
+      
+      models.forEach(m => {
+        const opt = document.createElement('option');
+        // 取模型的 id 或者 name
+        opt.value = m.id || m.name || m;
+        list.appendChild(opt);
+      });
+      
+      showBanner('apiBanner', `✓ 成功获取 ${models.length} 个模型，请双击输入框选择`, '');
+      // 自动聚焦输入框，方便用户直接点开下拉列表
+      document.getElementById('apiModel').focus();
+    } else {
+      throw new Error('未找到模型列表数据');
+    }
+  } catch (e) {
+    console.error(e);
+    showBanner('apiBanner', '✗ 获取失败，当前接口可能不支持此功能或存在跨域限制', 'err');
+  }
 }
 
 function saveAPIPreset() {
@@ -2845,6 +6140,1375 @@ async function callAPI(cfg, prompt, maxTokens) {
   const data = await res.json();
   return cfg.format === 'anthropic' ? (data.content?.[0]?.text || '') : (data.choices?.[0]?.message?.content || '');
 }
+// ====================================================
+// 👁️ 正则 / UI 实际效果预览 + 全局 AI 修改工具
+
+function cleanAIText(text) {
+  return String(text || '')
+    .trim()
+    .replace(/^```(?:json|js|javascript|html)?\s*/i, '')
+    .replace(/```$/i, '')
+    .trim();
+}
+
+function parseAIJSON(text) {
+  const cleaned = cleanAIText(text);
+
+  try {
+    return JSON.parse(cleaned);
+  } catch {}
+
+  const candidates = [];
+
+  const objStart = cleaned.indexOf('{');
+  const objEnd = cleaned.lastIndexOf('}');
+  if (objStart !== -1 && objEnd !== -1 && objEnd > objStart) {
+    candidates.push(cleaned.slice(objStart, objEnd + 1));
+  }
+
+  const arrStart = cleaned.indexOf('[');
+  const arrEnd = cleaned.lastIndexOf(']');
+  if (arrStart !== -1 && arrEnd !== -1 && arrEnd > arrStart) {
+    candidates.push(cleaned.slice(arrStart, arrEnd + 1));
+  }
+
+  candidates.sort((a, b) => b.length - a.length);
+
+  for (const c of candidates) {
+    try {
+      return JSON.parse(c);
+    } catch {}
+  }
+
+  throw new Error('AI 没有返回可解析的 JSON。');
+}
+
+function uid() {
+  return window.crypto && crypto.randomUUID
+    ? crypto.randomUUID()
+    : `${Date.now()}_${Math.random().toString(16).slice(2)}`;
+}
+
+function normalizeLoreEntry(e, idx = 0) {
+  return {
+    id: e.id || Date.now() + Math.random(),
+    keys: Array.isArray(e.keys)
+      ? e.keys
+      : String(e.keys || '').split(',').map(k => k.trim()).filter(Boolean),
+    content: e.content || '',
+    comment: e.comment || e.name || `条目${idx + 1}`,
+    enabled: e.enabled !== false,
+    insertion_order: e.insertion_order ?? 100,
+    case_sensitive: !!e.case_sensitive,
+    use_regex: !!e.use_regex,
+    constant: !!e.constant,
+    position: e.position || 'after_char',
+    extensions: e.extensions || {},
+    selective: e.selective !== false,
+    secondary_keys: e.secondary_keys || [],
+    priority: e.priority ?? 10
+  };
+}
+
+function normalizeRegexScript(r, idx = 0) {
+  return {
+    id: r.id || uid(),
+    scriptName: r.scriptName || r.name || `脚本${idx + 1}`,
+    findRegex: r.findRegex || '',
+    replaceString: r.replaceString || '',
+    trimStrings: Array.isArray(r.trimStrings) ? r.trimStrings : [],
+    placement: Array.isArray(r.placement)
+      ? r.placement
+      : [parseInt(r.placement) || 2],
+    disabled: !!r.disabled,
+    markdownOnly: !!r.markdownOnly,
+    promptOnly: !!r.promptOnly,
+    runOnEdit: !!r.runOnEdit,
+    substituteRegex: r.substituteRegex ?? 0
+  };
+}
+
+function normalizeVar(v) {
+  return {
+    name: String(v.name || '').trim(),
+    value: String(v.value ?? '')
+  };
+}
+
+function runAIEditModal(title, placeholder, buildPrompt, onApply, maxTokens = 5000) {
+  const cfg = load(K.apiCurrent, null) || getAPIConfig();
+
+  if (!cfg) {
+    return modal('请先配置 API', '<p>前往「接口」配置 AI 后再使用。</p>', [
+      { label: '取消' },
+      { label: '去配置', primary: true, onClick: () => goPage('api') }
+    ]);
+  }
+
+  const inp = document.createElement('textarea');
+  inp.rows = 4;
+  inp.style.width = '100%';
+  inp.placeholder = placeholder || '请输入修改要求';
+
+  modal(title, inp, [
+    { label: '取消' },
+    {
+      label: '执行修改',
+      primary: true,
+      close: false,
+      onClick: async () => {
+        const req = inp.value.trim();
+        if (!req) return;
+
+        const btn = document.querySelector('#modalActions .primary');
+        const oldText = btn ? btn.textContent : '';
+
+        if (btn) {
+          btn.disabled = true;
+          btn.innerHTML = '<span class="spinner"></span>修改中...';
+        }
+
+        try {
+          const prompt = buildPrompt(req);
+          const result = await callAPI(cfg, prompt, maxTokens);
+          await onApply(result, req);
+
+          modal('修改完成', '<p>已经根据当前内容修改好了。</p>', [
+            { label: '好的' }
+          ]);
+        } catch (err) {
+          console.error(err);
+          modal('修改失败', `<p>${esc(err.message || err)}</p>`, [
+            { label: '关闭' }
+          ]);
+        } finally {
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = oldText || '执行修改';
+          }
+        }
+      }
+    }
+  ]);
+}
+
+// ====================================================
+// 👁️ 正则 UI 实际预览
+
+function parseFindRegex(findRegex) {
+  const raw = String(findRegex || '').trim();
+
+  if (!raw) {
+    throw new Error('查找规则为空。');
+  }
+
+  if (raw.startsWith('/')) {
+    const lastSlash = raw.lastIndexOf('/');
+
+    if (lastSlash > 0) {
+      const pattern = raw.slice(1, lastSlash);
+      let flags = raw.slice(lastSlash + 1).replace(/[^gimsuyd]/g, '');
+
+      try {
+        return new RegExp(pattern, flags);
+      } catch (e) {
+        throw new Error(`正则格式错误：${e.message}`);
+      }
+    }
+  }
+
+  try {
+    return new RegExp(raw, 'g');
+  } catch (e) {
+    throw new Error(`正则格式错误：${e.message}`);
+  }
+}
+
+function sanitizePreviewHTML(html) {
+  const template = document.createElement('template');
+  template.innerHTML = String(html || '');
+
+  template.content
+    .querySelectorAll('script, iframe, object, embed, link, meta')
+    .forEach(n => n.remove());
+
+  template.content.querySelectorAll('*').forEach(el => {
+    [...el.attributes].forEach(attr => {
+      const name = attr.name.toLowerCase();
+      const value = String(attr.value || '').trim().toLowerCase();
+
+      if (name.startsWith('on')) el.removeAttribute(attr.name);
+
+      if ((name === 'href' || name === 'src') && value.startsWith('javascript:')) {
+        el.removeAttribute(attr.name);
+      }
+    });
+  });
+
+  return template.innerHTML;
+}
+
+function fillDummyGroups(html) {
+  const dummyTexts = [
+    '【这里是标题/触发词】',
+    '【这是一段测试内容，用于展示正文部分的排版效果。它可能会很长，用于测试换行和边距。】',
+    '【测试作者/时间：2026-05-11】',
+    '【测试附加数据】',
+    '【测试数值 5】',
+    '【测试数值 6】',
+    '【测试数值 7】',
+    '【测试数值 8】',
+    '【测试数值 9】'
+  ];
+
+  let out = String(html || '');
+
+  for (let j = 1; j <= 9; j++) {
+    out = out.replace(new RegExp(`\\$${j}`, 'g'), dummyTexts[j - 1]);
+  }
+
+  return out;
+}
+
+function getRegexSampleText(r) {
+  const joined = `${r.scriptName || ''}\n${r.findRegex || ''}\n${r.replaceString || ''}`;
+
+  if (/UI_Box|状态栏|手机|界面|status/i.test(joined)) {
+    return `<UI_Box>
+时间：21:30
+电量：86%
+信号：满格
+位置：卧室
+状态：心跳略快
+备注：这是一段用于测试状态栏和 UI 卡片显示效果的模拟内容。
+</UI_Box>`;
+  }
+
+  if (/动作|星号|斜体|\*/.test(joined)) {
+    return `{{char}}: *她轻轻偏过头，指尖按在唇边。* 不许说出去。`;
+  }
+
+  return `【这里是标题/触发词】
+【这是一段测试内容，用于展示正文部分的排版效果。它可能会很长，用于测试换行和边距。】
+【测试作者/时间：2026-05-11】`;
+}
+
+function applyRegexToText(r, text) {
+  const reg = parseFindRegex(r.findRegex);
+  return String(text || '').replace(reg, r.replaceString || '');
+}
+
+function previewRegexUI(i) {
+  const r = card.regex_scripts[i];
+
+  if (!r) {
+    return modal('预览失败', '<p>没有找到这条正则。</p>', [
+      { label: '关闭' }
+    ]);
+  }
+
+  const sample = getRegexSampleText(r);
+  const directHtml = fillDummyGroups(r.replaceString || '');
+
+  const wrap = document.createElement('div');
+
+  wrap.innerHTML = `
+    <p style="font-size:13px; color:var(--ink-dim); line-height:1.7; margin-bottom:10px;">
+      这里分两种看：上面是 <strong>replaceString 直接外观</strong>，下面是 <strong>模拟酒馆实际替换后的效果</strong>。
+    </p>
+
+    <div class="field">
+      <label>模拟 AI 输出 <span class="en">可自己改内容再刷新</span></label>
+      <textarea id="regexPreviewSource" rows="6" style="font-family:'JetBrains Mono', monospace; font-size:12px;">${esc(sample)}</textarea>
+    </div>
+
+    <button class="primary full" id="regexPreviewRefresh" style="margin-bottom:12px;">刷新预览</button>
+
+    <div id="regexPreviewErr" class="banner err" style="display:none; margin-bottom:12px;"></div>
+
+    <div style="border:2px solid var(--ink); margin-bottom:14px;">
+      <div style="background:var(--ink); color:var(--paper); padding:6px 10px; font-size:12px; font-family:'JetBrains Mono', monospace;">① replaceString 直接外观</div>
+
+      <div style="background:#f8f9fa; padding:20px; position:relative; min-height:80px;">
+        <div style="position:absolute; top:4px; left:8px; font-size:10px; color:#aaa;">浅色背景</div>
+        <div id="regexDirectLight"></div>
+      </div>
+
+      <div style="background:#1a1410; padding:20px; position:relative; min-height:80px; border-top:1px solid var(--ink);">
+        <div style="position:absolute; top:4px; left:8px; font-size:10px; color:#777;">深色背景</div>
+        <div id="regexDirectDark"></div>
+      </div>
+    </div>
+
+    <div style="border:2px solid var(--ink);">
+      <div style="background:var(--ink); color:var(--paper); padding:6px 10px; font-size:12px; font-family:'JetBrains Mono', monospace;">② 模拟酒馆实际替换后</div>
+
+      <details style="margin:0;">
+        <summary>查看替换前原文</summary>
+        <pre id="regexBeforeText"></pre>
+      </details>
+
+      <div style="background:#f8f9fa; padding:20px; position:relative; min-height:80px;">
+        <div style="position:absolute; top:4px; left:8px; font-size:10px; color:#aaa;">浅色背景</div>
+        <div id="regexAfterLight"></div>
+      </div>
+
+      <div style="background:#1a1410; padding:20px; position:relative; min-height:80px; border-top:1px solid var(--ink);">
+        <div style="position:absolute; top:4px; left:8px; font-size:10px; color:#777;">深色背景</div>
+        <div id="regexAfterDark"></div>
+      </div>
+    </div>
+  `;
+
+  modal(`预览：${r.scriptName || '未命名正则'}`, wrap, [
+    { label: '关闭' }
+  ]);
+
+  const render = () => {
+    const err = document.getElementById('regexPreviewErr');
+    const src = document.getElementById('regexPreviewSource').value;
+
+    err.style.display = 'none';
+    err.textContent = '';
+
+    document.getElementById('regexDirectLight').innerHTML = sanitizePreviewHTML(directHtml);
+    document.getElementById('regexDirectDark').innerHTML = sanitizePreviewHTML(directHtml);
+    document.getElementById('regexBeforeText').textContent = src;
+
+    try {
+      const after = applyRegexToText(r, src);
+      const safeAfter = sanitizePreviewHTML(after);
+
+      document.getElementById('regexAfterLight').innerHTML = safeAfter;
+      document.getElementById('regexAfterDark').innerHTML = safeAfter;
+
+      if (after === src) {
+        err.style.display = 'block';
+        err.className = 'banner show warn';
+        err.textContent = '当前模拟文本没有匹配到 findRegex，所以实际替换效果没有变化。可以改上面的模拟 AI 输出再刷新。';
+      }
+    } catch (e) {
+      err.style.display = 'block';
+      err.className = 'banner show err';
+      err.textContent = e.message;
+      document.getElementById('regexAfterLight').textContent = '';
+      document.getElementById('regexAfterDark').textContent = '';
+    }
+  };
+
+  setTimeout(() => {
+    document.getElementById('regexPreviewRefresh').onclick = render;
+    render();
+  }, 0);
+}
+
+// ====================================================
+// 🎯 选择目标弹窗
+
+function pickTargetsForEdit(options) {
+  const {
+    title,
+    emptyText,
+    items,
+    multiple = false,
+    getTitle,
+    getSub,
+    onPick
+  } = options;
+  
+  if (!items || !items.length) {
+    return modal(title || '没有可修改内容', `<p>${emptyText || '当前没有可选择的内容。'}</p>`, [
+      { label: '知道了' }
+    ]);
+  }
+  
+  const name = `pick_${Date.now()}_${Math.random().toString(16).slice(2)}`;
+  const box = document.createElement('div');
+  
+  box.innerHTML = `
+    <p style="font-size:13px; color:var(--ink-dim); line-height:1.7; margin-bottom:10px;">
+      先选择你要修改的目标，再输入修改要求。选中的项目会高亮显示，避免 AI 乱改别的内容。
+    </p>
+
+    <div class="pick-count" id="pickCount">已选择 0 项</div>
+    <div class="banner err" id="pickWarn" style="display:none; margin-bottom:10px;">请先选择至少一项。</div>
+
+    <div style="display:flex; flex-direction:column; gap:8px; max-height:45vh; overflow:auto; padding-right:4px;">
+      ${items.map((item, i) => `
+        <label class="pick-option" data-pick-row="${i}" style="
+          display:flex;
+          align-items:flex-start;
+          gap:10px;
+          padding:10px;
+          border:1px solid var(--line);
+          background:var(--paper);
+          margin:0;
+          cursor:pointer;
+        ">
+          <input 
+            type="${multiple ? 'checkbox' : 'radio'}" 
+            name="${name}" 
+            value="${i}" 
+            ${i === 0 ? 'checked' : ''}
+            style="width:auto; margin-top:3px; box-shadow:none;"
+          >
+          <div style="flex:1; min-width:0;">
+            <div class="pick-option-title">
+              ${esc(getTitle ? getTitle(item, i) : `第 ${i + 1} 项`)}
+            </div>
+            <div class="pick-option-sub">
+              ${esc(getSub ? getSub(item, i) : '')}
+            </div>
+          </div>
+        </label>
+      `).join('')}
+    </div>
+
+    ${multiple ? `
+      <div class="btn-row" style="margin-top:10px;">
+        <button class="ghost small" id="pickAllBtn" type="button">全选</button>
+        <button class="ghost small" id="pickNoneBtn" type="button">清空</button>
+      </div>
+    ` : ''}
+  `;
+  
+  function getSelected() {
+    return [...box.querySelectorAll(`input[name="${name}"]:checked`)]
+      .map(el => parseInt(el.value))
+      .filter(n => Number.isInteger(n));
+  }
+  
+  function updatePickVisual() {
+    const selected = getSelected();
+    const count = box.querySelector('#pickCount');
+    const warn = box.querySelector('#pickWarn');
+    
+    box.querySelectorAll('.pick-option').forEach(row => {
+      const input = row.querySelector(`input[name="${name}"]`);
+      row.classList.toggle('selected', !!input?.checked);
+    });
+    
+    if (count) {
+      count.textContent = multiple ?
+        `已选择 ${selected.length} 项` :
+        `当前选择：${selected.length ? (getTitle ? getTitle(items[selected[0]], selected[0]) : `第 ${selected[0] + 1} 项`) : '无'}`;
+    }
+    
+    if (warn && selected.length) {
+      warn.style.display = 'none';
+    }
+  }
+  
+  modal(title || '选择修改目标', box, [
+    { label: '取消' },
+    {
+      label: '下一步',
+      primary: true,
+      close: false,
+      onClick: () => {
+        const selected = getSelected();
+        const warn = box.querySelector('#pickWarn');
+        
+        if (!selected.length) {
+          if (warn) warn.style.display = 'block';
+          return;
+        }
+        
+        onPick(selected);
+      }
+    }
+  ]);
+  
+  box.addEventListener('change', updatePickVisual);
+  
+  setTimeout(() => {
+    const allBtn = document.getElementById('pickAllBtn');
+    const noneBtn = document.getElementById('pickNoneBtn');
+    
+    if (allBtn) {
+      allBtn.onclick = () => {
+        box.querySelectorAll(`input[name="${name}"]`).forEach(el => {
+          el.checked = true;
+        });
+        updatePickVisual();
+      };
+    }
+    
+    if (noneBtn) {
+      noneBtn.onclick = () => {
+        box.querySelectorAll(`input[name="${name}"]`).forEach(el => {
+          el.checked = false;
+        });
+        updatePickVisual();
+      };
+    }
+    
+    updatePickVisual();
+  }, 0);
+}
+
+// ====================================================
+// ✨ 角色卡：基于当前整体修改
+
+function aiGenerateCardFlow(mode = 'current') {
+  const cfg = load(K.apiCurrent, null) || getAPIConfig();
+  
+  if (!cfg) {
+    return modal('请先配置 API', '<p>前往「接口」配置 AI 后再使用。</p>', [
+      { label: '取消' },
+      { label: '去配置', primary: true, onClick: () => goPage('api') }
+    ]);
+  }
+  
+  const userInput = document.getElementById('aiCardPrompt')?.value.trim() || '';
+  
+  if (!userInput) {
+    return modal('请输入', '<p>请先描述你想生成的角色。</p>', [
+      { label: '知道了' }
+    ]);
+  }
+  
+  const book = getSharedWorldbook();
+  const entries = book.entries || [];
+  
+  const box = document.createElement('div');
+  
+  box.innerHTML = `
+    <p style="font-size:13px; color:var(--ink-dim); line-height:1.7; margin-bottom:10px;">
+      是否让当前角色参考共享世界背景？如果勾选，AI 会用「做卡预设 + 世界背景 + 你的输入要求」生成角色。
+    </p>
+
+    ${
+      entries.length
+        ? `<div style="display:flex; flex-direction:column; gap:8px; max-height:38vh; overflow:auto;">
+            ${entries.map((w, i) => `
+              <label class="pick-option selected" style="
+                display:flex;
+                gap:10px;
+                padding:10px;
+                border:1px solid var(--seal);
+                background:var(--paper-2);
+                margin:0;
+                cursor:pointer;
+                position:relative;
+              ">
+                <input type="checkbox" class="cardWorldPick" value="${i}" checked style="width:auto; box-shadow:none; margin-top:3px;">
+                <div style="flex:1; min-width:0;">
+                  <div class="pick-option-title">${esc(w.comment || w.name || `世界背景${i + 1}`)}</div>
+                  <div class="pick-option-sub">${esc(String(w.content || '').slice(0, 90))}</div>
+                </div>
+              </label>
+            `).join('')}
+          </div>`
+        : `<div style="padding:12px; border:1px dashed var(--line); color:var(--ink-dim); font-size:12px; line-height:1.6;">
+            当前项目还没有共享世界背景。本次会只根据做卡预设和你的输入生成。
+          </div>`
+    }
+  `;
+  
+  modal('生成当前角色', box, [
+    { label: '取消' },
+    {
+      label: '开始生成',
+      primary: true,
+      close: false,
+      onClick: async () => {
+        const btn = document.querySelector('#modalActions .primary');
+        const old = btn.textContent;
+        
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner"></span>生成中...';
+        
+        try {
+          const checked = [...box.querySelectorAll('.cardWorldPick:checked')]
+            .map(el => parseInt(el.value))
+            .filter(n => Number.isInteger(n));
+          
+          const selectedWorld = checked.map(i => entries[i]).filter(Boolean);
+          
+          const promptMap = activePresetPrompts || DEFAULT_PROMPTS;
+          const basePrompt = promptMap.card || DEFAULT_PROMPTS.card;
+          
+          const prompt = `${basePrompt}
+
+【当前项目】
+${project.title || '未命名项目'}
+
+【共享世界背景】
+${formatWorldEntries(selectedWorld)}
+
+【用户生成要求】
+${userInput}
+
+请注意：
+1. 如果共享世界背景不为空，角色必须符合这些背景。
+2. 角色应自然嵌入该世界，而不是孤立存在。
+3. 严格返回 JSON，不要 Markdown。`;
+          
+          const result = await callAPI(cfg, prompt, 5000);
+          const data = parseAIJSON(result);
+          
+          Object.assign(card, {
+            name: data.name || '',
+            nickname: data.nickname || '',
+            tags: data.tags || [],
+            description: data.description || '',
+            personality: data.personality || '',
+            scenario: data.scenario || '',
+            first_mes: data.first_mes || '',
+            mes_example: data.mes_example || ''
+          });
+          
+          card.world_refs = selectedWorld.map(w => ({
+            id: w.id,
+            comment: w.comment || w.name || ''
+          }));
+          
+          save(K.card, card);
+          loadCard();
+          
+          modal('✓ 成功', `<p>角色「${esc(card.name || '未命名')}」已生成。</p>`, [
+            { label: '好的' }
+          ]);
+          
+        } catch (err) {
+          console.error(err);
+          modal('生成失败', `<p>${esc(err.message || err)}</p>`, [
+            { label: '关闭' }
+          ]);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = old;
+        }
+      }
+    }
+  ]);
+}
+
+function aiEditCard() {
+  saveCard();
+
+  runAIEditModal(
+    '✨ 修改当前角色卡',
+    '例如：让性格更傲娇一点 / 把背景改成现代校园 / 增加一点病弱感，但不要改名字',
+    req => {
+      const current = {
+        name: card.name,
+        nickname: card.nickname,
+        tags: card.tags,
+        description: card.description,
+        personality: card.personality,
+        scenario: card.scenario,
+        first_mes: card.first_mes,
+        mes_example: card.mes_example,
+        system_prompt: card.system_prompt,
+        post_history_instructions: card.post_history_instructions,
+        creator_notes: card.creator_notes
+      };
+
+      return `你是资深 SillyTavern 角色卡作者。请基于当前角色卡进行修改，不要从零重写，不要删除用户没要求删除的内容。
+
+当前角色卡：
+${JSON.stringify(current, null, 2)}
+
+修改要求：
+${req}
+
+请严格返回 JSON 对象，字段保持如下：
+{
+  "name": "",
+  "nickname": "",
+  "tags": [],
+  "description": "",
+  "personality": "",
+  "scenario": "",
+  "first_mes": "",
+  "mes_example": "",
+  "system_prompt": "",
+  "post_history_instructions": "",
+  "creator_notes": ""
+}
+
+不要 Markdown，不要解释。`;
+    },
+    res => {
+      const data = parseAIJSON(res);
+
+      card.name = data.name ?? card.name;
+      card.nickname = data.nickname ?? card.nickname;
+      card.tags = Array.isArray(data.tags) ? data.tags : card.tags;
+      card.description = data.description ?? card.description;
+      card.personality = data.personality ?? card.personality;
+      card.scenario = data.scenario ?? card.scenario;
+      card.first_mes = data.first_mes ?? card.first_mes;
+      card.mes_example = data.mes_example ?? card.mes_example;
+      card.system_prompt = data.system_prompt ?? card.system_prompt;
+      card.post_history_instructions = data.post_history_instructions ?? card.post_history_instructions;
+      card.creator_notes = data.creator_notes ?? card.creator_notes;
+
+      save(K.card, card);
+      loadCard();
+    }
+  );
+}
+
+// ====================================================
+// ✨ 主开场白：只改主开场
+// ====================================================
+// 🎯 开场白：选择主开场 / 备选开场修改
+
+function aiEditGreetingsAll() {
+  saveCard();
+  
+  const items = [];
+  
+  if (card.first_mes) {
+    items.push({
+      kind: 'main',
+      index: -1,
+      title: '主开场白',
+      content: card.first_mes
+    });
+  }
+  
+  (card.alternate_greetings || []).forEach((g, i) => {
+    items.push({
+      kind: 'alt',
+      index: i,
+      title: `备选开场白 ${String(i + 1).padStart(2, '0')}`,
+      content: g || ''
+    });
+  });
+  
+  pickTargetsForEdit({
+    title: '选择要修改的开场白',
+    emptyText: '当前还没有任何开场白，请先填写主开场或生成备选开场。',
+    items,
+    multiple: true,
+    getTitle: item => item.title,
+    getSub: item => String(item.content || '').slice(0, 80) || '内容为空',
+    onPick: indices => {
+      const selected = indices.map(i => ({
+        _pickIndex: i,
+        kind: items[i].kind,
+        index: items[i].index,
+        title: items[i].title,
+        content: items[i].content
+      }));
+      
+      runAIEditModal(
+        `✨ 修改开场白 · 已选择 ${indices.length} 条`,
+        '例如：更暧昧一点 / 增加雨夜氛围 / 缩短 / 更有故事钩子 / 改成乙女向',
+        req => `你是 SillyTavern 角色卡开场白编辑。请只修改用户选中的开场白，不要改未选中的内容。
+
+角色信息：
+角色名：${card.name || '未命名'}
+角色描述：${card.description || '空'}
+角色性格：${card.personality || '空'}
+场景：${card.scenario || '空'}
+
+已选中的开场白：
+${JSON.stringify(selected, null, 2)}
+
+修改要求：
+${req}
+
+请严格返回 JSON 数组。每项必须保留 _pickIndex，用于定位原开场白：
+[
+  {
+    "_pickIndex": 0,
+    "content": "修改后的开场白文本"
+  }
+]
+
+要求：
+1. 只返回被修改的开场白。
+2. 不要返回未选中的开场白。
+3. 不要新增开场白。
+4. 动作描写可以用 *星号* 包裹。
+5. 不要 Markdown。
+6. 不要解释。`,
+        res => {
+          const data = parseAIJSON(res);
+          const list = Array.isArray(data) ? data : data.greetings;
+          
+          if (!Array.isArray(list)) {
+            throw new Error('AI 返回的开场白不是数组。');
+          }
+          
+          list.forEach((item, n) => {
+            const pickIndex = Number.isInteger(item._pickIndex) ? item._pickIndex : indices[n];
+            const target = items[pickIndex];
+            
+            if (!target) return;
+            
+            const newText = cleanAIText(item.content || item.text || '');
+            
+            if (!newText) return;
+            
+            if (target.kind === 'main') {
+              card.first_mes = newText;
+              const el = document.getElementById('firstMes');
+              if (el) el.value = newText;
+            } else if (target.kind === 'alt') {
+              card.alternate_greetings[target.index] = newText;
+            }
+          });
+          
+          save(K.card, card);
+          renderAltGreetings();
+        }
+      );
+    }
+  });
+}
+function aiEditMainGreeting() {
+  saveCard();
+
+  if (!card.first_mes) {
+    return modal('还没有主开场白', '<p>请先填写或生成主开场白。</p>', [
+      { label: '知道了' }
+    ]);
+  }
+
+  runAIEditModal(
+    '✨ 修改主开场白',
+    '例如：更暧昧一点 / 增加雨夜氛围 / 缩短一些 / 更有故事钩子',
+    req => `请基于当前主开场白进行修改，不要新增备选。
+
+角色名：${card.name || '未命名'}
+角色描述：${card.description || '空'}
+角色性格：${card.personality || '空'}
+
+当前主开场白：
+${card.first_mes}
+
+修改要求：
+${req}
+
+请直接输出修改后的开场白文本，不要 Markdown，不要解释。`,
+    res => {
+      card.first_mes = cleanAIText(res).replace(/^["「『]|["」』]$/g, '');
+      save(K.card, card);
+      document.getElementById('firstMes').value = card.first_mes;
+    }
+  );
+}
+
+// ====================================================
+// 🎯 世界书：选择具体条目修改
+
+function aiEditLorebook() {
+  saveCard();
+
+  const arr = card.lorebook?.entries || [];
+
+  pickTargetsForEdit({
+    title: '选择要修改的世界书',
+    emptyText: '当前还没有世界书条目，请先新增或生成。',
+    items: arr,
+    multiple: true,
+    getTitle: (e, i) => `${String(i + 1).padStart(2, '0')} · ${e.comment || e.name || '未命名条目'}`,
+    getSub: e => `关键词：${(e.keys || []).join(', ') || '无'} ｜ ${String(e.content || '').slice(0, 60)}`,
+    onPick: indices => {
+      const selected = indices.map(i => ({
+        _index: i,
+        ...arr[i]
+      }));
+
+      runAIEditModal(
+        `✨ 修改世界书 · 已选择 ${indices.length} 条`,
+        '例如：把选中的条目统一成古风口吻 / 关键词加上角色名 / 内容写得更具体 / 去掉重复设定',
+        req => `你是 SillyTavern 世界书编辑。请只修改用户选中的世界书条目，不要改未选中的内容。
+
+已选中的条目：
+${JSON.stringify(selected, null, 2)}
+
+修改要求：
+${req}
+
+请严格返回 JSON 数组。每项必须保留 _index，用于定位原条目：
+[
+  {
+    "_index": 0,
+    "comment": "条目名",
+    "keys": ["关键词1", "关键词2"],
+    "content": "内容",
+    "enabled": true,
+    "insertion_order": 100,
+    "case_sensitive": false,
+    "use_regex": false,
+    "constant": false,
+    "position": "after_char",
+    "extensions": {}
+  }
+]
+
+要求：
+1. 只返回被修改的条目。
+2. 不要返回未选中的条目。
+3. 不要 Markdown。
+4. 不要解释。`,
+        res => {
+          const data = parseAIJSON(res);
+          const list = Array.isArray(data) ? data : data.entries;
+
+          if (!Array.isArray(list)) {
+            throw new Error('AI 返回的世界书不是数组。');
+          }
+
+          list.forEach((item, n) => {
+            const idx = Number.isInteger(item._index) ? item._index : indices[n];
+
+            if (!Number.isInteger(idx) || !card.lorebook.entries[idx]) return;
+
+            const old = card.lorebook.entries[idx];
+            delete item._index;
+
+            card.lorebook.entries[idx] = normalizeLoreEntry({
+              ...old,
+              ...item
+            }, idx);
+          });
+
+          save(K.card, card);
+          renderLoreEntries();
+        }
+      );
+    }
+  });
+}
+
+// ====================================================
+// 🎯 正则：选择具体脚本修改
+
+function aiEditRegexAll() {
+  saveCard();
+
+  const arr = card.regex_scripts || [];
+
+  pickTargetsForEdit({
+    title: '选择要修改的正则脚本',
+    emptyText: '当前还没有正则脚本，请先新增或生成。',
+    items: arr,
+    multiple: true,
+    getTitle: (r, i) => `${String(i + 1).padStart(2, '0')} · ${r.scriptName || '未命名脚本'}`,
+    getSub: r => `查找：${String(r.findRegex || '').slice(0, 80)} ｜ 替换：${String(r.replaceString || '').slice(0, 80)}`,
+    onPick: indices => {
+      const selected = indices.map(i => ({
+        _index: i,
+        ...arr[i]
+      }));
+
+      runAIEditModal(
+        `✨ 修改正则 · 已选择 ${indices.length} 条`,
+        '例如：把状态栏改成奶油玻璃风 / 修复匹配不到 / 只作用于 AI 输出 / 字体小一点',
+        req => `你是 SillyTavern 正则脚本编辑。请只修改用户选中的正则，不要改未选中的脚本。
+
+已选中的正则：
+${JSON.stringify(selected, null, 2)}
+
+修改要求：
+${req}
+
+请严格返回 JSON 数组。每项必须保留 _index：
+[
+  {
+    "_index": 0,
+    "scriptName": "脚本名",
+    "findRegex": "查找正则",
+    "replaceString": "替换内容，可包含完整 HTML/CSS 和 $1",
+    "trimStrings": [],
+    "placement": [2],
+    "disabled": false,
+    "markdownOnly": false,
+    "promptOnly": false,
+    "runOnEdit": false,
+    "substituteRegex": 0
+  }
+]
+
+注意：
+1. 如果是 UI / 状态栏，replaceString 必须写完整可显示 HTML。
+2. 样式尽量用行内 CSS。
+3. 捕获组不要乱删，尤其是 $1。
+4. 只返回被修改的脚本。
+5. 不要 Markdown，不要解释。`,
+        res => {
+          const data = parseAIJSON(res);
+          const list = Array.isArray(data) ? data : data.regex_scripts;
+
+          if (!Array.isArray(list)) {
+            throw new Error('AI 返回的正则不是数组。');
+          }
+
+          list.forEach((item, n) => {
+            const idx = Number.isInteger(item._index) ? item._index : indices[n];
+
+            if (!Number.isInteger(idx) || !card.regex_scripts[idx]) return;
+
+            const old = card.regex_scripts[idx];
+            delete item._index;
+
+            card.regex_scripts[idx] = normalizeRegexScript({
+              ...old,
+              ...item
+            }, idx);
+          });
+
+          save(K.card, card);
+          renderRegex();
+        }
+      );
+    }
+  });
+}
+
+// ====================================================
+// 🎯 UI 美化：先选 UI 正则，再选关联世界书
+
+function aiEditUiBundle() {
+  saveCard();
+
+  const loreArr = card.lorebook?.entries || [];
+  const regexArr = card.regex_scripts || [];
+
+  if (!regexArr.length) {
+    return modal('还没有 UI 正则', '<p>请先生成一个 UI 套装，或者手动添加正则脚本。</p>', [
+      { label: '知道了' }
+    ]);
+  }
+
+  const box = document.createElement('div');
+
+  const uiRegexCandidates = regexArr.map((r, i) => ({ r, i }));
+  const uiLoreCandidates = loreArr.map((e, i) => ({ e, i }));
+
+  const radioName = `ui_regex_${Date.now()}`;
+
+  box.innerHTML = `
+    <p style="font-size:13px; color:var(--ink-dim); line-height:1.7; margin-bottom:12px;">
+      UI 美化通常由「世界书输出规则」+「正则渲染样式」组成。这里要先选清楚你想改哪一套。
+    </p>
+
+    <div class="field">
+      <label>选择要修改的 UI 正则 <span class="en">必选</span></label>
+      <div style="display:flex; flex-direction:column; gap:8px; max-height:28vh; overflow:auto;">
+        ${uiRegexCandidates.map(({ r, i }, n) => {
+          const hit = /UI|界面|美化|状态栏|手机|UI_Box/i.test(`${r.scriptName || ''}\n${r.findRegex || ''}\n${r.replaceString || ''}`);
+
+          return `
+            <label style="display:flex; gap:10px; padding:10px; border:1px solid ${hit ? 'var(--seal)' : 'var(--line)'}; background:var(--paper); margin:0;">
+              <input type="radio" name="${radioName}" value="${i}" ${n === 0 ? 'checked' : ''} style="width:auto; box-shadow:none; margin-top:3px;">
+              <div style="flex:1; min-width:0;">
+                <div style="font-family:'ZCOOL XiaoWei'; font-size:15px;">${esc(r.scriptName || `正则 ${i + 1}`)} ${hit ? '· 可能是UI' : ''}</div>
+                <div style="font-family:'JetBrains Mono'; font-size:10px; color:var(--ink-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                  ${esc(String(r.findRegex || '').slice(0, 100))}
+                </div>
+              </div>
+            </label>
+          `;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="field">
+      <label>选择关联世界书 <span class="en">可选</span></label>
+      <select id="uiLorePick">
+        <option value="">不修改世界书，只改正则样式</option>
+        ${uiLoreCandidates.map(({ e, i }) => {
+          const hit = /UI|界面|美化|状态栏|手机|UI_Box/i.test(`${e.comment || ''}\n${e.content || ''}`);
+          return `<option value="${i}">${esc(e.comment || e.name || `世界书 ${i + 1}`)}${hit ? ' · 可能是UI规则' : ''}</option>`;
+        }).join('')}
+      </select>
+      <div class="help">如果这个 UI 是靠世界书要求 AI 输出标签，比如 &lt;UI_Box&gt;，就选对应世界书一起改。</div>
+    </div>
+  `;
+
+  modal('选择要修改的 UI 套装', box, [
+    { label: '取消' },
+    {
+      label: '下一步',
+      primary: true,
+      close: false,
+      onClick: () => {
+        const checked = box.querySelector(`input[name="${radioName}"]:checked`);
+
+        if (!checked) {
+          return modal('还没选择', '<p>请先选择一个 UI 正则。</p>', [
+            { label: '返回' }
+          ]);
+        }
+
+        const regexIndex = parseInt(checked.value);
+        const loreValue = document.getElementById('uiLorePick').value;
+        const loreIndex = loreValue === '' ? -1 : parseInt(loreValue);
+
+        const current = {
+          regexIndex,
+          loreIndex,
+          regex: regexArr[regexIndex],
+          lore: loreIndex >= 0 ? loreArr[loreIndex] : null
+        };
+
+        runAIEditModal(
+          '✨ 修改指定 UI 套装',
+          '例如：改成奶油粉玻璃风 / 深色背景看不清，增强对比 / 更像 iPhone 状态栏 / 减少装饰',
+          req => `你是 SillyTavern UI 正则美化专家。请只修改用户指定的这一套 UI，不要影响其他 UI 或其他正则。
+
+当前指定 UI：
+${JSON.stringify(current, null, 2)}
+
+修改要求：
+${req}
+
+请严格返回 JSON 对象：
+{
+  "regex": {
+    "scriptName": "界面美化样式",
+    "findRegex": "用于匹配 AI 输出的正则",
+    "replaceString": "最终显示的 HTML，必须包含完整行内 CSS，可使用 $1",
+    "placement": [2],
+    "disabled": false,
+    "markdownOnly": false,
+    "promptOnly": false
+  },
+  "lore": {
+    "comment": "界面美化触发规则",
+    "keys": ["关键词"],
+    "content": "给 AI 的输出格式要求"
+  }
+}
+
+注意：
+1. regex 必须返回。
+2. 如果当前 lore 为 null，可以不返回 lore。
+3. replaceString 必须能直接显示 UI。
+4. 样式尽量写行内 CSS，不依赖外部样式。
+5. 保留必要捕获组，例如 $1。
+6. 不要 Markdown，不要解释。`,
+          res => {
+            const data = parseAIJSON(res);
+
+            if (!data.regex) {
+              throw new Error('AI 没有返回 regex。');
+            }
+
+            card.regex_scripts[regexIndex] = normalizeRegexScript({
+              ...card.regex_scripts[regexIndex],
+              ...data.regex
+            }, regexIndex);
+
+            if (loreIndex >= 0 && data.lore) {
+              card.lorebook.entries[loreIndex] = normalizeLoreEntry({
+                ...card.lorebook.entries[loreIndex],
+                ...data.lore
+              }, loreIndex);
+            }
+
+            save(K.card, card);
+            renderRegex();
+            renderLoreEntries();
+          }
+        );
+      }
+    }
+  ]);
+}
+
+// ====================================================
+// 🎯 变量：选择具体变量修改
+
+function aiEditVarsAll() {
+  saveCard();
+
+  const arr = card.variables || [];
+
+  pickTargetsForEdit({
+    title: '选择要修改的变量',
+    emptyText: '当前还没有变量，请先新增或生成。',
+    items: arr,
+    multiple: true,
+    getTitle: (v, i) => `${String(i + 1).padStart(2, '0')} · ${v.name || '未命名变量'}`,
+    getSub: v => `当前值：${String(v.value ?? '').slice(0, 80) || '空'}`,
+    onPick: indices => {
+      const selected = indices.map(i => ({
+        _index: i,
+        ...arr[i]
+      }));
+
+      runAIEditModal(
+        `✨ 修改变量 · 已选择 ${indices.length} 个`,
+        '例如：把 HP 改成 100 / 变量名统一成英文 / 给金币初始值设为 0 / 增加说明文字',
+        req => `请只修改用户选中的变量，不要改未选中的变量。
+
+已选中的变量：
+${JSON.stringify(selected, null, 2)}
+
+修改要求：
+${req}
+
+请严格返回 JSON 数组，每项保留 _index：
+[
+  {
+    "_index": 0,
+    "name": "变量名",
+    "value": "变量值"
+  }
+]
+
+不要 Markdown，不要解释。`,
+        res => {
+          const data = parseAIJSON(res);
+          const list = Array.isArray(data) ? data : data.variables;
+
+          if (!Array.isArray(list)) {
+            throw new Error('AI 返回的变量不是数组。');
+          }
+
+          list.forEach((item, n) => {
+            const idx = Number.isInteger(item._index) ? item._index : indices[n];
+
+            if (!Number.isInteger(idx) || !card.variables[idx]) return;
+
+            delete item._index;
+
+            card.variables[idx] = normalizeVar({
+              ...card.variables[idx],
+              ...item
+            });
+          });
+
+          save(K.card, card);
+          renderVars();
+        }
+      );
+    }
+  });
+}
+
+function aiGenerateLoreFlow() {
+  const cfg = load(K.apiCurrent, null) || getAPIConfig();
+  
+  if (!cfg) {
+    return modal('请先配置 API', '<p>前往「接口」配置 AI 后再使用。</p>', [
+      { label: '取消' },
+      { label: '去配置', primary: true, onClick: () => goPage('api') }
+    ]);
+  }
+  
+  saveCard();
+  
+  const userInput = document.getElementById('aiLorePrompt')?.value.trim() || '';
+  
+  const box = document.createElement('div');
+  
+  box.innerHTML = `
+    <p style="font-size:13px; color:var(--ink-dim); line-height:1.7; margin-bottom:12px;">
+      本次只生成一条世界书。你可以指定这一条是否为当前角色专用。
+    </p>
+
+    <label class="check-line selected">
+      <input id="aiLoreCharacterOnly" type="checkbox" checked>
+      <span>设为「${esc(getCurrentCharLabel())}」专用世界书</span>
+      <span class="state-badge">角色专用</span>
+    </label>
+
+    <p style="font-size:12px; color:var(--ink-dim); line-height:1.7;">
+      只影响这次生成的这一条，不会把已有世界书全部改成角色专用。
+    </p>
+  `;
+  
+  modal('生成世界书', box, [
+    { label: '取消' },
+    {
+      label: '开始生成',
+      primary: true,
+      close: false,
+      onClick: async () => {
+        const characterOnly = document.getElementById('aiLoreCharacterOnly').checked;
+        
+        const btn = document.querySelector('#modalActions .primary');
+        const old = btn.textContent;
+        
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner"></span>生成中...';
+        
+        try {
+          const prompt = `你是 SillyTavern 世界书作者。请基于当前角色和用户要求，只生成 1 条世界书。
+
+当前角色：
+角色名：${card.name || '未命名'}
+描述：${card.description || '空'}
+性格：${card.personality || '空'}
+场景：${card.scenario || '空'}
+
+用户要求：
+${userInput || '根据当前角色补充一条有用的背景设定'}
+
+是否角色专用：${characterOnly ? '是，这条世界书只服务于当前角色' : '否，这是普通世界书'}
+
+请严格返回 JSON 对象：
+{
+  "comment": "条目名",
+  "keys": ["关键词1", "关键词2"],
+  "content": "世界书内容，100-300字"
+}
+
+要求：
+1. 只生成一条。
+2. 不要返回数组。
+3. 不要 Markdown。
+4. 不要解释。`;
+          
+          const result = await callAPI(cfg, prompt, 3000);
+          const data = parseAIJSON(result);
+          
+          const newEntry = createLoreEntryBase({
+  comment: data.comment || data.name || '世界书',
+  keys: data.keys || [],
+  content: data.content || '',
+  characterOnly
+});
+
+if (characterOnly) {
+  const book = ensureCardLorebook();
+  book.entries.push(newEntry);
+} else {
+  const commonBook = getProjectCommonLorebook();
+  
+  newEntry.extensions = {
+    ...stripCharacterOnlyFlags(newEntry.extensions || {}),
+    scope: 'project_common'
+  };
+  
+  commonBook.entries.push(newEntry);
+}
+
+saveLoreChange();
+renderLoreEntries();
+          
+          modal('生成完成', `<p>已添加 1 条${characterOnly ? '角色专用' : '普通'}世界书。</p>`, [
+            { label: '好的' }
+          ]);
+          
+        } catch (err) {
+          console.error(err);
+          modal('生成失败', `<p>${esc(err.message || err)}</p>`, [
+            { label: '关闭' }
+          ]);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = old;
+        }
+      }
+    }
+  ]);
+  
+  setTimeout(() => {
+    bindCheckLineVisual(box, 'aiLoreCharacterOnly', '角色专用', '普通');
+  }, 0);
+}
 
 // AI 生成
 async function aiGenerate(type) {
@@ -2889,9 +7553,20 @@ async function aiGenerate(type) {
     if (!userInput) return modal('请输入', '<p>请描述正则需求</p>');
     prompt = (promptMap.regex || DEFAULT_PROMPTS.regex).replace('{{userPrompt}}', userInput);
     btn = document.getElementById('aiRegexBtn');
+  } else if (type === 'ui_beautify') {
+    userInput = document.getElementById('aiUiPrompt').value.trim();
+    if (!userInput) return modal('请输入', '<p>请描述想要的美化界面风格和内容</p>');
+    prompt = (promptMap.ui_beautify || DEFAULT_PROMPTS.ui_beautify).replace('{{userPrompt}}', userInput);
+    btn = document.getElementById('aiUiBtn');
+  } else if (type === 'vars') {
+    userInput = document.getElementById('aiVarsPrompt').value.trim();
+    if (!userInput) return modal('请输入', '<p>请描述需要生成的变量类型</p>');
+    prompt = (promptMap.vars || DEFAULT_PROMPTS.vars).replace('{{userPrompt}}', userInput);
+    btn = document.getElementById('aiVarsBtn');
   }
   
   btn.disabled = true;
+
   const origText = btn.textContent;
   btn.innerHTML = '<span class="spinner"></span>炼化中...';
   
@@ -2918,22 +7593,35 @@ async function aiGenerate(type) {
       renderAltGreetings();
       modal('✓ 已添加', `<p>第 ${card.alternate_greetings.length} 条备选</p>`);
     } else if (type === 'lore') {
-      const arr = JSON.parse(result);
-      card.lorebook.entries = card.lorebook.entries || [];
-      arr.forEach(e => {
-        card.lorebook.entries.push({
-          id: Date.now() + Math.random(),
-          keys: e.keys || [], content: e.content || '',
-          comment: e.comment || '新条目', enabled: true,
-          insertion_order: 100, case_sensitive: false,
-          use_regex: false, constant: false,
-          position: 'after_char', extensions: {}
-        });
-      });
-      save(K.card, card);
-      renderLoreEntries();
-      modal('✓ 已添加', `<p>${arr.length} 条世界书</p>`);
-    } else if (type === 'regex') {
+  const data = parseAIJSON(result);
+  const e = Array.isArray(data) ? data[0] : data;
+  
+  if (!e || typeof e !== 'object') {
+    throw new Error('AI 没有返回有效的世界书条目。');
+  }
+  
+  card.lorebook.entries = card.lorebook.entries || [];
+  card.lorebook.entries.push({
+    id: Date.now() + Math.random(),
+    keys: Array.isArray(e.keys) ?
+      e.keys :
+      String(e.keys || '').split(',').map(k => k.trim()).filter(Boolean),
+    content: e.content || '',
+    comment: e.comment || e.name || '新世界书条目',
+    enabled: true,
+    insertion_order: 100,
+    case_sensitive: false,
+    use_regex: false,
+    constant: false,
+    position: 'after_char',
+    extensions: {}
+  });
+  
+  save(K.card, card);
+  renderLoreEntries();
+  
+  modal('✓ 已添加', `<p>已按你的要求新增 1 条世界书：<strong>${esc(e.comment || e.name || '新世界书条目')}</strong></p>`);
+} else if (type === 'regex') {
       const data = JSON.parse(result);
       card.regex_scripts = card.regex_scripts || [];
       card.regex_scripts.push({
@@ -2945,11 +7633,43 @@ async function aiGenerate(type) {
         disabled: false, markdownOnly: false,
         promptOnly: false, runOnEdit: false, substituteRegex: 0
       });
-      save(K.card, card);
+            save(K.card, card);
       renderRegex();
       modal('✓ 已添加', `<p>${data.scriptName}</p>`);
-    }
-  } catch (e) {
+    } else if (type === 'ui_beautify') {
+      const data = JSON.parse(result);
+      card.lorebook.entries = card.lorebook.entries || [];
+      card.lorebook.entries.push({
+        id: Date.now() + Math.random(),
+        keys: data.lore.keys || [], content: data.lore.content || '',
+        comment: data.lore.comment || 'UI美化规则', enabled: true,
+        insertion_order: 50, case_sensitive: false, use_regex: false, constant: true,
+        position: 'before_char', extensions: {}
+      });
+      card.regex_scripts = card.regex_scripts || [];
+      card.regex_scripts.push({
+        id: crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(),
+        scriptName: data.regex.scriptName || 'UI美化正则',
+        findRegex: data.regex.findRegex || '', replaceString: data.regex.replaceString || '',
+        trimStrings: [], placement: data.regex.placement || [2], disabled: false,
+        markdownOnly: false, promptOnly: false, runOnEdit: false, substituteRegex: 0
+      });
+            save(K.card, card);
+      renderLoreEntries();
+      renderRegex();
+      modal('✓ 联合生成成功', `<p>已自动添加 1 条世界书和 1 条正则脚本。</p>`);
+      }
+      else if (type === 'vars') {
+        const arr = JSON.parse(result);
+        card.variables = card.variables || [];
+        arr.forEach(v => {
+          if (v.name) card.variables.push({ name: String(v.name), value: String(v.value || '') });
+        });
+        save(K.card, card);
+        renderVars();
+        modal('✓ 已添加', `<p>成功添加 ${arr.length} 个变量项</p>`);
+      }
+      } catch (e) {
     modal('✗ 失败', `<p>${e.message}</p>`);
   } finally {
     btn.disabled = false;
@@ -2957,37 +7677,110 @@ async function aiGenerate(type) {
   }
 }
 
+function repairWrongCharacterOnlyFlags() {
+  ensureProjectReady();
+  
+  let fixedLore = 0;
+  let fixedRegex = 0;
+  
+  project.characters.forEach(c => {
+    const entries = c.lorebook?.entries || [];
+    
+    entries.forEach(e => {
+      const isSyncedShared =
+        e.extensions?.source === 'shared_worldbook' ||
+        String(e.comment || '').startsWith('[共享]');
+      
+      if (isSyncedShared && e.extensions?.character_only) {
+        e.extensions = stripCharacterOnlyFlags(e.extensions);
+        e.extensions.source = 'shared_worldbook';
+        fixedLore++;
+      }
+    });
+    
+    const regexList = c.regex_scripts || [];
+    
+    regexList.forEach(r => {
+      const before = r.scriptName || '';
+      const after = before.replace(/^\[[^\]]+\]\s*/, '');
+      
+      if (after !== before) {
+        r.scriptName = after;
+        fixedRegex++;
+      }
+    });
+  });
+  
+  const sharedBook = getSharedWorldbook();
+  
+  (sharedBook.entries || []).forEach(e => {
+    if (e.extensions?.character_only) {
+      e.extensions = stripCharacterOnlyFlags(e.extensions);
+      e.extensions.source = e.extensions.source || 'shared_worldbook';
+      fixedLore++;
+    }
+  });
+  
+  saveProject();
+  loadCard();
+  
+  modal('修复完成', `
+    <p>已清理错误角色专用标记：${fixedLore} 条世界书。</p>
+    <p>已清理错误正则角色名前缀：${fixedRegex} 条正则。</p>
+  `, [
+    { label: '好的' }
+  ]);
+}
+
 // ====================================================
 // 初始化
 window.addEventListener('load', () => {
-  loadCard();
-  
-  const cur = load(K.apiCurrent, null);
-  if (cur) {
-    document.getElementById('apiProvider').value = cur.provider;
-    document.getElementById('apiModel').value = cur.model;
-    document.getElementById('apiEndpoint').value = cur.endpoint;
-    document.getElementById('apiKey').value = cur.apiKey;
-    updateAPIStatus(true);
-  } else {
-    const p = PROVIDERS.anthropic;
-    document.getElementById('apiEndpoint').value = p.endpoint;
-    document.getElementById('apiModel').value = p.model;
-  }
-  
-  const presets = load(K.prompts, []);
-  if (presets.length === 0) {
-    presets.push({
-      id: Date.now(), name: '通用·默认', desc: '默认预设',
-      prompts: JSON.parse(JSON.stringify(DEFAULT_PROMPTS))
-    });
-    presets.push({
-      id: Date.now() + 1, name: '东方·古风', desc: '修仙武侠风',
-      prompts: { ...DEFAULT_PROMPTS,
-        card: DEFAULT_PROMPTS.card.replace('300-600字', '400-700字，半文言半白话') + '\n\n额外：中式古典美学，可含师门法宝神通。'
-      }
-    });
-    save(K.prompts, presets);
+  try {
+    loadCard();
+    
+    const cur = load(K.apiCurrent, null);
+    
+    if (cur) {
+      document.getElementById('apiProvider').value = cur.provider;
+      document.getElementById('apiModel').value = cur.model;
+      document.getElementById('apiEndpoint').value = cur.endpoint;
+      document.getElementById('apiKey').value = cur.apiKey;
+      updateAPIStatus(true);
+    } else {
+      const p = PROVIDERS.anthropic;
+      document.getElementById('apiEndpoint').value = p.endpoint;
+      document.getElementById('apiModel').value = p.model;
+    }
+    
+    const presets = load(K.prompts, []);
+    if (presets.length === 0) {
+      presets.push({
+        id: Date.now(),
+        name: '通用·默认',
+        desc: '默认预设',
+        prompts: JSON.parse(JSON.stringify(DEFAULT_PROMPTS))
+      });
+      
+      presets.push({
+        id: Date.now() + 1,
+        name: '东方·古风',
+        desc: '修仙武侠风',
+        prompts: {
+          ...DEFAULT_PROMPTS,
+          card: DEFAULT_PROMPTS.card.replace('300-600字', '400-700字，半文言半白话') + '\n\n额外：中式古典美学，可含师门法宝神通。'
+        }
+      });
+      
+      save(K.prompts, presets);
+    }
+    
+  } catch (err) {
+    console.error(err);
+    
+    const msg = err?.message || String(err);
+    modal('初始化失败', `<p>${esc(msg)}</p>`, [
+      { label: '关闭' }
+    ]);
   }
 });
 
