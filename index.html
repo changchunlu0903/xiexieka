@@ -1338,6 +1338,358 @@ input[type="radio"] {
   background: var(--line);
   color: var(--ink-dim);
 }
+/* ============ 悬浮球用户引导 ============ */
+/* ============ 悬浮球：可拖动高对比版 ============ */
+.guide-ball {
+  position: fixed;
+  right: 14px;
+  bottom: calc(150px + var(--bottom-safe));
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.45), transparent 35%),
+    linear-gradient(135deg, #fff7df 0%, #f6d77c 42%, #c8362a 100%);
+  color: #1a1410;
+  border: 2px solid #1a1410;
+  box-shadow:
+    0 8px 22px rgba(26, 20, 16, 0.26),
+    3px 3px 0 #1a1410;
+  z-index: 72;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Ma Shan Zheng', cursive;
+  font-size: 25px;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.guide-ball.dragging {
+  cursor: grabbing;
+  opacity: 0.82;
+  transform: scale(0.96);
+}
+
+.guide-ball:active {
+  box-shadow:
+    0 4px 14px rgba(26, 20, 16, 0.22),
+    1px 1px 0 #1a1410;
+}
+
+.guide-ball span {
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.guide-ball em {
+  position: absolute;
+  right: -4px;
+  top: -6px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #1a1410;
+  color: #fff7df;
+  border: 1px solid #fff7df;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-style: normal;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.guide-panel {
+  position: fixed;
+  right: 12px;
+  bottom: calc(214px + var(--bottom-safe));
+  width: min(360px, calc(100vw - 24px));
+  max-height: min(620px, calc(100vh - 250px));
+  background: #fff8e8;
+  border: 2px solid #1a1410;
+  box-shadow:
+    0 18px 50px rgba(26, 20, 16, 0.28),
+    6px 6px 0 #c8362a;
+  z-index: 71;
+  display: none;
+  overflow: hidden;
+}
+
+.guide-panel.show {
+  display: flex;
+  flex-direction: column;
+  animation: fade 0.16s ease;
+}
+
+.guide-head {
+  flex-shrink: 0;
+  padding: 12px 12px 10px;
+  background: linear-gradient(135deg, #1a1410 0%, #3d2f24 100%);
+  color: #fff8e8;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 2px solid #c8362a;
+}
+
+.guide-mark {
+  width: 30px;
+  height: 30px;
+  background: #fff8e8;
+  color: #c8362a;
+  border: 1px solid #c8362a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Ma Shan Zheng', cursive;
+  transform: rotate(-5deg);
+  box-shadow: 2px 2px 0 #c8362a;
+}
+
+.guide-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.guide-title-main {
+  font-family: 'ZCOOL XiaoWei', serif;
+  font-size: 16px;
+}
+
+.guide-title-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  opacity: 0.55;
+  margin-top: 1px;
+  letter-spacing: 0.12em;
+}
+
+.guide-close {
+  background: transparent;
+  color: var(--paper);
+  border: 1px solid rgba(240,230,210,0.45);
+  box-shadow: none;
+  min-height: 30px;
+  padding: 4px 9px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.guide-tabs {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-bottom: 2px solid #1a1410;
+  background: #ead9ad;
+}
+
+.guide-tab {
+  border: none;
+  border-right: 1px solid var(--line);
+  box-shadow: none;
+  background: transparent;
+  min-height: 40px;
+  padding: 8px 4px;
+  font-size: 13px;
+}
+
+.guide-tab:last-child {
+  border-right: none;
+}
+
+.guide-tab.active {
+  background: #c8362a;
+  color: #fff8e8;
+  font-weight: bold;
+}
+
+.guide-tab {
+  border: none;
+  border-right: 1px solid rgba(26, 20, 16, 0.35);
+  box-shadow: none;
+  background: #ead9ad;
+  color: #1a1410;
+  min-height: 40px;
+  padding: 8px 4px;
+  font-size: 13px;
+}
+
+.guide-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.guide-section {
+  display: none;
+}
+
+.guide-section.active {
+  display: block;
+}
+
+.guide-card {
+  border: 1px solid #1a1410;
+  background: #fffdf5;
+  box-shadow: 3px 3px 0 rgba(26, 20, 16, 0.16);
+  padding: 11px;
+  margin-bottom: 10px;
+}
+
+.guide-card.important {
+  border-color: #c8362a;
+  background: #fff3df;
+  box-shadow: 3px 3px 0 #c8362a;
+}
+
+.guide-card-title {
+  font-family: 'ZCOOL XiaoWei', serif;
+  font-size: 15px;
+  margin-bottom: 5px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.guide-tag {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  padding: 2px 6px;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.guide-card-text {
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--ink-dim);
+}
+
+.guide-actions {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 9px;
+}
+
+.guide-actions button {
+  flex: 1;
+  min-width: 88px;
+  min-height: 34px;
+  padding: 6px 9px;
+  font-size: 12px;
+}
+
+.guide-page-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 9px;
+}
+
+.guide-page-item {
+  border: 1px solid var(--line);
+  background: rgba(255,255,255,0.14);
+  padding: 10px;
+}
+
+.guide-page-item.current {
+  border-color: var(--seal);
+  background: var(--paper-2);
+}
+
+.guide-page-name {
+  font-family: 'ZCOOL XiaoWei', serif;
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+
+.guide-page-desc {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ink-dim);
+}
+
+.guide-status {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  line-height: 1.8;
+  color: #3d2f24;
+  background: #f3e2b8;
+  border: 1px solid rgba(26, 20, 16, 0.25);
+  border-left: 4px solid #5c7349;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+}
+
+.guide-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding-right: 3px;
+  margin-bottom: 10px;
+}
+
+.guide-msg {
+  max-width: 88%;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  font-size: 12px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.guide-msg.user {
+  margin-left: auto;
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+
+.guide-msg.assistant {
+  margin-right: auto;
+  background: var(--paper-2);
+}
+
+.guide-chat-input {
+  display: grid;
+  gap: 8px;
+}
+
+.guide-chat-input textarea {
+  min-height: 72px;
+  font-size: 14px;
+}
+
+.guide-quick {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.guide-quick button {
+  min-height: 32px;
+  padding: 5px 8px;
+  font-size: 12px;
+  box-shadow: none;
+}
+
+@media (max-height: 650px) {
+  .guide-panel {
+    bottom: calc(94px + var(--bottom-safe));
+    max-height: calc(100vh - 120px);
+  }
+
+  .guide-ball {
+    bottom: calc(86px + var(--bottom-safe));
+  }
+}
 </style>
 </head>
 <body>
@@ -2077,6 +2429,59 @@ input[type="radio"] {
 
 <!-- 浮动按钮：快速导出 -->
 <div class="fab" id="fab" onclick="goPage('export')">出</div>
+
+<!-- 悬浮球：用户引导 / AI 助手 -->
+<div class="guide-ball" id="guideBall" onclick="toggleGuidePanel()">
+  <span>助</span>
+  <em id="guideBadge">!</em>
+</div>
+
+<div class="guide-panel" id="guidePanel">
+  <div class="guide-head">
+    <div class="guide-mark">助</div>
+    <div class="guide-title">
+      <div class="guide-title-main">造卡引导助手</div>
+      <div class="guide-title-sub">GUIDE · NEXT STEP · AI</div>
+    </div>
+    <button class="guide-close" onclick="closeGuidePanel()">×</button>
+  </div>
+  
+  <div class="guide-tabs">
+    <button class="guide-tab active" onclick="guideOpenTab('next', this)">下一步</button>
+    <button class="guide-tab" onclick="guideOpenTab('pages', this)">说明</button>
+    <button class="guide-tab" onclick="guideOpenTab('chat', this)">问 AI</button>
+  </div>
+  
+  <div class="guide-body">
+    <div class="guide-section active" id="guide-next">
+      <div class="guide-status" id="guideStatus"></div>
+      <div id="guideNextList"></div>
+    </div>
+    
+    <div class="guide-section" id="guide-pages">
+      <div class="guide-page-grid" id="guidePageList"></div>
+    </div>
+    
+    <div class="guide-section" id="guide-chat">
+      <div class="guide-status" id="guideAIStatus"></div>
+      
+      <div class="guide-quick">
+        <button type="button" onclick="guideFillAsk('我现在下一步应该做什么？')">下一步？</button>
+        <button type="button" onclick="guideFillAsk('这个页面怎么用？')">本页怎么用？</button>
+        <button type="button" onclick="guideFillAsk('帮我检查当前项目还缺什么')">检查缺什么</button>
+      </div>
+      
+      <div class="guide-chat" id="guideChatMessages"></div>
+      
+      <div id="guideChatShortcuts" class="guide-actions"></div>
+      
+      <div class="guide-chat-input">
+        <textarea id="guideChatInput" rows="3" placeholder="可以问：我下一步该做什么？这个页面怎么用？我要做一个恋爱向角色卡该先填什么？"></textarea>
+        <button id="guideAskBtn" class="primary" onclick="guideAskAI()">发送给 AI 助手</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- 更多菜单 -->
 <div class="mask" id="moreMask" onclick="closeMore()"></div>
@@ -10099,6 +10504,726 @@ function repairWrongCharacterOnlyFlags() {
     { label: '好的' }
   ]);
 }
+
+// ====================================================
+// 悬浮球：用户说明 / 下一步推测 / AI 引导
+
+const GUIDE_PAGES = {
+  card: {
+    name: '角色卡',
+    icon: '卡',
+    desc: '填写角色基础信息、人设、性格、场景和系统设定。适合从零开始做角色，或者修改当前角色核心设定。',
+    best: '刚开始做卡、要改人设、要新增角色时使用。'
+  },
+  greetings: {
+    name: '开场白',
+    icon: '语',
+    desc: '管理主开场白和备选开场白。主开场白是导入酒馆后默认看到的第一段内容。',
+    best: '角色人设写完后，用这里补开场剧情和不同开局。'
+  },
+  lorebook: {
+    name: '世界书',
+    icon: '书',
+    desc: '保存世界观、NPC、势力、地点、规则等补充信息。可以做项目普通世界书，也可以做角色专用世界书。',
+    best: '设定比较复杂、群像卡、长期剧情、世界观玩法时使用。'
+  },
+  regex: {
+    name: '正则脚本',
+    icon: '则',
+    desc: '管理项目公共正则。适合做 UI 美化、状态栏、手机界面、动作格式替换等。',
+    best: '想让 AI 输出变成漂亮 HTML 样式，或者修饰 AI 输出格式时使用。'
+  },
+  vars: {
+    name: '变量',
+    icon: '变',
+    desc: '保存角色卡变量，比如好感度、金币、HP、地点、任务进度等。',
+    best: '需要数值变化、长期状态记录、跑团属性时使用。'
+  },
+  relations: {
+    name: '关系网',
+    icon: '缘',
+    desc: '给多个角色、世界书 NPC、势力之间建立关系。群像卡导出时会自动写入关系。',
+    best: '项目里有多个角色、NPC、暗恋、敌对、师徒、同伴关系时使用。'
+  },
+  preview: {
+    name: '预览',
+    icon: '观',
+    desc: '快速查看当前角色卡内容、字数、世界书、正则、变量等基本情况。',
+    best: '写完一部分后检查有没有漏填。'
+  },
+  export: {
+    name: '导出',
+    icon: '出',
+    desc: '导出当前角色 JSON / PNG，导出项目包，导出群像卡，也可以做导出前体检。',
+    best: '准备放进 SillyTavern 前使用。'
+  },
+  presets: {
+    name: '预设管理',
+    icon: '藏',
+    desc: '导入角色卡、导入做卡预设、保存当前默认提示词预设。',
+    best: '想套用某种写卡风格，或者导入已有角色卡时使用。'
+  },
+  api: {
+    name: 'API 接口',
+    icon: '接',
+    desc: '填写 API 地址、模型和密钥，测试连接，保存 API 预设。',
+    best: '使用 AI 生成、AI 修改、悬浮球对话前必须先配置。'
+  }
+};
+
+let guideChatHistory = [];
+
+function getCurrentPageName() {
+  const active = document.querySelector('.page.active');
+  if (!active || !active.id) return 'card';
+  return active.id.replace(/^page-/, '');
+}
+
+function getGuideState() {
+  try {
+    ensureProjectReady();
+  } catch {}
+
+  const cfg = load(K.apiCurrent, null);
+  const hasApi = !!(cfg && cfg.apiKey && cfg.endpoint && cfg.model);
+
+  let loreCount = 0;
+  let sharedWorldCount = 0;
+  let regexCount = 0;
+
+  try {
+    loreCount = getVisibleLoreRows().length;
+  } catch {
+    loreCount = card?.lorebook?.entries?.length || 0;
+  }
+
+  try {
+    sharedWorldCount = getSharedWorldbook().entries.length;
+  } catch {
+    sharedWorldCount = 0;
+  }
+
+  try {
+    regexCount = getProjectRegexScripts().length;
+  } catch {
+    regexCount = card?.regex_scripts?.length || 0;
+  }
+
+  return {
+    page: getCurrentPageName(),
+    pageName: GUIDE_PAGES[getCurrentPageName()]?.name || '当前页',
+    hasApi,
+    apiModel: cfg?.model || '',
+    projectTitle: project?.title || '未命名项目',
+    charName: card?.name || '',
+    charCount: project?.characters?.length || 0,
+    relationCount: project?.relations?.length || 0,
+    enabledRelationCount: (project?.relations || []).filter(r => r.enabled !== false).length,
+    hasName: !!String(card?.name || '').trim(),
+    hasDescription: !!String(card?.description || '').trim(),
+    hasPersonality: !!String(card?.personality || '').trim(),
+    hasScenario: !!String(card?.scenario || '').trim(),
+    hasFirstMes: !!String(card?.first_mes || '').trim(),
+    altGreetingCount: card?.alternate_greetings?.length || 0,
+    loreCount,
+    sharedWorldCount,
+    regexCount,
+    varCount: card?.variables?.length || 0
+  };
+}
+
+function getGuideSuggestions() {
+  const s = getGuideState();
+  const tips = [];
+
+  if (!s.hasApi) {
+    tips.push({
+      level: '必要',
+      important: true,
+      title: '先连接 API',
+      text: '你现在还没有可用 API。AI 生成角色、修改正则、悬浮球对话都需要先配置接口。',
+      page: 'api',
+      actionText: '去配置接口'
+    });
+  }
+
+  if (!s.hasName || !s.hasDescription) {
+    tips.push({
+      level: '建议',
+      important: true,
+      title: '先补角色核心信息',
+      text: '角色名和描述是最核心的内容。至少先写名字、外貌、身份、背景、性格倾向，不然后面开场白和世界书容易跑偏。',
+      page: 'card',
+      actionText: '去角色卡'
+    });
+  }
+
+  if (s.hasName && s.hasDescription && !s.hasFirstMes) {
+    tips.push({
+      level: '建议',
+      important: true,
+      title: '该补主开场白了',
+      text: '你的人设已经有基础了，下一步适合写主开场白。主开场白决定用户导入酒馆后的第一眼体验。',
+      page: 'greetings',
+      actionText: '去写开场'
+    });
+  }
+
+  if (s.hasDescription && s.loreCount === 0 && s.sharedWorldCount === 0) {
+    tips.push({
+      level: '可选',
+      important: false,
+      title: '可以补一点世界书',
+      text: '如果角色有门派、组织、家族、世界观、NPC 或固定规则，建议放到世界书里，后续聊天更稳。',
+      page: 'lorebook',
+      actionText: '去世界书'
+    });
+  }
+
+  if (s.charCount >= 2 && s.relationCount === 0) {
+    tips.push({
+      level: '推荐',
+      important: false,
+      title: '多角色项目建议补关系网',
+      text: `当前项目有 ${s.charCount} 个角色，但还没有关系记录。群像卡最好补关系，不然 AI 容易把人物关系写混。`,
+      page: 'relations',
+      actionText: '去关系网'
+    });
+  }
+
+  if (s.regexCount === 0) {
+    tips.push({
+      level: '可选',
+      important: false,
+      title: '想做状态栏或手机 UI，就去正则',
+      text: 'UI 美化、手机页面、状态栏、动作格式替换，都建议放在项目公共正则里，这样切换角色也不会消失。',
+      page: 'regex',
+      actionText: '去正则'
+    });
+  }
+
+  if (s.hasName && s.hasDescription && s.hasFirstMes) {
+    tips.push({
+      level: '检查',
+      important: false,
+      title: '可以做导出前体检',
+      text: '角色名、人设和开场白都有了。导出前可以先检查空字段、世界书、变量、关系网有没有问题。',
+      page: 'export',
+      action: 'health',
+      actionText: '导出前体检'
+    });
+  }
+
+  if (!tips.length) {
+    tips.push({
+      level: '完成',
+      important: false,
+      title: '当前状态不错',
+      text: '基础内容已经比较完整。可以继续润色人设、补备选开场、做世界书，或者直接去导出。',
+      page: 'preview',
+      actionText: '去预览'
+    });
+  }
+
+  return tips.slice(0, 4);
+}
+
+function refreshGuideBall() {
+  const badge = document.getElementById('guideBadge');
+  if (!badge) return;
+
+  const s = getGuideState();
+
+  if (!s.hasApi) badge.textContent = '接';
+  else if (!s.hasDescription) badge.textContent = '卡';
+  else if (!s.hasFirstMes) badge.textContent = '语';
+  else badge.textContent = '✓';
+}
+
+// 悬浮球拖动位置
+let guideBallDragging = false;
+let guideBallMoved = false;
+let guideBallStart = { x: 0, y: 0, left: 0, top: 0 };
+
+function initGuideBallDrag() {
+  const ball = document.getElementById('guideBall');
+  if (!ball) return;
+  
+  const saved = load('tavernM_guideBallPos', null);
+  
+  if (saved && Number.isFinite(saved.left) && Number.isFinite(saved.top)) {
+    const safe = clampGuideBallPosition(saved.left, saved.top);
+    ball.style.left = `${safe.left}px`;
+    ball.style.top = `${safe.top}px`;
+    ball.style.right = 'auto';
+    ball.style.bottom = 'auto';
+  }
+  
+  ball.addEventListener('pointerdown', e => {
+    guideBallDragging = true;
+    guideBallMoved = false;
+    
+    const rect = ball.getBoundingClientRect();
+    
+    guideBallStart = {
+      x: e.clientX,
+      y: e.clientY,
+      left: rect.left,
+      top: rect.top
+    };
+    
+    ball.classList.add('dragging');
+    ball.setPointerCapture?.(e.pointerId);
+  });
+  
+  ball.addEventListener('pointermove', e => {
+    if (!guideBallDragging) return;
+    
+    const dx = e.clientX - guideBallStart.x;
+    const dy = e.clientY - guideBallStart.y;
+    
+    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+      guideBallMoved = true;
+    }
+    
+    const next = clampGuideBallPosition(
+      guideBallStart.left + dx,
+      guideBallStart.top + dy
+    );
+    
+    ball.style.left = `${next.left}px`;
+    ball.style.top = `${next.top}px`;
+    ball.style.right = 'auto';
+    ball.style.bottom = 'auto';
+    
+    moveGuidePanelNearBall();
+  });
+  
+  ball.addEventListener('pointerup', e => {
+    if (!guideBallDragging) return;
+    
+    guideBallDragging = false;
+    ball.classList.remove('dragging');
+    
+    const rect = ball.getBoundingClientRect();
+    const safe = clampGuideBallPosition(rect.left, rect.top);
+    
+    ball.style.left = `${safe.left}px`;
+    ball.style.top = `${safe.top}px`;
+    ball.style.right = 'auto';
+    ball.style.bottom = 'auto';
+    
+    save('tavernM_guideBallPos', safe);
+    
+    setTimeout(() => {
+      guideBallMoved = false;
+    }, 50);
+  });
+  
+  ball.addEventListener('pointercancel', () => {
+    guideBallDragging = false;
+    ball.classList.remove('dragging');
+  });
+}
+
+function clampGuideBallPosition(left, top) {
+  const size = 56;
+  const pad = 8;
+  const bottomNav = 76;
+  
+  const maxLeft = window.innerWidth - size - pad;
+  const maxTop = window.innerHeight - size - bottomNav;
+  
+  return {
+    left: Math.max(pad, Math.min(left, maxLeft)),
+    top: Math.max(pad + 8, Math.min(top, maxTop))
+  };
+}
+
+function moveGuidePanelNearBall() {
+  const ball = document.getElementById('guideBall');
+  const panel = document.getElementById('guidePanel');
+  
+  if (!ball || !panel || !panel.classList.contains('show')) return;
+  
+  const rect = ball.getBoundingClientRect();
+  const panelWidth = Math.min(360, window.innerWidth - 24);
+  const panelHeight = Math.min(620, window.innerHeight - 250);
+  
+  let left = rect.left + rect.width / 2 - panelWidth / 2;
+  let top = rect.top - panelHeight - 12;
+  
+  if (top < 12) {
+    top = rect.bottom + 12;
+  }
+  
+  if (top + panelHeight > window.innerHeight - 88) {
+    top = Math.max(12, window.innerHeight - panelHeight - 88);
+  }
+  
+  left = Math.max(12, Math.min(left, window.innerWidth - panelWidth - 12));
+  
+  panel.style.left = `${left}px`;
+  panel.style.top = `${top}px`;
+  panel.style.right = 'auto';
+  panel.style.bottom = 'auto';
+}
+
+window.addEventListener('resize', () => {
+  const ball = document.getElementById('guideBall');
+  if (!ball) return;
+  
+  const rect = ball.getBoundingClientRect();
+  const safe = clampGuideBallPosition(rect.left, rect.top);
+  
+  ball.style.left = `${safe.left}px`;
+  ball.style.top = `${safe.top}px`;
+  ball.style.right = 'auto';
+  ball.style.bottom = 'auto';
+  
+  save('tavernM_guideBallPos', safe);
+  moveGuidePanelNearBall();
+});
+
+function toggleGuidePanel() {
+  if (guideBallMoved) return;
+  
+  const panel = document.getElementById('guidePanel');
+  if (!panel) return;
+  
+  panel.classList.toggle('show');
+  
+  if (panel.classList.contains('show')) {
+    renderGuideAll();
+    setTimeout(moveGuidePanelNearBall, 0);
+  }
+}
+
+function closeGuidePanel() {
+  const panel = document.getElementById('guidePanel');
+  if (!panel) return;
+  
+  panel.classList.remove('show');
+}
+
+function guideOpenTab(name, btn) {
+  document.querySelectorAll('.guide-tab').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.guide-section').forEach(x => x.classList.remove('active'));
+
+  if (btn) btn.classList.add('active');
+
+  const section = document.getElementById(`guide-${name}`);
+  if (section) section.classList.add('active');
+
+  if (name === 'next') renderGuideNext();
+  if (name === 'pages') renderGuidePages();
+  if (name === 'chat') renderGuideChat();
+}
+
+function renderGuideAll() {
+  renderGuideNext();
+  renderGuidePages();
+  renderGuideChat();
+  refreshGuideBall();
+}
+
+function renderGuideNext() {
+  const s = getGuideState();
+  const pageInfo = GUIDE_PAGES[s.page] || GUIDE_PAGES.card;
+
+  const status = document.getElementById('guideStatus');
+  const list = document.getElementById('guideNextList');
+
+  if (!status || !list) return;
+
+  status.innerHTML = `
+    当前项目：${esc(s.projectTitle)}<br>
+    当前页面：${esc(pageInfo.name)}<br>
+    当前角色：${esc(s.charName || '未命名角色')} · 角色数 ${s.charCount} · 世界书 ${s.loreCount} · 正则 ${s.regexCount}
+  `;
+
+  const suggestions = getGuideSuggestions();
+
+  list.innerHTML = `
+    <div class="guide-card">
+      <div class="guide-card-title">
+        <span class="guide-tag">本页</span>
+        ${esc(pageInfo.icon)} ${esc(pageInfo.name)}
+      </div>
+      <div class="guide-card-text">
+        ${esc(pageInfo.desc)}<br>
+        <strong>适合：</strong>${esc(pageInfo.best)}
+      </div>
+    </div>
+
+    ${suggestions.map(t => `
+      <div class="guide-card ${t.important ? 'important' : ''}">
+        <div class="guide-card-title">
+          <span class="guide-tag">${esc(t.level)}</span>
+          ${esc(t.title)}
+        </div>
+        <div class="guide-card-text">${esc(t.text)}</div>
+        <div class="guide-actions">
+          <button type="button" class="${t.important ? 'primary' : 'ghost'}" onclick="guideRunSuggestion('${escAttr(t.page)}', '${escAttr(t.action || '')}')">
+            ${esc(t.actionText || '去处理')}
+          </button>
+        </div>
+      </div>
+    `).join('')}
+  `;
+}
+
+function renderGuidePages() {
+  const box = document.getElementById('guidePageList');
+  if (!box) return;
+
+  const current = getCurrentPageName();
+
+  box.innerHTML = Object.entries(GUIDE_PAGES).map(([key, p]) => `
+    <div class="guide-page-item ${key === current ? 'current' : ''}">
+      <div class="guide-page-name">${esc(p.icon)} ${esc(p.name)} ${key === current ? '· 当前' : ''}</div>
+      <div class="guide-page-desc">
+        ${esc(p.desc)}<br>
+        <strong>适合：</strong>${esc(p.best)}
+      </div>
+      <div class="guide-actions">
+        <button type="button" class="${key === current ? 'primary' : 'ghost'}" onclick="guideGoPage('${key}')">
+          ${key === current ? '留在本页' : '跳转'}
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function guideGoPage(page) {
+  if (!GUIDE_PAGES[page]) return;
+
+  try {
+    closeMore();
+  } catch {}
+
+  goPage(page);
+  closeGuidePanel();
+
+  setTimeout(() => {
+    renderGuideAll();
+  }, 60);
+}
+
+function guideRunSuggestion(page, action) {
+  if (action === 'health') {
+    closeGuidePanel();
+    goPage('export');
+
+    setTimeout(() => {
+      if (typeof openExportHealthCheck === 'function') {
+        openExportHealthCheck();
+      }
+    }, 80);
+
+    return;
+  }
+
+  guideGoPage(page);
+}
+
+function renderGuideChat() {
+  const status = document.getElementById('guideAIStatus');
+  const box = document.getElementById('guideChatMessages');
+
+  if (!status || !box) return;
+
+  const s = getGuideState();
+
+  status.innerHTML = s.hasApi
+    ? `AI 已连接：${esc(s.apiModel || '当前模型')}<br>我会结合当前项目状态给建议。`
+    : `AI 未连接。你仍然可以看本地引导；如果要对话，请先去「接口」配置 API。`;
+
+  if (!guideChatHistory.length) {
+    guideChatHistory.push({
+      role: 'assistant',
+      content: '我是悬浮引导助手。你可以问我：下一步该做什么、这个页面怎么用、当前角色卡还缺什么。'
+    });
+  }
+
+  box.innerHTML = guideChatHistory.slice(-10).map(m => `
+    <div class="guide-msg ${m.role === 'user' ? 'user' : 'assistant'}">${esc(m.content)}</div>
+  `).join('');
+
+  box.scrollTop = box.scrollHeight;
+
+  renderGuideChatShortcuts();
+}
+
+function guideFillAsk(text) {
+  const input = document.getElementById('guideChatInput');
+  if (!input) return;
+
+  input.value = text;
+  input.focus();
+}
+
+function buildGuideAIPrompt(userText) {
+  const s = getGuideState();
+
+  const state = {
+    当前页面: s.pageName,
+    当前项目: s.projectTitle,
+    当前角色: s.charName || '未命名',
+    API是否已连接: s.hasApi,
+    角色数量: s.charCount,
+    启用关系数量: s.enabledRelationCount,
+    是否有角色名: s.hasName,
+    是否有人设描述: s.hasDescription,
+    是否有性格: s.hasPersonality,
+    是否有场景: s.hasScenario,
+    是否有主开场白: s.hasFirstMes,
+    备选开场数量: s.altGreetingCount,
+    世界书数量: s.loreCount,
+    共享世界背景数量: s.sharedWorldCount,
+    正则数量: s.regexCount,
+    变量数量: s.varCount
+  };
+
+  const pages = Object.entries(GUIDE_PAGES).map(([key, p]) => {
+    return `${p.name}(${key})：${p.desc}`;
+  }).join('\n');
+
+  const recent = guideChatHistory.slice(-6).map(m => {
+    return `${m.role === 'user' ? '用户' : '助手'}：${m.content}`;
+  }).join('\n');
+
+  return `你是一个网页工具「造卡所」里的悬浮引导助手。这个工具用于制作 SillyTavern 角色卡、世界书、正则、变量、关系网和导出 JSON/PNG。
+
+你要根据当前项目状态，告诉用户下一步该做什么。
+回答要短一点、具体一点、像引导用户操作，不要空泛。
+如果建议跳转页面，请直接说“建议去：页面名”。
+
+【当前状态】
+${JSON.stringify(state, null, 2)}
+
+【可用页面】
+${pages}
+
+【最近对话】
+${recent}
+
+【用户问题】
+${userText}
+
+回答要求：
+1. 用中文。
+2. 不要输出 JSON。
+3. 先说结论，再说为什么。
+4. 最多给 3 个下一步。
+5. 如果用户问当前页面怎么用，要结合当前页面解释。
+6. 如果项目缺 API，要提醒先去「接口」页。`;
+}
+
+async function guideAskAI() {
+  const input = document.getElementById('guideChatInput');
+  const btn = document.getElementById('guideAskBtn');
+
+  if (!input || !btn) return;
+
+  const text = input.value.trim();
+  if (!text) return;
+
+  guideChatHistory.push({ role: 'user', content: text });
+  input.value = '';
+  renderGuideChat();
+
+  const cfg = load(K.apiCurrent, null);
+
+  if (!cfg || !cfg.apiKey || !cfg.endpoint || !cfg.model) {
+    guideChatHistory.push({
+      role: 'assistant',
+      content: '现在还没连接 API，所以我不能进行 AI 对话。先去「接口」页面填 API 端点、模型和密钥，测试成功后再回来问我。'
+    });
+
+    renderGuideChat();
+    renderGuideChatShortcuts('接口 API 配置');
+    return;
+  }
+
+  btn.disabled = true;
+  const old = btn.textContent;
+  btn.innerHTML = '<span class="spinner"></span>思考中...';
+
+  try {
+    const prompt = buildGuideAIPrompt(text);
+    const result = await callAPI(cfg, prompt, 1200);
+    const answer = cleanAIText(result) || '我没能生成有效建议，可以换个问法试试。';
+
+    guideChatHistory.push({
+      role: 'assistant',
+      content: answer
+    });
+
+    renderGuideChat();
+    renderGuideChatShortcuts(answer);
+
+  } catch (err) {
+    console.error(err);
+
+    guideChatHistory.push({
+      role: 'assistant',
+      content: `连接 AI 失败：${err.message || err}\n可以先检查「接口」页面里的端点、模型和密钥是否正确。`
+    });
+
+    renderGuideChat();
+
+  } finally {
+    btn.disabled = false;
+    btn.textContent = old;
+  }
+}
+
+function renderGuideChatShortcuts(text = '') {
+  const box = document.getElementById('guideChatShortcuts');
+  if (!box) return;
+
+  const source = String(text || guideChatHistory[guideChatHistory.length - 1]?.content || '');
+  const pages = [];
+
+  const add = p => {
+    if (GUIDE_PAGES[p] && !pages.includes(p)) pages.push(p);
+  };
+
+  if (/接口|API|密钥|模型|端点/.test(source)) add('api');
+  if (/角色卡|人设|描述|姓名|性格|场景/.test(source)) add('card');
+  if (/开场|问候|first_mes|主开场/.test(source)) add('greetings');
+  if (/世界书|世界观|NPC|势力|地点|规则/.test(source)) add('lorebook');
+  if (/正则|UI|美化|状态栏|手机/.test(source)) add('regex');
+  if (/变量|好感|金币|HP|数值/.test(source)) add('vars');
+  if (/关系|群像|多角色|NPC/.test(source)) add('relations');
+  if (/预览|检查/.test(source)) add('preview');
+  if (/导出|JSON|PNG|体检/.test(source)) add('export');
+
+  if (!pages.length) {
+    box.innerHTML = '';
+    return;
+  }
+
+  box.innerHTML = pages.slice(0, 4).map(p => `
+    <button type="button" class="ghost" onclick="guideGoPage('${p}')">
+      去${esc(GUIDE_PAGES[p].name)}
+    </button>
+  `).join('');
+}
+
+// 页面加载后刷新悬浮球状态
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    try {
+      initGuideBallDrag();
+      renderGuideAll();
+      refreshGuideBall();
+    } catch (err) {
+      console.warn('guide init failed', err);
+    }
+  }, 150);
+});
 
 // ====================================================
 // 初始化
