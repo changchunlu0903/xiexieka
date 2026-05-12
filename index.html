@@ -5886,7 +5886,7 @@ function renderPreview() {
   
   const total = (card.description?.length || 0) + (card.personality?.length || 0) + (card.scenario?.length || 0) + (card.mes_example?.length || 0);
   
-  document.getElementById('prevStats').innerHTML = `作者: ${card.creator || '匿名'} · v${card.character_version}<br>描述: ${(card.description?.length || 0)} 字<br>性格: ${(card.personality?.length || 0)} 字 · 场景: ${(card.scenario?.length || 0)} 字<br>开场白: ${(card.first_mes?.length || 0)} 字 + ${(card.alternate_greetings?.length || 0)} 备选<br>世界书: ${(card.lorebook?.entries?.length || 0)} 条<br>正则: ${getProjectRegexScripts().length} · 变量: ${(card.variables?.length || 0)}<br>正则: ${(card.regex_scripts?.length || 0)} · 变量: ${(card.variables?.length || 0)}<br>人设共 ${total} 字 / 约 ${Math.ceil(total/2.5)} tokens`;
+  document.getElementById('prevStats').innerHTML = `作者: ${card.creator || '匿名'} · v${card.character_version}<br>描述: ${(card.description?.length || 0)} 字<br>性格: ${(card.personality?.length || 0)} 字 · 场景: ${(card.scenario?.length || 0)} 字<br>开场白: ${(card.first_mes?.length || 0)} 字 + ${(card.alternate_greetings?.length || 0)} 备选<br>世界书: ${(card.lorebook?.entries?.length || 0)} 条<br>正则: ${getProjectRegexScripts().length} · 变量: ${(card.variables?.length || 0)}<br>人设共 ${total} 字 / 约 ${Math.ceil(total/2.5)} tokens`;
 }
 
 // ====================================================
@@ -9458,12 +9458,12 @@ ${req}
           list.forEach((item, n) => {
             const idx = Number.isInteger(item._index) ? item._index : indices[n];
 
-            if (!Number.isInteger(idx) || !card.regex_scripts[idx]) return;
+            if (!Number.isInteger(idx) || !arr[idx]) return;
 
-            const old = card.regex_scripts[idx];
-            delete item._index;
+const old = arr[idx];
+delete item._index;
 
-            arr[idx] = normalizeRegexScript({
+arr[idx] = normalizeRegexScript({
   ...old,
   ...item
 }, idx);
@@ -9483,8 +9483,11 @@ renderRegex();
 function aiEditUiBundle() {
   saveCard();
 
-  const loreArr = card.lorebook?.entries || [];
-  const regexArr = card.regex_scripts || [];
+  // ✅ 新结构：UI 正则来自项目公共正则
+  const regexArr = getProjectRegexScripts();
+
+  // ✅ 新结构：世界书来自“项目普通世界书 + 当前角色世界书”
+  const loreRows = getVisibleLoreRows();
 
   if (!regexArr.length) {
     return modal('还没有 UI 正则', '<p>请先生成一个 UI 套装，或者手动添加正则脚本。</p>', [
@@ -9495,7 +9498,11 @@ function aiEditUiBundle() {
   const box = document.createElement('div');
 
   const uiRegexCandidates = regexArr.map((r, i) => ({ r, i }));
-  const uiLoreCandidates = loreArr.map((e, i) => ({ e, i }));
+  const uiLoreCandidates = loreRows.map((row, pickIndex) => ({
+    row,
+    e: row.entry,
+    pickIndex
+  }));
 
   const radioName = `ui_regex_${Date.now()}`;
 
@@ -9529,9 +9536,13 @@ function aiEditUiBundle() {
       <label>选择关联世界书 <span class="en">可选</span></label>
       <select id="uiLorePick">
         <option value="">不修改世界书，只改正则样式</option>
-        ${uiLoreCandidates.map(({ e, i }) => {
+        ${uiLoreCandidates.map(({ e, row, pickIndex }) => {
           const hit = /UI|界面|美化|状态栏|手机|UI_Box/i.test(`${e.comment || ''}\n${e.content || ''}`);
-          return `<option value="${i}">${esc(e.comment || e.name || `世界书 ${i + 1}`)}${hit ? ' · 可能是UI规则' : ''}</option>`;
+          const scopeName = row.scope === 'common' ? '项目普通' : '角色专用/当前角色';
+
+          return `<option value="${pickIndex}">
+            ${esc(e.comment || e.name || `世界书 ${pickIndex + 1}`)} · ${scopeName}${hit ? ' · 可能是UI规则' : ''}
+          </option>`;
         }).join('')}
       </select>
       <div class="help">如果这个 UI 是靠世界书要求 AI 输出标签，比如 &lt;UI_Box&gt;，就选对应世界书一起改。</div>
@@ -9555,13 +9566,16 @@ function aiEditUiBundle() {
 
         const regexIndex = parseInt(checked.value);
         const loreValue = document.getElementById('uiLorePick').value;
-        const loreIndex = loreValue === '' ? -1 : parseInt(loreValue);
+        const lorePickIndex = loreValue === '' ? -1 : parseInt(loreValue);
+
+        const pickedLore = lorePickIndex >= 0 ? uiLoreCandidates[lorePickIndex] : null;
 
         const current = {
           regexIndex,
-          loreIndex,
+          lorePickIndex,
           regex: regexArr[regexIndex],
-          lore: loreIndex >= 0 ? loreArr[loreIndex] : null
+          lore: pickedLore ? pickedLore.e : null,
+          loreScope: pickedLore ? pickedLore.row.scope : ''
         };
 
         runAIEditModal(
@@ -9607,19 +9621,31 @@ ${req}
               throw new Error('AI 没有返回 regex。');
             }
 
-            card.regex_scripts[regexIndex] = normalizeRegexScript({
-              ...card.regex_scripts[regexIndex],
+            // ✅ 保存到项目公共正则，不再保存到 card.regex_scripts
+            const oldRegex = regexArr[regexIndex];
+
+            regexArr[regexIndex] = normalizeRegexScript({
+              ...oldRegex,
               ...data.regex
             }, regexIndex);
 
-            if (loreIndex >= 0 && data.lore) {
-              card.lorebook.entries[loreIndex] = normalizeLoreEntry({
-                ...card.lorebook.entries[loreIndex],
-                ...data.lore
-              }, loreIndex);
+            // ✅ 如果选择了世界书，根据 scope 找到真正位置再保存
+            if (pickedLore && data.lore) {
+              const realScope = pickedLore.row.scope;
+              const realIndex = pickedLore.row.index;
+              const book = getLoreBookByScope(realScope);
+
+              if (book.entries && book.entries[realIndex]) {
+                book.entries[realIndex] = normalizeLoreEntry({
+                  ...book.entries[realIndex],
+                  ...data.lore
+                }, realIndex);
+              }
             }
 
-            save(K.card, card);
+            saveProjectRegexScripts();
+            saveLoreChange();
+
             renderRegex();
             renderLoreEntries();
           }
