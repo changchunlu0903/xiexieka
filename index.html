@@ -1,0 +1,3007 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1a1410">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>造卡所 · Mobile</title>
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  
+  :root {
+    --paper: #f0e6d2;
+    --paper-2: #e6d9b8;
+    --paper-3: #d9c89a;
+    --ink: #1a1410;
+    --ink-2: #3d2f24;
+    --ink-dim: #6b5544;
+    --seal: #c8362a;
+    --gold: #b8870b;
+    --moss: #5c7349;
+    --line: #c4b394;
+    --shadow: rgba(26, 20, 16, 0.15);
+    --bottom-safe: env(safe-area-inset-bottom, 0px);
+    --top-safe: env(safe-area-inset-top, 0px);
+  }
+  
+  html, body {
+    height: 100%;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Noto Serif SC', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior-y: none;
+    background-image:
+      radial-gradient(circle at 10% 20%, rgba(200, 54, 42, 0.04), transparent 40%),
+      radial-gradient(circle at 90% 80%, rgba(44, 62, 92, 0.04), transparent 40%);
+  }
+  
+  body {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+  }
+  
+  /* ============ 主结构：上栏 / 内容 / 底栏 ============ */
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    position: relative;
+  }
+  
+  /* 顶部栏 */
+  .top-bar {
+    flex-shrink: 0;
+    padding: calc(var(--top-safe) + 12px) 16px 12px;
+    background: var(--paper-2);
+    border-bottom: 2px solid var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    position: relative;
+    z-index: 10;
+  }
+  
+  .top-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .top-seal {
+    width: 32px;
+    height: 32px;
+    background: var(--seal);
+    color: var(--paper);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Ma Shan Zheng', cursive;
+    font-size: 16px;
+    transform: rotate(-5deg);
+    flex-shrink: 0;
+    position: relative;
+  }
+  
+  .top-seal::after {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    border: 1px solid var(--paper);
+  }
+  
+  .top-name {
+    line-height: 1.1;
+  }
+  
+  .top-zh {
+    font-family: 'Ma Shan Zheng', cursive;
+    font-size: 22px;
+    letter-spacing: 0.05em;
+  }
+  
+  .top-en {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--ink-dim);
+    letter-spacing: 0.2em;
+    margin-top: 1px;
+  }
+  
+  .top-status {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--ink-dim);
+    line-height: 1.2;
+  }
+  
+  .top-status-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ink-dim);
+  }
+  
+  .status-dot.online {
+    background: var(--moss);
+    box-shadow: 0 0 5px var(--moss);
+  }
+  
+  /* ============ 内容区 ============ */
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: 16px;
+    padding-bottom: 100px;
+  }
+  
+  .page {
+    display: none;
+    animation: fade 0.2s ease;
+  }
+  
+  .page.active { display: block; }
+  
+  @keyframes fade {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  /* 页头 */
+  .page-head {
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--ink);
+  }
+  
+  .page-title {
+    font-family: 'Ma Shan Zheng', cursive;
+    font-size: 32px;
+    line-height: 1;
+  }
+  
+  .page-title-en {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--seal);
+    margin-top: 4px;
+    letter-spacing: 0.2em;
+  }
+  
+  /* 章节 */
+  .chapter {
+    margin-bottom: 22px;
+  }
+  
+  .chapter-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  
+  .chapter-num {
+    width: 26px;
+    height: 26px;
+    background: var(--ink);
+    color: var(--paper);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Ma Shan Zheng', cursive;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+  
+  .chapter-title {
+    font-family: 'ZCOOL XiaoWei', serif;
+    font-size: 18px;
+  }
+  
+  .chapter-sub {
+    margin-left: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--ink-dim);
+    letter-spacing: 0.15em;
+  }
+  
+  /* ============ 表单 ============ */
+  .field {
+    margin-bottom: 14px;
+  }
+  
+  label {
+    display: block;
+    font-family: 'ZCOOL XiaoWei', serif;
+    font-size: 14px;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+  
+  label .en {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--ink-dim);
+    margin-left: 6px;
+    letter-spacing: 0.1em;
+  }
+  
+  label .req {
+    color: var(--seal);
+    margin-left: 4px;
+  }
+  
+  input, select, textarea {
+    width: 100%;
+    background: var(--paper);
+    border: 1px solid var(--ink);
+    padding: 11px 13px;
+    font-family: 'Noto Serif SC', sans-serif;
+    font-size: 15px;
+    color: var(--ink);
+    transition: border-color 0.15s, box-shadow 0.15s;
+    box-shadow: 2px 2px 0 var(--shadow);
+    -webkit-appearance: none;
+    appearance: none;
+    border-radius: 0;
+  }
+  
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--seal);
+    box-shadow: 3px 3px 0 var(--seal);
+  }
+  
+  textarea {
+    resize: vertical;
+    min-height: 90px;
+    line-height: 1.6;
+    font-family: 'Noto Serif SC', sans-serif;
+  }
+  
+  select {
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%231a1410' stroke-width='1.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+  }
+  
+  .help {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-dim);
+    margin-top: 5px;
+    line-height: 1.5;
+  }
+  
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  
+  /* ============ 按钮 ============ */
+  button {
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--ink);
+    padding: 11px 16px;
+    font-family: 'ZCOOL XiaoWei', serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.1s;
+    box-shadow: 2px 2px 0 var(--ink);
+    border-radius: 0;
+    -webkit-appearance: none;
+    appearance: none;
+    min-height: 44px;
+  }
+  
+  button:active {
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 var(--ink);
+  }
+  
+  button.primary {
+    background: var(--seal);
+    color: var(--paper);
+  }
+  
+  button.gold {
+    background: var(--gold);
+    color: var(--paper);
+  }
+  
+  button.ghost {
+    background: transparent;
+    border-color: var(--line);
+    color: var(--ink-dim);
+    box-shadow: none;
+  }
+  
+  button.ghost:active {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  
+  button.full {
+    width: 100%;
+  }
+  
+  button.small {
+    padding: 7px 11px;
+    font-size: 12px;
+    min-height: 36px;
+  }
+  
+  button:disabled {
+    opacity: 0.4;
+    transform: none;
+    box-shadow: 2px 2px 0 var(--shadow);
+  }
+  
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  
+  .btn-row > button {
+    flex: 1;
+    min-width: 110px;
+  }
+  
+  /* ============ AI 栏 ============ */
+  .ai-bar {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 14px;
+    margin-bottom: 18px;
+    border: 2px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--seal);
+  }
+  
+  .ai-bar label {
+    color: var(--paper);
+    margin-bottom: 6px;
+  }
+  
+  .ai-bar label .en { color: var(--paper); opacity: 0.5; }
+  
+  .ai-bar textarea, .ai-bar input {
+    background: var(--ink-2);
+    border: 1px solid var(--paper);
+    color: var(--paper);
+    box-shadow: none;
+    margin-bottom: 8px;
+  }
+  
+  .ai-bar textarea::placeholder, .ai-bar input::placeholder {
+    color: var(--paper);
+    opacity: 0.4;
+  }
+  
+  .ai-bar textarea:focus, .ai-bar input:focus {
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: none;
+  }
+  
+  .ai-bar button {
+    background: var(--seal);
+    color: var(--paper);
+    border-color: var(--paper);
+    box-shadow: 2px 2px 0 var(--paper);
+    width: 100%;
+  }
+  
+  .ai-hint {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    opacity: 0.5;
+    margin-top: 6px;
+  }
+  
+  /* ============ 条目卡片 ============ */
+  .entry-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .entry {
+    background: var(--paper);
+    border: 1px solid var(--ink);
+    padding: 12px;
+    box-shadow: 3px 3px 0 var(--shadow);
+  }
+  
+  .entry-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  
+  .entry-num {
+    background: var(--ink);
+    color: var(--paper);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 3px 7px;
+    flex-shrink: 0;
+  }
+  
+  .entry-title-input {
+    flex: 1;
+    min-width: 120px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 2px 4px;
+    font-family: 'ZCOOL XiaoWei', serif;
+    font-size: 15px;
+  }
+  
+  .entry-title-input:focus {
+    background: var(--paper-2);
+    box-shadow: none;
+  }
+  
+  .entry-actions {
+    display: flex;
+    gap: 5px;
+  }
+  
+  .icon-btn {
+    background: transparent;
+    border: 1px solid var(--line);
+    padding: 6px 10px;
+    font-size: 13px;
+    cursor: pointer;
+    box-shadow: none;
+    font-family: 'JetBrains Mono', monospace;
+    min-height: 32px;
+    min-width: 32px;
+  }
+  
+  .icon-btn:active {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+    transform: none;
+    box-shadow: none;
+  }
+  
+  .icon-btn.danger:active {
+    background: var(--seal);
+    border-color: var(--seal);
+  }
+  
+  .entry-body { display: grid; gap: 10px; }
+  
+  .entry-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    padding-top: 8px;
+    border-top: 1px dashed var(--line);
+  }
+  
+  .entry-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+  }
+  
+  .entry-meta-row label {
+    margin: 0;
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--ink-dim);
+    white-space: nowrap;
+  }
+  
+  .entry-meta input, .entry-meta select {
+    box-shadow: none;
+    padding: 5px 8px;
+    font-size: 12px;
+    width: auto;
+    flex: 1;
+    min-height: 32px;
+  }
+  
+  .toggle-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 5px 10px;
+    border: 1px solid var(--line);
+    cursor: pointer;
+    background: transparent;
+    box-shadow: none;
+    letter-spacing: 0.05em;
+    min-height: 32px;
+  }
+  
+  .toggle-pill.on {
+    background: var(--moss);
+    color: var(--paper);
+    border-color: var(--moss);
+  }
+  
+  .toggle-pill:active {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+    transform: none;
+    box-shadow: none;
+  }
+  
+  .add-btn {
+    border: 2px dashed var(--line);
+    background: transparent;
+    padding: 14px;
+    text-align: center;
+    cursor: pointer;
+    color: var(--ink-dim);
+    font-family: 'ZCOOL XiaoWei', serif;
+    width: 100%;
+    box-shadow: none;
+    font-size: 15px;
+    margin-top: 10px;
+  }
+  
+  .add-btn:active {
+    background: var(--paper);
+    border-style: solid;
+    border-color: var(--seal);
+    color: var(--ink);
+    transform: none;
+    box-shadow: none;
+  }
+  
+  /* ============ 卡片预览 ============ */
+  .card-preview {
+    background: linear-gradient(135deg, #f7eed4 0%, #ecdfb6 100%);
+    border: 2px solid var(--ink);
+    box-shadow: 5px 5px 0 var(--ink);
+    padding: 20px;
+    position: relative;
+  }
+  
+  .card-corner {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-family: 'Ma Shan Zheng', cursive;
+    font-size: 13px;
+    color: var(--seal);
+    padding: 5px 9px;
+    border: 1px solid var(--seal);
+    transform: rotate(-5deg);
+  }
+  
+  .card-name {
+    font-family: 'Ma Shan Zheng', cursive;
+    font-size: 30px;
+    margin-bottom: 6px;
+  }
+  
+  .card-tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  
+  .card-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 3px 7px;
+    background: var(--ink);
+    color: var(--paper);
+  }
+  
+  .card-section {
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed var(--line);
+  }
+  
+  .card-section:last-child { border-bottom: none; }
+  
+  .card-section-label {
+    font-family: 'ZCOOL XiaoWei', serif;
+    font-size: 13px;
+    color: var(--seal);
+    margin-bottom: 6px;
+    letter-spacing: 0.15em;
+  }
+  
+  .card-section-content {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--ink-2);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  
+  .card-empty {
+    color: var(--ink-dim);
+    font-style: italic;
+    opacity: 0.5;
+  }
+  
+  /* ============ 预设卡 ============ */
+  .preset-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  
+  @media (min-width: 500px) {
+    .preset-grid { grid-template-columns: 1fr 1fr; }
+  }
+  
+  .preset-card {
+    background: var(--paper);
+    border: 1px solid var(--ink);
+    padding: 14px;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--shadow);
+    position: relative;
+  }
+  
+  .preset-card.active {
+    background: var(--paper-2);
+    border-color: var(--seal);
+    box-shadow: 3px 3px 0 var(--seal);
+  }
+  
+  .preset-card.active::before {
+    content: "使用中";
+    position: absolute;
+    top: -9px;
+    right: 8px;
+    background: var(--seal);
+    color: var(--paper);
+    font-family: 'Ma Shan Zheng', cursive;
+    font-size: 11px;
+    padding: 2px 8px;
+  }
+  
+  .preset-name {
+    font-family: 'Ma Shan Zheng', cursive;
+    font-size: 18px;
+    margin-bottom: 4px;
+  }
+  
+  .preset-info {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-dim);
+    line-height: 1.6;
+  }
+  
+  .preset-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  
+  .preset-actions button { flex: 1; }
+  
+  /* 变量项 */
+  .var-item {
+    display: grid;
+    grid-template-columns: 1fr 1fr 44px;
+    gap: 6px;
+    align-items: center;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    padding: 8px;
+    margin-bottom: 8px;
+  }
+  
+  .var-item input {
+    box-shadow: none;
+    padding: 7px 9px;
+    font-size: 13px;
+    font-family: 'JetBrains Mono', monospace;
+    min-height: 36px;
+  }
+  
+  /* ============ JSON 输出 ============ */
+  .out-tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 12px;
+    border-bottom: 2px solid var(--ink);
+    overflow-x: auto;
+  }
+  
+  .out-tab {
+    padding: 9px 14px;
+    background: var(--paper);
+    border: 1px solid var(--ink);
+    border-bottom: none;
+    cursor: pointer;
+    font-family: 'ZCOOL XiaoWei', serif;
+    font-size: 13px;
+    margin-bottom: -1px;
+    box-shadow: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+    min-height: auto;
+  }
+  
+  .out-tab.active {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  
+  .out-panel { display: none; }
+  .out-panel.active { display: block; }
+  
+  .json-view {
+    background: var(--ink);
+    color: #ecdfb6;
+    padding: 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    line-height: 1.6;
+    overflow-x: auto;
+    max-height: 400px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+    border: 1px solid var(--ink);
+    -webkit-overflow-scrolling: touch;
+  }
+  
+  .json-key { color: #ffb86c; }
+  .json-str { color: #a3d77c; }
+  .json-num { color: #ff79c6; }
+  .json-bool { color: #8be9fd; }
+  
+  /* 横幅 */
+  .banner {
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    border-left: 3px solid var(--moss);
+    background: rgba(92, 115, 73, 0.1);
+    font-size: 12px;
+    line-height: 1.5;
+    display: none;
+  }
+  
+  .banner.show { display: block; }
+  .banner.err { border-color: var(--seal); background: rgba(200, 54, 42, 0.08); }
+  .banner.warn { border-color: var(--gold); background: rgba(184, 135, 11, 0.1); }
+  
+  .banner code {
+    background: var(--paper-2);
+    padding: 1px 5px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+  }
+  
+  /* ============ 底部 Tab 栏 ============ */
+  .bottom-bar {
+    flex-shrink: 0;
+    background: var(--paper-2);
+    border-top: 2px solid var(--ink);
+    padding: 6px 4px calc(var(--bottom-safe) + 6px);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 2px;
+    position: relative;
+    z-index: 10;
+  }
+  
+  .tab {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 7px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    cursor: pointer;
+    color: var(--ink-dim);
+    font-family: 'Noto Serif SC', sans-serif;
+    min-height: 56px;
+    border-radius: 0;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  
+  .tab:active {
+    background: var(--paper);
+    transform: none;
+    box-shadow: none;
+  }
+  
+  .tab.active {
+    color: var(--seal);
+  }
+  
+  .tab-icon {
+    font-family: 'Ma Shan Zheng', cursive;
+    font-size: 22px;
+    line-height: 1;
+  }
+  
+  .tab.active .tab-icon {
+    color: var(--seal);
+  }
+  
+  .tab-label {
+    font-size: 10px;
+    letter-spacing: 0.05em;
+  }
+  
+  .tab.active .tab-label {
+    font-weight: bold;
+  }
+  
+  /* 更多菜单 */
+  .more-sheet {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--paper);
+    border-top: 2px solid var(--ink);
+    transform: translateY(100%);
+    transition: transform 0.25s;
+    z-index: 50;
+    padding-bottom: var(--bottom-safe);
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+  
+  .more-sheet.show {
+    transform: translateY(0);
+  }
+  
+  .more-sheet-handle {
+    width: 40px;
+    height: 4px;
+    background: var(--ink-dim);
+    border-radius: 2px;
+    margin: 8px auto;
+  }
+  
+  .more-sheet-title {
+    text-align: center;
+    font-family: 'Ma Shan Zheng', cursive;
+    font-size: 18px;
+    padding: 0 16px 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  
+  .more-list {
+    padding: 8px;
+  }
+  
+  .more-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    cursor: pointer;
+    background: transparent;
+    width: 100%;
+    border: none;
+    box-shadow: none;
+    text-align: left;
+    border-radius: 0;
+    border-bottom: 1px solid var(--line);
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  
+  .more-item:last-child { border-bottom: none; }
+  
+  .more-item:active {
+    background: var(--paper-2);
+    transform: none;
+    box-shadow: none;
+  }
+  
+  .more-item-icon {
+    font-family: 'Ma Shan Zheng', cursive;
+    font-size: 22px;
+    color: var(--seal);
+    width: 32px;
+    text-align: center;
+  }
+  
+  .more-item-text {
+    flex: 1;
+  }
+  
+  .more-item-title {
+    font-family: 'ZCOOL XiaoWei', serif;
+    font-size: 16px;
+    color: var(--ink);
+  }
+  
+  .more-item-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-dim);
+    letter-spacing: 0.1em;
+    margin-top: 1px;
+  }
+  
+  .more-item-arrow {
+    color: var(--ink-dim);
+    font-size: 18px;
+  }
+  
+  /* 遮罩 */
+  .mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(26, 20, 16, 0.5);
+    z-index: 40;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  
+  .mask.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  
+  /* 模态框 */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(26, 20, 16, 0.7);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+  }
+  
+  .modal-bg.show { display: flex; }
+  
+  .modal {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    padding: 22px;
+    max-width: 500px;
+    width: 100%;
+    box-shadow: 6px 6px 0 var(--seal);
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+  
+  .modal h3 {
+    font-family: 'Ma Shan Zheng', cursive;
+    font-size: 22px;
+    margin-bottom: 12px;
+  }
+  
+  .modal p {
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 14px;
+  }
+  
+  .modal input, .modal textarea {
+    margin-bottom: 10px;
+  }
+  
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 16px;
+  }
+  
+  .modal-actions button {
+    flex: 1;
+    max-width: 120px;
+  }
+  
+  /* 加载动画 */
+  .spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  
+  @keyframes spin { to { transform: rotate(360deg); } }
+  
+  /* 折叠详情 */
+  details {
+    margin-top: 6px;
+  }
+  
+  details summary {
+    cursor: pointer;
+    padding: 8px 10px;
+    background: var(--paper-2);
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    list-style: none;
+  }
+  
+  details summary::-webkit-details-marker { display: none; }
+  
+  details summary::before {
+    content: "▶";
+    margin-right: 6px;
+    color: var(--seal);
+    display: inline-block;
+    transition: transform 0.2s;
+  }
+  
+  details[open] summary::before {
+    transform: rotate(90deg);
+  }
+  
+  details pre {
+    background: var(--paper-2);
+    padding: 10px;
+    margin-top: 4px;
+    font-size: 11px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+    border-left: 3px solid var(--seal);
+  }
+  
+  /* 浮动操作按钮 */
+  .fab {
+    position: fixed;
+    right: 16px;
+    bottom: calc(80px + var(--bottom-safe));
+    width: 56px;
+    height: 56px;
+    background: var(--seal);
+    color: var(--paper);
+    border-radius: 50%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+    cursor: pointer;
+    z-index: 30;
+    font-family: 'Ma Shan Zheng', cursive;
+    font-size: 24px;
+  }
+  
+  .fab.show { display: flex; }
+  
+  .fab:active {
+    transform: translate(3px, 3px);
+    box-shadow: 0 0 0 var(--ink);
+  }
+  
+  /* 内建变量参考 */
+  .ref-box {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    padding: 12px;
+    line-height: 1.9;
+    font-size: 13px;
+  }
+  
+  .ref-box code {
+    color: var(--seal);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    background: var(--paper-2);
+    padding: 1px 5px;
+  }
+  
+  /* 防止 iOS Safari 在 input focus 时缩放 */
+  @supports (-webkit-touch-callout: none) {
+    input, select, textarea {
+      font-size: 16px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  
+  <!-- 顶部栏 -->
+  <div class="top-bar">
+    <div class="top-title">
+      <div class="top-seal">印</div>
+      <div class="top-name">
+        <div class="top-zh">造卡所</div>
+        <div class="top-en">TAVERN ATELIER</div>
+      </div>
+    </div>
+    <div class="top-status">
+      <div class="top-status-row">
+        <span class="status-dot" id="apiDot"></span>
+        <span id="apiText">未连接</span>
+      </div>
+      <div style="opacity:0.5;">CCv3</div>
+    </div>
+  </div>
+  
+  <!-- 内容区 -->
+  <div class="content" id="content">
+    
+    <!-- ============ 角色卡 ============ -->
+    <div class="page active" id="page-card">
+      <div class="page-head">
+        <div class="page-title">角色卡</div>
+        <div class="page-title-en">CHARACTER CARD</div>
+      </div>
+      
+      <div class="ai-bar">
+        <label>一句话生成角色 <span class="en">AI</span></label>
+        <textarea id="aiCardPrompt" rows="2" placeholder="例如：明朝末年的女道士，性格冷淡但内心炽热，用桃木剑驱邪..."></textarea>
+        <button id="aiCardBtn" onclick="aiGenerate('card')">▶ 炼化</button>
+        <div class="ai-hint">AI 会填入姓名、描述、性格、场景、对话示例</div>
+      </div>
+      
+      <div class="chapter">
+        <div class="chapter-head">
+          <div class="chapter-num">壹</div>
+          <div class="chapter-title">基本信息</div>
+          <div class="chapter-sub">BASIC</div>
+        </div>
+        
+        <div class="field">
+          <label>姓名 <span class="en">name</span><span class="req">*</span></label>
+          <input type="text" id="charName" placeholder="角色名" oninput="saveCard()">
+        </div>
+        
+        <div class="grid-2">
+          <div class="field">
+            <label>昵称</label>
+            <input type="text" id="charNickname" placeholder="可选" oninput="saveCard()">
+          </div>
+          <div class="field">
+            <label>版本</label>
+            <input type="text" id="charVersion" placeholder="1.0" oninput="saveCard()">
+          </div>
+        </div>
+        
+        <div class="field">
+          <label>作者 <span class="en">creator</span></label>
+          <input type="text" id="charCreator" placeholder="你的名字" oninput="saveCard()">
+        </div>
+        
+        <div class="field">
+          <label>标签 <span class="en">逗号分隔</span></label>
+          <input type="text" id="charTags" placeholder="奇幻, 女性, 治愈" oninput="saveCard()">
+        </div>
+      </div>
+      
+      <div class="chapter">
+        <div class="chapter-head">
+          <div class="chapter-num">贰</div>
+          <div class="chapter-title">人物设定</div>
+          <div class="chapter-sub">PERSONA</div>
+        </div>
+        
+        <div class="field">
+          <label>描述 <span class="en">description</span><span class="req">*</span></label>
+          <textarea id="charDescription" rows="6" placeholder="外貌、背景、能力..." oninput="saveCard()"></textarea>
+          <div class="help">AI 看见的主要人设。可用 {{char}} {{user}}</div>
+        </div>
+        
+        <div class="field">
+          <label>性格 <span class="en">personality</span></label>
+          <textarea id="charPersonality" rows="3" oninput="saveCard()"></textarea>
+        </div>
+        
+        <div class="field">
+          <label>场景 <span class="en">scenario</span></label>
+          <textarea id="charScenario" rows="3" oninput="saveCard()"></textarea>
+        </div>
+        
+        <div class="field">
+          <label>对话示例 <span class="en">mes_example</span></label>
+          <textarea id="charMesExample" rows="5" placeholder="<START>&#10;{{user}}: 你好&#10;{{char}}: *微微颔首*" oninput="saveCard()"></textarea>
+        </div>
+      </div>
+      
+      <div class="chapter">
+        <div class="chapter-head">
+          <div class="chapter-num">叁</div>
+          <div class="chapter-title">系统设定</div>
+          <div class="chapter-sub">SYSTEM</div>
+        </div>
+        
+        <div class="field">
+          <label>系统提示词 <span class="en">system_prompt</span></label>
+          <textarea id="charSystemPrompt" rows="3" placeholder="可选" oninput="saveCard()"></textarea>
+        </div>
+        
+        <div class="field">
+          <label>历史指令 <span class="en">jailbreak</span></label>
+          <textarea id="charPostHistory" rows="3" placeholder="可选" oninput="saveCard()"></textarea>
+        </div>
+        
+        <div class="field">
+          <label>作者备注 <span class="en">creator_notes</span></label>
+          <textarea id="charCreatorNotes" rows="2" oninput="saveCard()"></textarea>
+        </div>
+      </div>
+    </div>
+    
+    <!-- ============ 开场白 ============ -->
+    <div class="page" id="page-greetings">
+      <div class="page-head">
+        <div class="page-title">开场白</div>
+        <div class="page-title-en">GREETINGS</div>
+      </div>
+      
+      <div class="ai-bar">
+        <label>生成开场白 <span class="en">AI</span></label>
+        <textarea id="aiGreetPrompt" rows="2" placeholder="例如：月下竹林初次相遇，神秘冷淡"></textarea>
+        <button id="aiGreetBtn" onclick="aiGenerate('greeting')">▶ 生成</button>
+      </div>
+      
+      <div class="chapter">
+        <div class="chapter-head">
+          <div class="chapter-num">主</div>
+          <div class="chapter-title">主开场白</div>
+          <div class="chapter-sub">FIRST_MES</div>
+        </div>
+        <textarea id="firstMes" rows="6" placeholder="*她转过身来* 来者何人？" oninput="saveCard()"></textarea>
+      </div>
+      
+      <div class="chapter">
+        <div class="chapter-head">
+          <div class="chapter-num">备</div>
+          <div class="chapter-title">备选开场白</div>
+          <div class="chapter-sub" id="altCount">0 条</div>
+        </div>
+        <div class="entry-list" id="altGreetingsList"></div>
+        <button class="add-btn" onclick="addAltGreeting()">＋ 添加备选</button>
+      </div>
+    </div>
+    
+    <!-- ============ 世界书 ============ -->
+    <div class="page" id="page-lorebook">
+      <div class="page-head">
+        <div class="page-title">世界书</div>
+        <div class="page-title-en">LOREBOOK · WORLD INFO</div>
+      </div>
+      
+      <div class="ai-bar">
+        <label>生成世界书 <span class="en">AI</span></label>
+        <textarea id="aiLorePrompt" rows="2" placeholder="例如：生成相关的师门、法宝、世界观条目"></textarea>
+        <button id="aiLoreBtn" onclick="aiGenerate('lore')">▶ 生成 3-5 条</button>
+      </div>
+      
+      <div class="chapter">
+        <div class="grid-2">
+          <div class="field">
+            <label>书名</label>
+            <input type="text" id="loreName" placeholder="可选" oninput="saveCard()">
+          </div>
+          <div class="field">
+            <label>扫描深度</label>
+            <input type="number" id="loreScanDepth" value="2" oninput="saveCard()">
+          </div>
+        </div>
+      </div>
+      
+      <div class="chapter">
+        <div class="chapter-head">
+          <div class="chapter-num">书</div>
+          <div class="chapter-title">条目列表</div>
+          <div class="chapter-sub" id="loreCount">0 条</div>
+        </div>
+        <div class="entry-list" id="loreEntriesList"></div>
+        <button class="add-btn" onclick="addLoreEntry()">＋ 添加条目</button>
+      </div>
+    </div>
+    
+    <!-- ============ 正则 ============ -->
+    <div class="page" id="page-regex">
+      <div class="page-head">
+        <div class="page-title">正则</div>
+        <div class="page-title-en">REGEX SCRIPTS</div>
+      </div>
+      
+      <div class="banner show warn">
+        正则脚本随角色卡通过 <code>extensions.regex_scripts</code> 一并导出，导入酒馆后需在「正则」扩展确认启用。
+      </div>
+      
+      <div class="ai-bar">
+        <label>生成正则 <span class="en">AI</span></label>
+        <textarea id="aiRegexPrompt" rows="2" placeholder="例如：把括号内的动作描写替换为斜体"></textarea>
+        <button id="aiRegexBtn" onclick="aiGenerate('regex')">▶ 生成</button>
+      </div>
+      
+      <div class="chapter">
+        <div class="chapter-head">
+          <div class="chapter-num">则</div>
+          <div class="chapter-title">脚本列表</div>
+          <div class="chapter-sub" id="regexCount">0 条</div>
+        </div>
+        <div class="entry-list" id="regexList"></div>
+        <button class="add-btn" onclick="addRegex()">＋ 添加脚本</button>
+      </div>
+    </div>
+    
+    <!-- ============ 变量 ============ -->
+    <div class="page" id="page-vars">
+      <div class="page-head">
+        <div class="page-title">变量</div>
+        <div class="page-title-en">VARIABLES</div>
+      </div>
+      
+      <div class="banner show warn">
+        通过 <code>extensions.variables</code> 导出。酒馆中可用 <code>{{getvar::名称}}</code> 读取、<code>/setvar</code> 设置。
+      </div>
+      
+      <div class="chapter">
+        <div class="chapter-head">
+          <div class="chapter-num">变</div>
+          <div class="chapter-title">变量列表</div>
+          <div class="chapter-sub" id="varsCount">0 项</div>
+        </div>
+        <div id="varsList"></div>
+        <button class="add-btn" onclick="addVar()">＋ 添加变量</button>
+      </div>
+      
+      <div class="chapter">
+        <div class="chapter-head">
+          <div class="chapter-num">用</div>
+          <div class="chapter-title">内建宏</div>
+          <div class="chapter-sub">REFERENCE</div>
+        </div>
+        <div class="ref-box">
+          <div><code>{{char}}</code> 角色名</div>
+          <div><code>{{user}}</code> 用户名</div>
+          <div><code>{{time}}</code> 当前时间</div>
+          <div><code>{{date}}</code> 当前日期</div>
+          <div><code>{{random:A,B,C}}</code> 随机选择</div>
+          <div><code>{{roll:d6}}</code> 掷骰</div>
+          <div><code>{{getvar::名称}}</code> 读取变量</div>
+          <div><code>{{newline}}</code> 换行</div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- ============ 预览 ============ -->
+    <div class="page" id="page-preview">
+      <div class="page-head">
+        <div class="page-title">预览</div>
+        <div class="page-title-en">CARD PREVIEW</div>
+      </div>
+      
+      <div class="card-preview" id="cardPreview">
+        <div class="card-corner">卡</div>
+        <div class="card-name" id="prevName">未命名</div>
+        <div class="card-tags" id="prevTags"></div>
+        
+        <div class="card-section">
+          <div class="card-section-label">— 描述 —</div>
+          <div class="card-section-content" id="prevDesc"></div>
+        </div>
+        <div class="card-section">
+          <div class="card-section-label">— 性格 —</div>
+          <div class="card-section-content" id="prevPers"></div>
+        </div>
+        <div class="card-section">
+          <div class="card-section-label">— 场景 —</div>
+          <div class="card-section-content" id="prevScen"></div>
+        </div>
+        <div class="card-section">
+          <div class="card-section-label">— 开场白 —</div>
+          <div class="card-section-content" id="prevGreet"></div>
+        </div>
+        <div class="card-section">
+          <div class="card-section-label">— 统计 —</div>
+          <div class="card-section-content" id="prevStats" style="font-family: 'JetBrains Mono', monospace; font-size: 12px;"></div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- ============ 导出 ============ -->
+    <div class="page" id="page-export">
+      <div class="page-head">
+        <div class="page-title">导出</div>
+        <div class="page-title-en">EXPORT · CCv3</div>
+      </div>
+      
+      <div class="banner show">
+        JSON 文件可直接导入 SillyTavern（角色 → 导入字符卡）。PNG 卡含 ccv3 元数据，直接拖入即可。
+      </div>
+      
+      <div class="btn-row" style="margin-bottom: 18px;">
+        <button class="primary" onclick="downloadJSON()">⬇ JSON</button>
+        <button class="gold" onclick="downloadPNG()">⬇ PNG 卡</button>
+      </div>
+      <div class="btn-row" style="margin-bottom: 18px;">
+        <button class="ghost" onclick="copyJSON()">⧉ 复制 JSON</button>
+        <button class="ghost" onclick="copyCharaChunk()">⧉ chara b64</button>
+      </div>
+      
+      <div class="out-tabs">
+        <div class="out-tab active" onclick="switchOutput('json', this)">完整 JSON</div>
+        <div class="out-tab" onclick="switchOutput('compact', this)">紧凑</div>
+        <div class="out-tab" onclick="switchOutput('summary', this)">摘要</div>
+      </div>
+      
+      <div class="out-panel active" id="out-json">
+        <pre class="json-view" id="jsonOutput"></pre>
+      </div>
+      <div class="out-panel" id="out-compact">
+        <pre class="json-view" id="compactOutput"></pre>
+      </div>
+      <div class="out-panel" id="out-summary">
+        <pre class="json-view" id="summaryOutput" style="white-space: pre-wrap;"></pre>
+      </div>
+    </div>
+    
+    <!-- ============ 预设管理 ============ -->
+    <div class="page" id="page-presets">
+      <div class="page-head">
+        <div class="page-title">预设</div>
+        <div class="page-title-en">PRESETS LIBRARY</div>
+      </div>
+      
+      <div class="chapter">
+        <div class="chapter-head">
+          <div class="chapter-num">导</div>
+          <div class="chapter-title">导入</div>
+          <div class="chapter-sub">IMPORT</div>
+        </div>
+        
+        <input type="file" id="presetFile" accept=".json" style="display:none;" onchange="importPreset(this)">
+        <input type="file" id="cardFile" accept=".json,.png" style="display:none;" onchange="importCard(this)">
+        
+        <button class="primary full" onclick="document.getElementById('cardFile').click()" style="margin-bottom: 8px;">📂 导入现有角色卡（JSON / PNG）</button>
+        <button class="full" onclick="document.getElementById('presetFile').click()" style="margin-bottom: 8px;">📂 导入做卡预设</button>
+        <button class="ghost full" onclick="savePromptPreset()" style="margin-bottom: 8px;">💾 当前另存为预设</button>
+        <button class="ghost full" onclick="newCard()">🆕 新建空卡</button>
+      </div>
+      
+      <div class="chapter">
+        <div class="chapter-head">
+          <div class="chapter-num">设</div>
+          <div class="chapter-title">做卡预设</div>
+          <div class="chapter-sub" id="presetCount">0 个</div>
+        </div>
+        <div class="preset-grid" id="promptPresetList"></div>
+      </div>
+      
+      <div class="chapter" id="presetDetailChapter" style="display:none;">
+        <div class="chapter-head">
+          <div class="chapter-num">观</div>
+          <div class="chapter-title">详情 <span id="presetDetailName" style="color: var(--seal); margin-left: 6px;"></span></div>
+          <div class="chapter-sub">DETAIL</div>
+        </div>
+        <div id="presetDetail"></div>
+      </div>
+    </div>
+    
+    <!-- ============ API ============ -->
+    <div class="page" id="page-api">
+      <div class="page-head">
+        <div class="page-title">接口</div>
+        <div class="page-title-en">API CONFIGURATION</div>
+      </div>
+      
+      <div class="chapter">
+        <div class="chapter-head">
+          <div class="chapter-num">壹</div>
+          <div class="chapter-title">当前配置</div>
+          <div class="chapter-sub">CURRENT</div>
+        </div>
+        
+        <div class="field">
+          <label>服务商</label>
+          <select id="apiProvider">
+            <option value="anthropic">Anthropic · Claude</option>
+            <option value="openai">OpenAI · GPT</option>
+            <option value="deepseek">DeepSeek</option>
+            <option value="moonshot">Moonshot · 月之暗面</option>
+            <option value="zhipu">智谱 · GLM</option>
+            <option value="qwen">阿里 · 通义千问</option>
+            <option value="custom">自定义</option>
+          </select>
+        </div>
+        
+        <div class="field">
+          <label>模型</label>
+          <input type="text" id="apiModel" placeholder="claude-sonnet-4-20250514">
+        </div>
+        
+        <div class="field">
+          <label>API 端点</label>
+          <input type="text" id="apiEndpoint" placeholder="https://...">
+        </div>
+        
+        <div class="field">
+          <label>API 密钥</label>
+          <input type="password" id="apiKey" placeholder="sk-...">
+          <div class="help">仅本地保存，不上传</div>
+        </div>
+        
+        <div class="btn-row">
+          <button class="primary" onclick="testAPI()">⚡ 测试</button>
+          <button onclick="saveAPIPreset()">💾 保存</button>
+          <button class="ghost" onclick="detectProvider()">🔍 识别</button>
+        </div>
+        
+        <div class="banner" id="apiBanner"></div>
+      </div>
+      
+      <div class="chapter">
+        <div class="chapter-head">
+          <div class="chapter-num">贰</div>
+          <div class="chapter-title">API 预设</div>
+          <div class="chapter-sub" id="apiPresetCount">0 个</div>
+        </div>
+        <div class="preset-grid" id="apiPresetList"></div>
+      </div>
+    </div>
+    
+  </div>
+  
+  <!-- 底部 Tab 栏 -->
+  <div class="bottom-bar">
+    <button class="tab active" data-page="card" onclick="goPage('card', this)">
+      <span class="tab-icon">卡</span>
+      <span class="tab-label">角色</span>
+    </button>
+    <button class="tab" data-page="greetings" onclick="goPage('greetings', this)">
+      <span class="tab-icon">语</span>
+      <span class="tab-label">开场</span>
+    </button>
+    <button class="tab" data-page="lorebook" onclick="goPage('lorebook', this)">
+      <span class="tab-icon">书</span>
+      <span class="tab-label">世界书</span>
+    </button>
+    <button class="tab" data-page="preview" onclick="goPage('preview', this)">
+      <span class="tab-icon">观</span>
+      <span class="tab-label">预览</span>
+    </button>
+    <button class="tab" onclick="openMore()">
+      <span class="tab-icon">…</span>
+      <span class="tab-label">更多</span>
+    </button>
+  </div>
+  
+</div>
+
+<!-- 浮动按钮：快速导出 -->
+<div class="fab" id="fab" onclick="goPage('export')">出</div>
+
+<!-- 更多菜单 -->
+<div class="mask" id="moreMask" onclick="closeMore()"></div>
+<div class="more-sheet" id="moreSheet">
+  <div class="more-sheet-handle"></div>
+  <div class="more-sheet-title">更多功能</div>
+  <div class="more-list">
+    <button class="more-item" onclick="closeMore(); goPage('regex')">
+      <div class="more-item-icon">则</div>
+      <div class="more-item-text">
+        <div class="more-item-title">正则脚本</div>
+        <div class="more-item-sub">REGEX</div>
+      </div>
+      <div class="more-item-arrow">›</div>
+    </button>
+    <button class="more-item" onclick="closeMore(); goPage('vars')">
+      <div class="more-item-icon">变</div>
+      <div class="more-item-text">
+        <div class="more-item-title">变量管理</div>
+        <div class="more-item-sub">VARIABLES</div>
+      </div>
+      <div class="more-item-arrow">›</div>
+    </button>
+    <button class="more-item" onclick="closeMore(); goPage('export')">
+      <div class="more-item-icon">出</div>
+      <div class="more-item-text">
+        <div class="more-item-title">导出角色卡</div>
+        <div class="more-item-sub">EXPORT JSON / PNG</div>
+      </div>
+      <div class="more-item-arrow">›</div>
+    </button>
+    <button class="more-item" onclick="closeMore(); goPage('presets')">
+      <div class="more-item-icon">藏</div>
+      <div class="more-item-text">
+        <div class="more-item-title">预设管理</div>
+        <div class="more-item-sub">PRESETS · IMPORT</div>
+      </div>
+      <div class="more-item-arrow">›</div>
+    </button>
+    <button class="more-item" onclick="closeMore(); goPage('api')">
+      <div class="more-item-icon">接</div>
+      <div class="more-item-text">
+        <div class="more-item-title">API 接口</div>
+        <div class="more-item-sub">CONFIGURE AI</div>
+      </div>
+      <div class="more-item-arrow">›</div>
+    </button>
+  </div>
+</div>
+
+<!-- 模态框 -->
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <h3 id="modalTitle"></h3>
+    <div id="modalBody"></div>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<script>
+// ====================================================
+const PROVIDERS = {
+  anthropic: { endpoint: 'https://api.anthropic.com/v1/messages', model: 'claude-sonnet-4-20250514', format: 'anthropic' },
+  openai:    { endpoint: 'https://api.openai.com/v1/chat/completions', model: 'gpt-4o', format: 'openai' },
+  deepseek:  { endpoint: 'https://api.deepseek.com/v1/chat/completions', model: 'deepseek-chat', format: 'openai' },
+  moonshot:  { endpoint: 'https://api.moonshot.cn/v1/chat/completions', model: 'moonshot-v1-32k', format: 'openai' },
+  zhipu:     { endpoint: 'https://open.bigmodel.cn/api/paas/v4/chat/completions', model: 'glm-4-plus', format: 'openai' },
+  qwen:      { endpoint: 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions', model: 'qwen-plus', format: 'openai' },
+  custom:    { endpoint: '', model: '', format: 'openai' }
+};
+
+const K = {
+  card: 'tavernM_card',
+  apiPresets: 'tavernM_apiPresets',
+  apiCurrent: 'tavernM_apiCurrent',
+  prompts: 'tavernM_prompts'
+};
+
+let card = {
+  name: '', nickname: '', creator: '', character_version: '1.0',
+  tags: [], description: '', personality: '', scenario: '',
+  mes_example: '', system_prompt: '', post_history_instructions: '',
+  creator_notes: '', first_mes: '', alternate_greetings: [],
+  lorebook: { name: '', scan_depth: 2, token_budget: 2048, recursive_scanning: false, entries: [] },
+  regex_scripts: [], variables: []
+};
+
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+// ====================================================
+// 页面切换
+function goPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(`page-${name}`).classList.add('active');
+  
+  if (btn) btn.classList.add('active');
+  else {
+    const tab = document.querySelector(`.tab[data-page="${name}"]`);
+    if (tab) tab.classList.add('active');
+    else document.querySelector('.tab:last-child').classList.add('active');
+  }
+  
+  // 滚到顶部
+  document.getElementById('content').scrollTop = 0;
+  
+  // 显示/隐藏 FAB
+  document.getElementById('fab').classList.toggle('show', name === 'preview');
+  
+  if (name === 'preview') renderPreview();
+  if (name === 'export') renderJSON();
+  if (name === 'presets') renderPromptPresets();
+  if (name === 'api') renderAPIPresets();
+}
+
+// 更多面板
+function openMore() {
+  document.getElementById('moreSheet').classList.add('show');
+  document.getElementById('moreMask').classList.add('show');
+}
+function closeMore() {
+  document.getElementById('moreSheet').classList.remove('show');
+  document.getElementById('moreMask').classList.remove('show');
+}
+
+// 模态
+function modal(title, body, actions) {
+  document.getElementById('modalTitle').textContent = title;
+  const b = document.getElementById('modalBody');
+  if (typeof body === 'string') b.innerHTML = body;
+  else { b.innerHTML = ''; b.appendChild(body); }
+  
+  const a = document.getElementById('modalActions');
+  a.innerHTML = '';
+  (actions || [{ label: '明白' }]).forEach(act => {
+    const btn = document.createElement('button');
+    btn.textContent = act.label;
+    if (act.primary) btn.className = 'primary';
+    btn.onclick = () => { act.onClick?.(); if (act.close !== false) closeModal(); };
+    a.appendChild(btn);
+  });
+  
+  document.getElementById('modal').classList.add('show');
+}
+
+function closeModal() { document.getElementById('modal').classList.remove('show'); }
+
+function showBanner(id, msg, type) {
+  const b = document.getElementById(id);
+  b.textContent = msg;
+  b.className = `banner show ${type || ''}`;
+  setTimeout(() => b.classList.remove('show'), 5000);
+}
+
+// ====================================================
+// 卡片数据
+function loadCard() {
+  card = load(K.card, card);
+  
+  const ids = {
+    charName: 'name', charNickname: 'nickname', charCreator: 'creator',
+    charVersion: 'character_version', charDescription: 'description',
+    charPersonality: 'personality', charScenario: 'scenario',
+    charMesExample: 'mes_example', charSystemPrompt: 'system_prompt',
+    charPostHistory: 'post_history_instructions', charCreatorNotes: 'creator_notes',
+    firstMes: 'first_mes'
+  };
+  
+  for (const [id, key] of Object.entries(ids)) {
+    const el = document.getElementById(id);
+    if (el) el.value = card[key] || '';
+  }
+  
+  document.getElementById('charTags').value = (card.tags || []).join(', ');
+  document.getElementById('loreName').value = card.lorebook?.name || '';
+  document.getElementById('loreScanDepth').value = card.lorebook?.scan_depth || 2;
+  
+  renderAltGreetings();
+  renderLoreEntries();
+  renderRegex();
+  renderVars();
+}
+
+function saveCard() {
+  card.name = document.getElementById('charName').value;
+  card.nickname = document.getElementById('charNickname').value;
+  card.creator = document.getElementById('charCreator').value;
+  card.character_version = document.getElementById('charVersion').value;
+  card.tags = document.getElementById('charTags').value.split(',').map(t => t.trim()).filter(Boolean);
+  card.description = document.getElementById('charDescription').value;
+  card.personality = document.getElementById('charPersonality').value;
+  card.scenario = document.getElementById('charScenario').value;
+  card.mes_example = document.getElementById('charMesExample').value;
+  card.system_prompt = document.getElementById('charSystemPrompt').value;
+  card.post_history_instructions = document.getElementById('charPostHistory').value;
+  card.creator_notes = document.getElementById('charCreatorNotes').value;
+  card.first_mes = document.getElementById('firstMes').value;
+  card.lorebook.name = document.getElementById('loreName').value;
+  card.lorebook.scan_depth = parseInt(document.getElementById('loreScanDepth').value) || 2;
+  
+  save(K.card, card);
+}
+
+const esc = s => String(s || '').replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const escAttr = s => String(s || '').replace(/"/g, '&quot;').replace(/[<>&]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+// ====================================================
+// 备选开场白
+function renderAltGreetings() {
+  const list = document.getElementById('altGreetingsList');
+  list.innerHTML = '';
+  const arr = card.alternate_greetings || [];
+  document.getElementById('altCount').textContent = `${arr.length} 条`;
+  
+  arr.forEach((g, i) => {
+    const div = document.createElement('div');
+    div.className = 'entry';
+    div.innerHTML = `
+      <div class="entry-head">
+        <div class="entry-num">备 ${String(i+1).padStart(2,'0')}</div>
+        <div style="flex:1;"></div>
+        <div class="entry-actions">
+          <button class="icon-btn" onclick="moveAltGreet(${i}, -1)">↑</button>
+          <button class="icon-btn" onclick="moveAltGreet(${i}, 1)">↓</button>
+          <button class="icon-btn danger" onclick="delAltGreet(${i})">×</button>
+        </div>
+      </div>
+      <textarea rows="4" onchange="updateAltGreet(${i}, this.value)" placeholder="备选开场白...">${esc(g)}</textarea>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function addAltGreeting() {
+  card.alternate_greetings = card.alternate_greetings || [];
+  card.alternate_greetings.push('');
+  saveCard();
+  renderAltGreetings();
+}
+function updateAltGreet(i, v) { card.alternate_greetings[i] = v; save(K.card, card); }
+function delAltGreet(i) { card.alternate_greetings.splice(i, 1); save(K.card, card); renderAltGreetings(); }
+function moveAltGreet(i, dir) {
+  const arr = card.alternate_greetings, j = i + dir;
+  if (j < 0 || j >= arr.length) return;
+  [arr[i], arr[j]] = [arr[j], arr[i]];
+  save(K.card, card);
+  renderAltGreetings();
+}
+
+// ====================================================
+// 世界书
+function renderLoreEntries() {
+  const list = document.getElementById('loreEntriesList');
+  list.innerHTML = '';
+  const arr = card.lorebook?.entries || [];
+  document.getElementById('loreCount').textContent = `${arr.length} 条`;
+  
+  arr.forEach((e, i) => {
+    const div = document.createElement('div');
+    div.className = 'entry';
+    div.innerHTML = `
+      <div class="entry-head">
+        <div class="entry-num">${String(i+1).padStart(2,'0')}</div>
+        <input type="text" class="entry-title-input" value="${escAttr(e.comment || e.name || '')}" placeholder="条目名" onchange="updateLore(${i}, 'comment', this.value)">
+        <div class="entry-actions">
+          <button class="toggle-pill ${e.enabled !== false ? 'on' : ''}" onclick="toggleLore(${i})">${e.enabled !== false ? 'ON' : 'OFF'}</button>
+        </div>
+      </div>
+      <div class="entry-body">
+        <div>
+          <label style="font-size:11px; margin-bottom:4px;">关键词 <span class="en">逗号分隔</span></label>
+          <input type="text" value="${escAttr((e.keys || []).join(', '))}" onchange="updateLoreKeys(${i}, this.value)" placeholder="关键词1, 关键词2">
+        </div>
+        <div>
+          <label style="font-size:11px; margin-bottom:4px;">内容</label>
+          <textarea rows="3" onchange="updateLore(${i}, 'content', this.value)" placeholder="触发时插入到 AI 的内容">${esc(e.content || '')}</textarea>
+        </div>
+        <div class="entry-meta">
+          <div class="entry-meta-row">
+            <label>顺序</label>
+            <input type="number" value="${e.insertion_order ?? 100}" onchange="updateLore(${i}, 'insertion_order', parseInt(this.value))">
+            <label>位置</label>
+            <select onchange="updateLore(${i}, 'position', this.value)">
+              <option value="before_char" ${e.position === 'before_char' ? 'selected' : ''}>角色前</option>
+              <option value="after_char" ${(e.position || 'after_char') === 'after_char' ? 'selected' : ''}>角色后</option>
+            </select>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; width:100%;">
+            <button class="toggle-pill ${e.constant ? 'on' : ''}" onclick="toggleLoreField(${i}, 'constant')">常驻</button>
+            <button class="toggle-pill ${e.case_sensitive ? 'on' : ''}" onclick="toggleLoreField(${i}, 'case_sensitive')">大小写</button>
+            <button class="toggle-pill ${e.use_regex ? 'on' : ''}" onclick="toggleLoreField(${i}, 'use_regex')">正则</button>
+            <button class="icon-btn danger" onclick="delLore(${i})" style="margin-left:auto;">删除</button>
+          </div>
+        </div>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function addLoreEntry() {
+  card.lorebook = card.lorebook || { entries: [] };
+  card.lorebook.entries = card.lorebook.entries || [];
+  card.lorebook.entries.push({
+    id: Date.now(), keys: [], content: '', comment: '新条目',
+    enabled: true, insertion_order: 100, case_sensitive: false,
+    use_regex: false, constant: false, position: 'after_char', extensions: {}
+  });
+  save(K.card, card);
+  renderLoreEntries();
+}
+function updateLore(i, f, v) { card.lorebook.entries[i][f] = v; save(K.card, card); }
+function updateLoreKeys(i, v) {
+  card.lorebook.entries[i].keys = v.split(',').map(k => k.trim()).filter(Boolean);
+  save(K.card, card);
+}
+function toggleLore(i) {
+  card.lorebook.entries[i].enabled = card.lorebook.entries[i].enabled === false;
+  save(K.card, card);
+  renderLoreEntries();
+}
+function toggleLoreField(i, f) {
+  card.lorebook.entries[i][f] = !card.lorebook.entries[i][f];
+  save(K.card, card);
+  renderLoreEntries();
+}
+function delLore(i) {
+  modal('删除此条目？', '<p>无法撤销</p>', [
+    { label: '取消' },
+    { label: '删除', primary: true, onClick: () => {
+      card.lorebook.entries.splice(i, 1);
+      save(K.card, card);
+      renderLoreEntries();
+    }}
+  ]);
+}
+
+// ====================================================
+// 正则
+function renderRegex() {
+  const list = document.getElementById('regexList');
+  list.innerHTML = '';
+  const arr = card.regex_scripts || [];
+  document.getElementById('regexCount').textContent = `${arr.length} 条`;
+  
+  arr.forEach((r, i) => {
+    const div = document.createElement('div');
+    div.className = 'entry';
+    div.innerHTML = `
+      <div class="entry-head">
+        <div class="entry-num">${String(i+1).padStart(2,'0')}</div>
+        <input type="text" class="entry-title-input" value="${escAttr(r.scriptName || '')}" placeholder="脚本名" onchange="updateRegex(${i}, 'scriptName', this.value)">
+        <button class="toggle-pill ${!r.disabled ? 'on' : ''}" onclick="toggleRegex(${i})">${!r.disabled ? 'ON' : 'OFF'}</button>
+      </div>
+      <div class="entry-body">
+        <div>
+          <label style="font-size:11px;">查找 <span class="en">/pattern/flags</span></label>
+          <input type="text" value="${escAttr(r.findRegex || '')}" onchange="updateRegex(${i}, 'findRegex', this.value)" placeholder="/pattern/gi" style="font-family: 'JetBrains Mono', monospace;">
+        </div>
+        <div>
+          <label style="font-size:11px;">替换</label>
+          <input type="text" value="${escAttr(r.replaceString || '')}" onchange="updateRegex(${i}, 'replaceString', this.value)" placeholder="替换内容 $1" style="font-family: 'JetBrains Mono', monospace;">
+        </div>
+        <div class="entry-meta">
+          <div class="entry-meta-row">
+            <label>作用域</label>
+            <select onchange="updateRegexPlacement(${i}, this.value)">
+              <option value="1" ${r.placement?.includes(1) ? 'selected' : ''}>用户输入</option>
+              <option value="2" ${r.placement?.includes(2) ? 'selected' : ''}>AI 输出</option>
+              <option value="3" ${r.placement?.includes(3) ? 'selected' : ''}>提示词</option>
+              <option value="4" ${r.placement?.includes(4) ? 'selected' : ''}>世界书</option>
+            </select>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; width:100%;">
+            <button class="toggle-pill ${r.markdownOnly ? 'on' : ''}" onclick="toggleRegexField(${i}, 'markdownOnly')">仅显示</button>
+            <button class="toggle-pill ${r.promptOnly ? 'on' : ''}" onclick="toggleRegexField(${i}, 'promptOnly')">仅提示</button>
+            <button class="icon-btn danger" onclick="delRegex(${i})" style="margin-left:auto;">删除</button>
+          </div>
+        </div>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function addRegex() {
+  card.regex_scripts = card.regex_scripts || [];
+  card.regex_scripts.push({
+    id: crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(),
+    scriptName: '新脚本', findRegex: '', replaceString: '',
+    trimStrings: [], placement: [2], disabled: false,
+    markdownOnly: false, promptOnly: false, runOnEdit: false, substituteRegex: 0
+  });
+  save(K.card, card);
+  renderRegex();
+}
+function updateRegex(i, f, v) { card.regex_scripts[i][f] = v; save(K.card, card); }
+function updateRegexPlacement(i, v) { card.regex_scripts[i].placement = [parseInt(v)]; save(K.card, card); }
+function toggleRegex(i) { card.regex_scripts[i].disabled = !card.regex_scripts[i].disabled; save(K.card, card); renderRegex(); }
+function toggleRegexField(i, f) { card.regex_scripts[i][f] = !card.regex_scripts[i][f]; save(K.card, card); renderRegex(); }
+function delRegex(i) {
+  modal('删除？', '<p>无法撤销</p>', [
+    { label: '取消' },
+    { label: '删除', primary: true, onClick: () => {
+      card.regex_scripts.splice(i, 1);
+      save(K.card, card);
+      renderRegex();
+    }}
+  ]);
+}
+
+// ====================================================
+// 变量
+function renderVars() {
+  const list = document.getElementById('varsList');
+  list.innerHTML = '';
+  const arr = card.variables || [];
+  document.getElementById('varsCount').textContent = `${arr.length} 项`;
+  
+  arr.forEach((v, i) => {
+    const div = document.createElement('div');
+    div.className = 'var-item';
+    div.innerHTML = `
+      <input type="text" value="${escAttr(v.name || '')}" onchange="updateVar(${i}, 'name', this.value)" placeholder="变量名" style="color: var(--seal); font-weight: bold;">
+      <input type="text" value="${escAttr(v.value || '')}" onchange="updateVar(${i}, 'value', this.value)" placeholder="初始值">
+      <button class="icon-btn danger" onclick="delVar(${i})">×</button>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function addVar() {
+  card.variables = card.variables || [];
+  card.variables.push({ name: 'new_var', value: '' });
+  save(K.card, card);
+  renderVars();
+}
+function updateVar(i, f, v) { card.variables[i][f] = v; save(K.card, card); }
+function delVar(i) { card.variables.splice(i, 1); save(K.card, card); renderVars(); }
+
+// ====================================================
+// 预览
+function renderPreview() {
+  document.getElementById('prevName').textContent = card.name || '未命名';
+  
+  const tags = document.getElementById('prevTags');
+  tags.innerHTML = '';
+  (card.tags || []).forEach(t => {
+    const span = document.createElement('span');
+    span.className = 'card-tag';
+    span.textContent = t;
+    tags.appendChild(span);
+  });
+  
+  const set = (id, val) => {
+    const el = document.getElementById(id);
+    if (val) { el.textContent = val; el.classList.remove('card-empty'); }
+    else { el.textContent = '（待填）'; el.classList.add('card-empty'); }
+  };
+  
+  set('prevDesc', card.description);
+  set('prevPers', card.personality);
+  set('prevScen', card.scenario);
+  set('prevGreet', card.first_mes);
+  
+  const total = (card.description?.length || 0) + (card.personality?.length || 0) + (card.scenario?.length || 0) + (card.mes_example?.length || 0);
+  
+  document.getElementById('prevStats').innerHTML = `作者: ${card.creator || '匿名'} · v${card.character_version}<br>描述: ${(card.description?.length || 0)} 字<br>性格: ${(card.personality?.length || 0)} 字 · 场景: ${(card.scenario?.length || 0)} 字<br>开场白: ${(card.first_mes?.length || 0)} 字 + ${(card.alternate_greetings?.length || 0)} 备选<br>世界书: ${(card.lorebook?.entries?.length || 0)} 条<br>正则: ${(card.regex_scripts?.length || 0)} · 变量: ${(card.variables?.length || 0)}<br>人设共 ${total} 字 / 约 ${Math.ceil(total/2.5)} tokens`;
+}
+
+// ====================================================
+// V3 JSON 构建
+function buildV3() {
+  const extensions = {
+    talkativeness: '0.5',
+    fav: false,
+    world: card.lorebook?.name || '',
+    depth_prompt: { prompt: '', depth: 4, role: 'system' }
+  };
+  
+  if (card.regex_scripts?.length) extensions.regex_scripts = card.regex_scripts;
+  
+  if (card.variables?.length) {
+    extensions.variables = {};
+    card.variables.forEach(v => { if (v.name) extensions.variables[v.name] = v.value || ''; });
+  }
+  
+  const data = {
+    name: card.name || '',
+    description: card.description || '',
+    personality: card.personality || '',
+    scenario: card.scenario || '',
+    first_mes: card.first_mes || '',
+    mes_example: card.mes_example || '',
+    creator_notes: card.creator_notes || '',
+    system_prompt: card.system_prompt || '',
+    post_history_instructions: card.post_history_instructions || '',
+    tags: card.tags || [],
+    creator: card.creator || '',
+    character_version: card.character_version || '1.0',
+    alternate_greetings: card.alternate_greetings || [],
+    extensions: extensions,
+    group_only_greetings: [],
+    nickname: card.nickname || ''
+  };
+  
+  if (card.lorebook?.entries?.length) {
+    data.character_book = {
+      name: card.lorebook.name || '',
+      description: '',
+      scan_depth: card.lorebook.scan_depth || 2,
+      token_budget: card.lorebook.token_budget || 2048,
+      recursive_scanning: card.lorebook.recursive_scanning || false,
+      extensions: {},
+      entries: card.lorebook.entries.map((e, idx) => ({
+        keys: e.keys || [],
+        content: e.content || '',
+        extensions: e.extensions || {},
+        enabled: e.enabled !== false,
+        insertion_order: e.insertion_order ?? (100 + idx),
+        case_sensitive: !!e.case_sensitive,
+        use_regex: !!e.use_regex,
+        constant: !!e.constant,
+        name: e.comment || e.name || '',
+        comment: e.comment || '',
+        selective: e.selective !== false,
+        secondary_keys: e.secondary_keys || [],
+        position: e.position || 'after_char',
+        priority: e.priority ?? 10,
+        id: e.id || idx
+      }))
+    };
+  }
+  
+  return {
+    spec: 'chara_card_v3',
+    spec_version: '3.0',
+    data: data,
+    name: data.name,
+    description: data.description,
+    personality: data.personality,
+    scenario: data.scenario,
+    first_mes: data.first_mes,
+    mes_example: data.mes_example,
+    tags: data.tags,
+    creator: data.creator,
+    creatorcomment: data.creator_notes,
+    character_version: data.character_version,
+    create_date: new Date().toISOString().substring(0, 19).replace('T', ' '),
+    fav: false
+  };
+}
+
+function highlightJSON(s) {
+  return s
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/("(?:\\.|[^"\\])*")(\s*:)/g, '<span class="json-key">$1</span>$2')
+    .replace(/:\s*("(?:\\.|[^"\\])*")/g, ': <span class="json-str">$1</span>')
+    .replace(/:\s*(-?\d+(\.\d+)?)/g, ': <span class="json-num">$1</span>')
+    .replace(/:\s*(true|false|null)/g, ': <span class="json-bool">$1</span>');
+}
+
+function renderJSON() {
+  const v3 = buildV3();
+  const full = JSON.stringify(v3, null, 2);
+  const compact = JSON.stringify(v3);
+  
+  document.getElementById('jsonOutput').innerHTML = highlightJSON(full);
+  document.getElementById('compactOutput').textContent = compact;
+  
+  const e = v3.data;
+  document.getElementById('summaryOutput').textContent = `角色: ${e.name || '(空)'}
+昵称: ${e.nickname || '无'}
+作者: ${e.creator || '空'} · v${e.character_version}
+标签: ${(e.tags || []).join(', ') || '无'}
+
+描述: ${(e.description || '').length} 字
+性格: ${(e.personality || '').length} 字
+场景: ${(e.scenario || '').length} 字
+示例: ${(e.mes_example || '').length} 字
+
+开场白: ${(e.first_mes || '').length} 字
+备选: ${(e.alternate_greetings || []).length} 条
+
+世界书: ${v3.data.character_book?.entries?.length || 0} 条
+正则: ${(e.extensions?.regex_scripts || []).length} 条
+变量: ${Object.keys(e.extensions?.variables || {}).length} 项
+
+完整: ${(full.length / 1024).toFixed(2)} KB
+紧凑: ${(compact.length / 1024).toFixed(2)} KB
+
+✓ chara_card_v3
+✓ 兼容 V1/V2
+✓ 可导入酒馆`;
+}
+
+function switchOutput(name, btn) {
+  document.querySelectorAll('.out-tab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.out-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(`out-${name}`).classList.add('active');
+}
+
+// ====================================================
+// 导出
+function downloadJSON() {
+  const json = JSON.stringify(buildV3(), null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${(card.name || 'character').replace(/[^\w\u4e00-\u9fa5]/g, '_')}.json`;
+  a.click();
+}
+
+function copyJSON() {
+  navigator.clipboard.writeText(JSON.stringify(buildV3(), null, 2)).then(() => {
+    showBanner('apiBanner', '✓ 已复制', '');
+  }).catch(() => {
+    modal('提示', '<p>无法访问剪贴板，请手动复制下方代码框内容</p>');
+  });
+}
+
+function copyCharaChunk() {
+  const json = JSON.stringify(buildV3());
+  const b64 = btoa(unescape(encodeURIComponent(json)));
+  navigator.clipboard.writeText(b64).then(() => {
+    modal('chara chunk', `<p>已复制 base64 编码（${b64.length} 字符）</p>`);
+  });
+}
+
+async function downloadPNG() {
+  modal('生成中', '<p>正在生成 PNG 角色卡...</p>', []);
+  
+  const canvas = document.createElement('canvas');
+  canvas.width = 400;
+  canvas.height = 600;
+  const ctx = canvas.getContext('2d');
+  
+  const grad = ctx.createLinearGradient(0, 0, 400, 600);
+  grad.addColorStop(0, '#f0e6d2');
+  grad.addColorStop(1, '#d9c89a');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 400, 600);
+  
+  ctx.strokeStyle = '#1a1410';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(20, 20, 360, 560);
+  ctx.lineWidth = 1;
+  ctx.strokeRect(28, 28, 344, 544);
+  
+  ctx.fillStyle = '#c8362a';
+  ctx.fillRect(320, 40, 50, 50);
+  ctx.fillStyle = '#f0e6d2';
+  ctx.font = 'bold 24px serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('印', 345, 73);
+  
+  ctx.fillStyle = '#1a1410';
+  ctx.font = 'bold 48px serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(card.name || '未命名', 40, 350);
+  
+  ctx.font = '14px serif';
+  ctx.fillStyle = '#6b5544';
+  ctx.fillText(card.creator ? `by ${card.creator}` : '', 40, 380);
+  
+  ctx.font = '12px monospace';
+  ctx.fillStyle = '#c8362a';
+  ctx.fillText((card.tags || []).slice(0, 3).join(' · '), 40, 410);
+  
+  ctx.font = '11px monospace';
+  ctx.fillStyle = '#6b5544';
+  ctx.fillText('TAVERN ATELIER · 造卡所', 40, 560);
+  ctx.fillText(`CCv3 · ${new Date().toISOString().substring(0,10)}`, 40, 575);
+  
+  const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+  const arrayBuffer = await blob.arrayBuffer();
+  const pngBytes = new Uint8Array(arrayBuffer);
+  
+  const json = JSON.stringify(buildV3());
+  const b64 = btoa(unescape(encodeURIComponent(json)));
+  
+  const newPng = injectTextChunk(pngBytes, 'chara', b64);
+  const newPng2 = injectTextChunk(newPng, 'ccv3', b64);
+  
+  const finalBlob = new Blob([newPng2], { type: 'image/png' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(finalBlob);
+  a.download = `${(card.name || 'character').replace(/[^\w\u4e00-\u9fa5]/g, '_')}.png`;
+  a.click();
+  
+  closeModal();
+  setTimeout(() => modal('✓ 完成', '<p>PNG 角色卡已保存，可直接拖入酒馆。</p>'), 300);
+}
+
+function injectTextChunk(pngBytes, keyword, text) {
+  const enc = new TextEncoder();
+  const keywordBytes = enc.encode(keyword);
+  const textBytes = enc.encode(text);
+  const dataLength = keywordBytes.length + 1 + textBytes.length;
+  
+  function crc32(bytes) {
+    let crc = 0xffffffff;
+    for (let i = 0; i < bytes.length; i++) {
+      crc ^= bytes[i];
+      for (let j = 0; j < 8; j++) {
+        crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+      }
+    }
+    return (crc ^ 0xffffffff) >>> 0;
+  }
+  
+  const chunkType = enc.encode('tEXt');
+  const chunkData = new Uint8Array(dataLength);
+  chunkData.set(keywordBytes, 0);
+  chunkData[keywordBytes.length] = 0;
+  chunkData.set(textBytes, keywordBytes.length + 1);
+  
+  const crcInput = new Uint8Array(chunkType.length + chunkData.length);
+  crcInput.set(chunkType, 0);
+  crcInput.set(chunkData, chunkType.length);
+  const crc = crc32(crcInput);
+  
+  const chunk = new Uint8Array(4 + 4 + dataLength + 4);
+  const dv = new DataView(chunk.buffer);
+  dv.setUint32(0, dataLength);
+  chunk.set(chunkType, 4);
+  chunk.set(chunkData, 8);
+  dv.setUint32(8 + dataLength, crc);
+  
+  const insertPos = 8 + 25;
+  const result = new Uint8Array(pngBytes.length + chunk.length);
+  result.set(pngBytes.subarray(0, insertPos), 0);
+  result.set(chunk, insertPos);
+  result.set(pngBytes.subarray(insertPos), insertPos + chunk.length);
+  
+  return result;
+}
+
+// ====================================================
+// 导入
+function importCard(input) {
+  const file = input.files[0];
+  if (!file) return;
+  
+  if (file.name.endsWith('.json')) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const data = JSON.parse(e.target.result);
+        importCardData(data);
+        modal('✓ 已导入', `<p>角色：<strong>${card.name}</strong></p>`);
+      } catch (err) {
+        modal('✗ 失败', `<p>${err.message}</p>`);
+      }
+    };
+    reader.readAsText(file);
+  } else if (file.name.endsWith('.png')) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const bytes = new Uint8Array(e.target.result);
+        const json = extractCharaChunk(bytes);
+        if (!json) throw new Error('PNG 中无角色卡数据');
+        const data = JSON.parse(json);
+        importCardData(data);
+        modal('✓ 已导入', `<p>从 PNG 导入：<strong>${card.name}</strong></p>`);
+      } catch (err) {
+        modal('✗ 失败', `<p>${err.message}</p>`);
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  }
+  input.value = '';
+}
+
+function extractCharaChunk(bytes) {
+  const dec = new TextDecoder();
+  let i = 8;
+  
+  while (i < bytes.length - 8) {
+    const len = (bytes[i] << 24) | (bytes[i+1] << 16) | (bytes[i+2] << 8) | bytes[i+3];
+    const type = dec.decode(bytes.subarray(i+4, i+8));
+    
+    if (type === 'tEXt') {
+      const data = bytes.subarray(i+8, i+8+len);
+      let zero = 0;
+      while (zero < data.length && data[zero] !== 0) zero++;
+      const keyword = dec.decode(data.subarray(0, zero));
+      const value = dec.decode(data.subarray(zero+1));
+      
+      if (keyword === 'ccv3' || keyword === 'chara') {
+        try { return decodeURIComponent(escape(atob(value))); }
+        catch { return atob(value); }
+      }
+    }
+    
+    i += 8 + len + 4;
+    if (type === 'IEND') break;
+  }
+  return null;
+}
+
+function importCardData(data) {
+  const d = data.data || data;
+  
+  card.name = d.name || '';
+  card.nickname = d.nickname || '';
+  card.creator = d.creator || data.creator || '';
+  card.character_version = d.character_version || '1.0';
+  card.tags = d.tags || [];
+  card.description = d.description || '';
+  card.personality = d.personality || '';
+  card.scenario = d.scenario || '';
+  card.mes_example = d.mes_example || '';
+  card.system_prompt = d.system_prompt || '';
+  card.post_history_instructions = d.post_history_instructions || '';
+  card.creator_notes = d.creator_notes || data.creatorcomment || '';
+  card.first_mes = d.first_mes || '';
+  card.alternate_greetings = d.alternate_greetings || [];
+  
+  const book = d.character_book || d.lorebook;
+  if (book) {
+    card.lorebook = {
+      name: book.name || '',
+      scan_depth: book.scan_depth || 2,
+      token_budget: book.token_budget || 2048,
+      recursive_scanning: book.recursive_scanning || false,
+      entries: (book.entries || []).map(e => ({
+        id: e.id || Date.now() + Math.random(),
+        keys: e.keys || [],
+        content: e.content || '',
+        comment: e.comment || e.name || '',
+        enabled: e.enabled !== false,
+        insertion_order: e.insertion_order ?? 100,
+        case_sensitive: !!e.case_sensitive,
+        use_regex: !!e.use_regex,
+        constant: !!e.constant,
+        position: e.position || 'after_char',
+        extensions: e.extensions || {}
+      }))
+    };
+  }
+  
+  const exts = d.extensions || {};
+  if (exts.regex_scripts) card.regex_scripts = exts.regex_scripts;
+  if (exts.variables) {
+    card.variables = Object.entries(exts.variables).map(([name, value]) => ({ name, value }));
+  }
+  
+  save(K.card, card);
+  loadCard();
+}
+
+// ====================================================
+// 预设
+const DEFAULT_PROMPTS = {
+  card: `你是资深酒馆角色卡作者。根据描述生成完整角色卡，严格 JSON 返回：
+
+{
+  "name": "角色名（中文优先）",
+  "nickname": "昵称（可空）",
+  "tags": ["标签1", "标签2", "标签3"],
+  "description": "外貌、背景、能力描述，300-600字。可用 {{char}} {{user}}",
+  "personality": "性格特点，100-200字",
+  "scenario": "故事场景，100-200字",
+  "first_mes": "开场白，主动有故事感，*星号*包裹动作，200-400字",
+  "mes_example": "<START>\\n{{user}}: 示例\\n{{char}}: *动作* 回应"
+}
+
+要求：
+- 鲜明特点和层次感
+- 避免脸谱化
+- 描述具体生动
+- 直接输出 JSON，不要 markdown 包裹`,
+
+  greeting: `你是酒馆角色卡作者。基于以下角色生成新开场白：
+
+角色：{{name}}
+描述：{{description}}
+性格：{{personality}}
+场景：{{scenario}}
+
+要求：{{userPrompt}}
+
+200-400字，*星号*包裹动作，有故事钩子。直接输出文本。`,
+
+  lore: `你是酒馆世界书作者。基于角色生成 3-5 条世界书：
+
+角色：{{name}}
+描述：{{description}}
+场景：{{scenario}}
+要求：{{userPrompt}}
+
+格式：
+[
+  {
+    "comment": "条目名",
+    "keys": ["关键词1", "关键词2"],
+    "content": "100-300字的背景设定"
+  }
+]
+
+直接输出 JSON 数组。`,
+
+  regex: `生成酒馆正则脚本：{{userPrompt}}
+
+格式：
+{
+  "scriptName": "脚本名",
+  "findRegex": "/pattern/gi",
+  "replaceString": "替换 $1",
+  "placement": [2]
+}
+
+placement: 1=用户输入 2=AI输出 3=提示词 4=世界书
+
+直接输出 JSON。`
+};
+
+function savePromptPreset() {
+  const form = document.createElement('div');
+  form.innerHTML = `
+    <input type="text" id="presetNameInput" placeholder="预设名（如：东方玄幻）">
+    <textarea id="presetDescInput" rows="2" placeholder="描述（可选）"></textarea>
+  `;
+  modal('保存预设', form, [
+    { label: '取消' },
+    { label: '保存', primary: true, onClick: () => {
+      const name = document.getElementById('presetNameInput').value.trim();
+      if (!name) return;
+      const desc = document.getElementById('presetDescInput').value.trim();
+      const presets = load(K.prompts, []);
+      presets.push({ id: Date.now(), name, desc, prompts: JSON.parse(JSON.stringify(DEFAULT_PROMPTS)) });
+      save(K.prompts, presets);
+      renderPromptPresets();
+    }}
+  ]);
+  setTimeout(() => document.getElementById('presetNameInput').focus(), 100);
+}
+
+function importPreset(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.spec === 'chara_card_v3' || data.first_mes || data.data?.first_mes) {
+        importCardData(data);
+        modal('✓ 角色卡已导入', '<p>已识别为角色卡格式</p>');
+      } else if (data.prompts || data.name) {
+        const presets = load(K.prompts, []);
+        if (Array.isArray(data)) data.forEach(p => presets.push({ ...p, id: Date.now() + Math.random() }));
+        else presets.push({ ...data, id: Date.now() });
+        save(K.prompts, presets);
+        renderPromptPresets();
+        modal('✓ 已导入', '<p>预设已添加</p>');
+      } else throw new Error('未识别的格式');
+    } catch (err) {
+      modal('✗ 失败', `<p>${err.message}</p>`);
+    }
+  };
+  reader.readAsText(file);
+  input.value = '';
+}
+
+function renderPromptPresets() {
+  const list = document.getElementById('promptPresetList');
+  const presets = load(K.prompts, []);
+  document.getElementById('presetCount').textContent = `${presets.length} 个`;
+  
+  if (presets.length === 0) {
+    list.innerHTML = '<div style="grid-column: 1 / -1; padding: 24px; text-align: center; border: 2px dashed var(--line); color: var(--ink-dim);">尚无预设</div>';
+    return;
+  }
+  
+  list.innerHTML = presets.map(p => `
+    <div class="preset-card" onclick="showPresetDetail(${p.id})">
+      <div class="preset-name">${esc(p.name)}</div>
+      <div class="preset-info">${esc(p.desc || '— 无描述 —')}<br>${Object.keys(p.prompts || {}).length} 条提示词</div>
+      <div class="preset-actions">
+        <button class="small" onclick="event.stopPropagation(); applyPreset(${p.id})">使用</button>
+        <button class="small ghost" onclick="event.stopPropagation(); exportPreset(${p.id})">导出</button>
+        <button class="small ghost" onclick="event.stopPropagation(); delPreset(${p.id})">删除</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+let activePresetPrompts = null;
+
+function applyPreset(id) {
+  const presets = load(K.prompts, []);
+  const p = presets.find(x => x.id === id);
+  if (!p) return;
+  activePresetPrompts = p.prompts;
+  showBanner('apiBanner', `✓ 已应用「${p.name}」`, '');
+  showPresetDetail(id);
+}
+
+function showPresetDetail(id) {
+  const presets = load(K.prompts, []);
+  const p = presets.find(x => x.id === id);
+  if (!p) return;
+  
+  document.getElementById('presetDetailChapter').style.display = 'block';
+  document.getElementById('presetDetailName').textContent = `· ${p.name}`;
+  
+  const labels = { card: '角色卡', greeting: '开场白', lore: '世界书', regex: '正则' };
+  
+  document.getElementById('presetDetail').innerHTML = `
+    <div style="background: var(--paper); border: 1px solid var(--ink); padding: 14px; margin-bottom: 14px;">
+      <strong>${esc(p.name)}</strong><br>
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-dim);">${esc(p.desc || '— 无描述 —')}</span>
+    </div>
+  ` + Object.entries(p.prompts || {}).map(([key, prompt]) => `
+    <div style="background: var(--paper); border-left: 3px solid var(--seal); padding: 10px 14px; margin-bottom: 8px;">
+      <div style="font-family: 'ZCOOL XiaoWei'; font-size: 15px; margin-bottom: 2px;">📜 ${labels[key] || key}生成</div>
+      <div style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--ink-dim);">${prompt.length} 字符</div>
+      <details>
+        <summary>查看完整提示词</summary>
+        <pre>${esc(prompt)}</pre>
+      </details>
+    </div>
+  `).join('') + `
+    <div class="btn-row" style="margin-top: 14px;">
+      <button class="primary" onclick="applyPreset(${id})">✓ 使用</button>
+      <button onclick="exportPreset(${id})">⬇ 导出</button>
+    </div>
+  `;
+  
+  // 滚到详情位置
+  document.getElementById('presetDetailChapter').scrollIntoView({ behavior: 'smooth' });
+}
+
+function exportPreset(id) {
+  const presets = load(K.prompts, []);
+  const p = presets.find(x => x.id === id);
+  if (!p) return;
+  const blob = new Blob([JSON.stringify(p, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `preset-${p.name}.json`;
+  a.click();
+}
+
+function delPreset(id) {
+  modal('删除预设？', '<p>无法撤销</p>', [
+    { label: '取消' },
+    { label: '删除', primary: true, onClick: () => {
+      let presets = load(K.prompts, []);
+      presets = presets.filter(p => p.id !== id);
+      save(K.prompts, presets);
+      renderPromptPresets();
+      document.getElementById('presetDetailChapter').style.display = 'none';
+    }}
+  ]);
+}
+
+function newCard() {
+  modal('新建空卡？', '<p>当前内容会被清空</p>', [
+    { label: '取消' },
+    { label: '新建', primary: true, onClick: () => {
+      card = {
+        name: '', nickname: '', creator: '', character_version: '1.0',
+        tags: [], description: '', personality: '', scenario: '',
+        mes_example: '', system_prompt: '', post_history_instructions: '',
+        creator_notes: '', first_mes: '', alternate_greetings: [],
+        lorebook: { name: '', scan_depth: 2, token_budget: 2048, recursive_scanning: false, entries: [] },
+        regex_scripts: [], variables: []
+      };
+      save(K.card, card);
+      loadCard();
+      goPage('card');
+    }}
+  ]);
+}
+
+// ====================================================
+// API
+document.getElementById('apiProvider').addEventListener('change', e => {
+  const p = PROVIDERS[e.target.value];
+  if (p && e.target.value !== 'custom') {
+    document.getElementById('apiEndpoint').value = p.endpoint;
+    document.getElementById('apiModel').value = p.model;
+  }
+});
+
+function getAPIConfig() {
+  const provider = document.getElementById('apiProvider').value;
+  const model = document.getElementById('apiModel').value.trim();
+  const endpoint = document.getElementById('apiEndpoint').value.trim();
+  const apiKey = document.getElementById('apiKey').value.trim();
+  
+  if (!apiKey || !endpoint || !model) {
+    modal('配置不完整', '<p>请填写端点、模型和密钥</p>');
+    return null;
+  }
+  return { provider, model, endpoint, apiKey, format: PROVIDERS[provider]?.format || 'openai' };
+}
+
+function detectProvider() {
+  const ep = document.getElementById('apiEndpoint').value.toLowerCase();
+  let p = null;
+  if (ep.includes('anthropic')) p = 'anthropic';
+  else if (ep.includes('openai.com')) p = 'openai';
+  else if (ep.includes('deepseek')) p = 'deepseek';
+  else if (ep.includes('moonshot')) p = 'moonshot';
+  else if (ep.includes('bigmodel')) p = 'zhipu';
+  else if (ep.includes('dashscope') || ep.includes('aliyuncs')) p = 'qwen';
+  
+  if (p) {
+    document.getElementById('apiProvider').value = p;
+    showBanner('apiBanner', `✓ ${p}`, '');
+  } else showBanner('apiBanner', '未识别', 'warn');
+}
+
+function saveAPIPreset() {
+  const cfg = getAPIConfig();
+  if (!cfg) return;
+  
+  const inp = document.createElement('input');
+  inp.type = 'text';
+  inp.placeholder = '预设名';
+  inp.style.cssText = 'margin: 0;';
+  
+  modal('保存预设', inp, [
+    { label: '取消' },
+    { label: '保存', primary: true, onClick: () => {
+      const name = inp.value.trim();
+      if (!name) return;
+      const list = load(K.apiPresets, []);
+      list.push({ ...cfg, name, id: Date.now() });
+      save(K.apiPresets, list);
+      save(K.apiCurrent, cfg);
+      updateAPIStatus(true);
+      renderAPIPresets();
+    }}
+  ]);
+  setTimeout(() => inp.focus(), 100);
+}
+
+function renderAPIPresets() {
+  const list = document.getElementById('apiPresetList');
+  const presets = load(K.apiPresets, []);
+  const current = load(K.apiCurrent, null);
+  document.getElementById('apiPresetCount').textContent = `${presets.length} 个`;
+  
+  if (presets.length === 0) {
+    list.innerHTML = '<div style="grid-column: 1 / -1; padding: 20px; text-align: center; border: 2px dashed var(--line); color: var(--ink-dim);">尚未保存</div>';
+    return;
+  }
+  
+  list.innerHTML = presets.map(p => {
+    const isActive = current && current.endpoint === p.endpoint && current.apiKey === p.apiKey;
+    return `
+      <div class="preset-card ${isActive ? 'active' : ''}" onclick="applyAPIPreset(${p.id})">
+        <div class="preset-name">${esc(p.name)}</div>
+        <div class="preset-info">${p.provider.toUpperCase()}<br>${esc(p.model)}</div>
+        <div class="preset-actions">
+          <button class="small" onclick="event.stopPropagation(); applyAPIPreset(${p.id})">使用</button>
+          <button class="small ghost" onclick="event.stopPropagation(); delAPIPreset(${p.id})">删除</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function applyAPIPreset(id) {
+  const presets = load(K.apiPresets, []);
+  const p = presets.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('apiProvider').value = p.provider;
+  document.getElementById('apiModel').value = p.model;
+  document.getElementById('apiEndpoint').value = p.endpoint;
+  document.getElementById('apiKey').value = p.apiKey;
+  save(K.apiCurrent, p);
+  updateAPIStatus(true);
+  renderAPIPresets();
+  showBanner('apiBanner', `✓ 「${p.name}」`, '');
+}
+
+function delAPIPreset(id) {
+  let presets = load(K.apiPresets, []);
+  presets = presets.filter(p => p.id !== id);
+  save(K.apiPresets, presets);
+  renderAPIPresets();
+}
+
+function updateAPIStatus(c) {
+  const dot = document.getElementById('apiDot');
+  const text = document.getElementById('apiText');
+  if (c) { dot.classList.add('online'); text.textContent = '已连接'; }
+  else { dot.classList.remove('online'); text.textContent = '未连接'; }
+}
+
+async function testAPI() {
+  const cfg = getAPIConfig();
+  if (!cfg) return;
+  save(K.apiCurrent, cfg);
+  showBanner('apiBanner', '测试中...', '');
+  try {
+    const r = await callAPI(cfg, '回复"测试成功"', 80);
+    if (r) { showBanner('apiBanner', `✓ ${r.substring(0, 50)}`, ''); updateAPIStatus(true); }
+  } catch (e) {
+    showBanner('apiBanner', `✗ ${e.message.substring(0, 80)}`, 'err');
+    updateAPIStatus(false);
+  }
+}
+
+async function callAPI(cfg, prompt, maxTokens) {
+  const headers = { 'Content-Type': 'application/json' };
+  let body;
+  
+  if (cfg.format === 'anthropic') {
+    headers['x-api-key'] = cfg.apiKey;
+    headers['anthropic-version'] = '2023-06-01';
+    headers['anthropic-dangerous-direct-browser-access'] = 'true';
+    body = { model: cfg.model, max_tokens: maxTokens || 4000, messages: [{ role: 'user', content: prompt }] };
+  } else {
+    headers['Authorization'] = `Bearer ${cfg.apiKey}`;
+    body = { model: cfg.model, max_tokens: maxTokens || 4000, messages: [{ role: 'user', content: prompt }], stream: false };
+  }
+  
+  const res = await fetch(cfg.endpoint, { method: 'POST', headers, body: JSON.stringify(body) });
+  if (!res.ok) {
+    const t = await res.text();
+    throw new Error(`HTTP ${res.status}: ${t.substring(0, 200)}`);
+  }
+  const data = await res.json();
+  return cfg.format === 'anthropic' ? (data.content?.[0]?.text || '') : (data.choices?.[0]?.message?.content || '');
+}
+
+// AI 生成
+async function aiGenerate(type) {
+  const cfg = load(K.apiCurrent, null) || getAPIConfig();
+  if (!cfg) {
+    modal('请先配置 API', '<p>前往「接口」配置 AI</p>', [
+      { label: '取消' },
+      { label: '去配置', primary: true, onClick: () => goPage('api') }
+    ]);
+    return;
+  }
+  
+  const promptMap = activePresetPrompts || DEFAULT_PROMPTS;
+  let prompt, userInput, btn;
+  
+  if (type === 'card') {
+    userInput = document.getElementById('aiCardPrompt').value.trim();
+    if (!userInput) return modal('请输入', '<p>请描述角色</p>');
+    prompt = (promptMap.card || DEFAULT_PROMPTS.card) + '\n\n用户描述：' + userInput;
+    btn = document.getElementById('aiCardBtn');
+  } else if (type === 'greeting') {
+    userInput = document.getElementById('aiGreetPrompt').value.trim();
+    if (!card.name) return modal('请先填角色名', '<p>需要基础角色信息</p>');
+    prompt = (promptMap.greeting || DEFAULT_PROMPTS.greeting)
+      .replace('{{name}}', card.name)
+      .replace('{{description}}', card.description || '空')
+      .replace('{{personality}}', card.personality || '空')
+      .replace('{{scenario}}', card.scenario || '空')
+      .replace('{{userPrompt}}', userInput || '生成不同氛围的开场白');
+    btn = document.getElementById('aiGreetBtn');
+  } else if (type === 'lore') {
+    userInput = document.getElementById('aiLorePrompt').value.trim();
+    if (!card.name) return modal('请先填角色名', '<p>需要基础信息</p>');
+    prompt = (promptMap.lore || DEFAULT_PROMPTS.lore)
+      .replace('{{name}}', card.name)
+      .replace('{{description}}', card.description || '空')
+      .replace('{{scenario}}', card.scenario || '空')
+      .replace('{{userPrompt}}', userInput || '相关背景设定');
+    btn = document.getElementById('aiLoreBtn');
+  } else if (type === 'regex') {
+    userInput = document.getElementById('aiRegexPrompt').value.trim();
+    if (!userInput) return modal('请输入', '<p>请描述正则需求</p>');
+    prompt = (promptMap.regex || DEFAULT_PROMPTS.regex).replace('{{userPrompt}}', userInput);
+    btn = document.getElementById('aiRegexBtn');
+  }
+  
+  btn.disabled = true;
+  const origText = btn.textContent;
+  btn.innerHTML = '<span class="spinner"></span>炼化中...';
+  
+  try {
+    let result = await callAPI(cfg, prompt, 4000);
+    result = result.trim().replace(/^```(?:json)?\s*\n?/i, '').replace(/\n?```\s*$/i, '');
+    
+    if (type === 'card') {
+      const data = JSON.parse(result);
+      Object.assign(card, {
+        name: data.name || '', nickname: data.nickname || '',
+        tags: data.tags || [], description: data.description || '',
+        personality: data.personality || '', scenario: data.scenario || '',
+        first_mes: data.first_mes || '', mes_example: data.mes_example || ''
+      });
+      save(K.card, card);
+      loadCard();
+      modal('✓ 成功', `<p>角色「${data.name}」已生成</p>`);
+    } else if (type === 'greeting') {
+      const text = result.replace(/^["「『]|["」』]$/g, '');
+      card.alternate_greetings = card.alternate_greetings || [];
+      card.alternate_greetings.push(text);
+      save(K.card, card);
+      renderAltGreetings();
+      modal('✓ 已添加', `<p>第 ${card.alternate_greetings.length} 条备选</p>`);
+    } else if (type === 'lore') {
+      const arr = JSON.parse(result);
+      card.lorebook.entries = card.lorebook.entries || [];
+      arr.forEach(e => {
+        card.lorebook.entries.push({
+          id: Date.now() + Math.random(),
+          keys: e.keys || [], content: e.content || '',
+          comment: e.comment || '新条目', enabled: true,
+          insertion_order: 100, case_sensitive: false,
+          use_regex: false, constant: false,
+          position: 'after_char', extensions: {}
+        });
+      });
+      save(K.card, card);
+      renderLoreEntries();
+      modal('✓ 已添加', `<p>${arr.length} 条世界书</p>`);
+    } else if (type === 'regex') {
+      const data = JSON.parse(result);
+      card.regex_scripts = card.regex_scripts || [];
+      card.regex_scripts.push({
+        id: crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(),
+        scriptName: data.scriptName || '新脚本',
+        findRegex: data.findRegex || '',
+        replaceString: data.replaceString || '',
+        trimStrings: [], placement: data.placement || [2],
+        disabled: false, markdownOnly: false,
+        promptOnly: false, runOnEdit: false, substituteRegex: 0
+      });
+      save(K.card, card);
+      renderRegex();
+      modal('✓ 已添加', `<p>${data.scriptName}</p>`);
+    }
+  } catch (e) {
+    modal('✗ 失败', `<p>${e.message}</p>`);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = origText;
+  }
+}
+
+// ====================================================
+// 初始化
+window.addEventListener('load', () => {
+  loadCard();
+  
+  const cur = load(K.apiCurrent, null);
+  if (cur) {
+    document.getElementById('apiProvider').value = cur.provider;
+    document.getElementById('apiModel').value = cur.model;
+    document.getElementById('apiEndpoint').value = cur.endpoint;
+    document.getElementById('apiKey').value = cur.apiKey;
+    updateAPIStatus(true);
+  } else {
+    const p = PROVIDERS.anthropic;
+    document.getElementById('apiEndpoint').value = p.endpoint;
+    document.getElementById('apiModel').value = p.model;
+  }
+  
+  const presets = load(K.prompts, []);
+  if (presets.length === 0) {
+    presets.push({
+      id: Date.now(), name: '通用·默认', desc: '默认预设',
+      prompts: JSON.parse(JSON.stringify(DEFAULT_PROMPTS))
+    });
+    presets.push({
+      id: Date.now() + 1, name: '东方·古风', desc: '修仙武侠风',
+      prompts: { ...DEFAULT_PROMPTS,
+        card: DEFAULT_PROMPTS.card.replace('300-600字', '400-700字，半文言半白话') + '\n\n额外：中式古典美学，可含师门法宝神通。'
+      }
+    });
+    save(K.prompts, presets);
+  }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeModal(); closeMore(); }
+});
+
+// 防止 iOS Safari 双击缩放
+let lastTouch = 0;
+document.addEventListener('touchend', e => {
+  const now = Date.now();
+  if (now - lastTouch <= 300) e.preventDefault();
+  lastTouch = now;
+}, { passive: false });
+</script>
+</body>
+</html>
