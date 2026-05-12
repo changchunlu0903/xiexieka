@@ -1288,6 +1288,7 @@
   font-size: 14px;
   margin-bottom: 10px;
 }
+
 /* ============ 修复 checkbox / radio 被 appearance:none 干掉的问题 ============ */
 input[type="checkbox"],
 input[type="radio"] {
@@ -1728,6 +1729,52 @@ input[type="radio"] {
       </div>
     </div>
     
+    <!-- ============ 关系网 ============ -->
+<div class="page" id="page-relations">
+  <div class="page-head">
+    <div class="page-title">关系网</div>
+    <div class="page-title-en">RELATIONS</div>
+  </div>
+  
+  <div class="banner show warn">
+    关系网属于整个项目，不属于单个角色。群像卡导出时会自动写入角色关系，方便 AI 区分人物立场、亲疏和剧情钩子。
+  </div>
+  
+  <div class="chapter">
+    <div class="chapter-head">
+      <div class="chapter-num">缘</div>
+      <div class="chapter-title">角色关系列表</div>
+      <div class="chapter-sub" id="relationsCount">0 条</div>
+    </div>
+    
+    <div class="entry-list" id="relationsList"></div>
+
+<div class="btn-row" style="margin-top:10px;">
+  <button class="primary" onclick="openRelationEditor()">＋ 添加关系</button>
+  <button class="gold" onclick="aiCreateRelationFlow()">✨ AI 生成关系</button>
+</div>
+
+<div class="btn-row" style="margin-top:10px;">
+  <button class="ghost" onclick="openRelationMapPreview()">👁 关系预览</button>
+  <button class="ghost" onclick="openRelationExportPreview()">🧪 检查导出写入</button>
+</div>
+  </div>
+
+<div class="chapter">
+    <div class="chapter-head">
+      <div class="chapter-num">用</div>
+      <div class="chapter-title">使用说明</div>
+      <div class="chapter-sub">HELP</div>
+    </div>
+    
+    <div class="ref-box">
+      <div><code>关系类型</code> 例如：恋人、旧识、师徒、同伴、敌对、暗恋、保护、利用</div>
+      <div><code>关系倾向</code> 例如：亲密、暧昧、疏离、敌意、依赖、隐瞒、复杂</div>
+      <div><code>关系说明</code> 写具体剧情，群像卡导出会自动带上</div>
+    </div>
+  </div>
+</div>
+    
     <!-- ============ 预览 ============ -->
     <div class="page" id="page-preview">
       <div class="page-head">
@@ -1773,6 +1820,40 @@ input[type="radio"] {
             <div class="banner show">
         JSON 文件可直接导入 SillyTavern（角色 → 导入字符卡）。PNG 卡含 ccv3 元数据，直接拖入即可。
       </div>
+      
+      <div class="btn-row" style="margin-bottom: 14px;">
+  <button class="primary" onclick="openExportHealthCheck()">🩺 导出前体检</button>
+  <button class="ghost" onclick="autoRepairExportData()">🛠 自动修复导出数据</button>
+  <div class="chapter">
+  <div class="chapter-head">
+    <div class="chapter-num">柜</div>
+    <div class="chapter-title">项目保险柜</div>
+    <div class="chapter-sub">BACKUP</div>
+  </div>
+
+  <div class="banner show warn">
+    这里导出的是整个造卡所本地工作区，包括全部项目、角色、共享世界背景、正则、变量和 API 预设以外的做卡数据。建议大改前先备份。
+  </div>
+
+  <input
+    type="file"
+    id="workspaceBackupFile"
+    accept=".json"
+    style="display:none;"
+    onchange="importWorkspaceBackup(this)"
+  >
+
+  <div class="btn-row" style="margin-bottom:10px;">
+    <button class="primary" onclick="downloadWorkspaceBackup()">⬇ 备份全部项目</button>
+    <button class="gold" onclick="document.getElementById('workspaceBackupFile').click()">📥 恢复备份</button>
+  </div>
+
+  <div class="btn-row">
+    <button class="ghost" onclick="copyWorkspaceBackup()">⧉ 复制全部备份</button>
+    <button class="ghost" onclick="openLocalDataTools()">本地数据工具</button>
+  </div>
+</div>
+</div>
       
       <div style="margin-bottom: 18px;">
         <input type="file" id="customCoverFile" accept="image/*" style="display: none;" onchange="loadCustomCover(this)">
@@ -2019,6 +2100,14 @@ input[type="radio"] {
       </div>
       <div class="more-item-arrow">›</div>
     </button>
+    <button class="more-item" onclick="closeMore(); goPage('relations')">
+  <div class="more-item-icon">缘</div>
+  <div class="more-item-text">
+    <div class="more-item-title">角色关系网</div>
+    <div class="more-item-sub">RELATIONS</div>
+  </div>
+  <div class="more-item-arrow">›</div>
+</button>
     <button class="more-item" onclick="closeMore(); goPage('export')">
       <div class="more-item-icon">出</div>
       <div class="more-item-text">
@@ -2302,7 +2391,17 @@ if (!p._ordinaryLoreMigratedToCommon) {
   p._ordinaryLoreMigratedToCommon = true;
 }
 
-p.relations = p.relations || [];
+p.relations = Array.isArray(p.relations) ? p.relations : [];
+
+p.relations = p.relations.map(r => ({
+  id: r.id || makeId('rel'),
+  fromId: r.fromId || r.from || r.source || '',
+  toId: r.toId || r.to || r.target || '',
+  type: r.type || '',
+  tone: r.tone || '',
+  summary: r.summary || r.content || '',
+  enabled: r.enabled !== false
+}));
 
 return p;
 }
@@ -2460,6 +2559,7 @@ function goPage(name, btn) {
   document.getElementById('fab').classList.toggle('show', name === 'preview');
   
   if (name === 'preview') renderPreview();
+  if (name === 'relations') renderRelations();
   if (name === 'export') {
   try {
     renderJSON();
@@ -3242,6 +3342,86 @@ function getProjectCommonLorebook() {
   return project.commonLorebook;
 }
 
+// ====================================================
+// 项目公共正则：不再跟随单个角色切换
+
+function regexSignature(r) {
+  return [
+    String(r?.scriptName || '').trim(),
+    String(r?.findRegex || '').trim(),
+    String(r?.replaceString || '').trim(),
+    Array.isArray(r?.placement) ? r.placement.join(',') : String(r?.placement || '')
+  ].join('::');
+}
+
+function getProjectRegexScripts() {
+  ensureProjectReady();
+  
+  project.shared = project.shared || {};
+  project.shared.regex_scripts = Array.isArray(project.shared.regex_scripts) ?
+    project.shared.regex_scripts :
+    [];
+  
+  const shared = project.shared.regex_scripts;
+  const seen = new Set(shared.map(regexSignature));
+  
+  let changed = false;
+  
+  // 把旧版本误存在每个角色里的正则，统一搬到项目公共正则
+  (project.characters || []).forEach(c => {
+    const list = Array.isArray(c.regex_scripts) ? c.regex_scripts : [];
+    
+    if (!list.length) {
+      c.regex_scripts = [];
+      return;
+    }
+    
+    list.forEach((r, i) => {
+      const fixed = normalizeRegexScript(clonePlain(r), shared.length + i);
+      const sig = regexSignature(fixed);
+      
+      if (!seen.has(sig)) {
+        shared.push(fixed);
+        seen.add(sig);
+      }
+    });
+    
+    // 清空角色自己的正则，避免切换角色时继续乱
+    c.regex_scripts = [];
+    changed = true;
+  });
+  
+  if (changed) {
+    saveProject();
+  }
+  
+  return shared;
+}
+
+function saveProjectRegexScripts() {
+  getProjectRegexScripts();
+  saveProject();
+}
+
+function mergeRegexScriptLists(...lists) {
+  const result = [];
+  const seen = new Set();
+  
+  lists.flat().forEach((r, i) => {
+    if (!r) return;
+    
+    const fixed = normalizeRegexScript(clonePlain(r), i);
+    const sig = regexSignature(fixed);
+    
+    if (seen.has(sig)) return;
+    
+    seen.add(sig);
+    result.push(fixed);
+  });
+  
+  return result;
+}
+
 function getVisibleLoreRows() {
   const commonBook = getProjectCommonLorebook();
   const charBook = ensureCardLorebook();
@@ -3947,6 +4127,7 @@ function openCharacterTools() {
       <button type="button" onclick="closeModal(); clearCurrentCharacterContent()">清空内容</button>
 
       <button type="button" class="ghost" onclick="closeModal(); goPage('greetings')">编辑开场白</button>
+      <button type="button" class="ghost" onclick="closeModal(); goPage('relations')">关系网</button>
       <button type="button" class="ghost" onclick="closeModal(); goPage('preview')">预览当前</button>
     </div>
 
@@ -4014,6 +4195,1098 @@ function bindCheckLineVisual(box, inputId, onText = '角色专用', offText = '�
   
   update();
 }
+
+// ====================================================
+// 角色关系网：支持「角色管理角色」+「世界书 NPC / 条目」
+
+function ensureRelationsReady() {
+  ensureProjectReady();
+
+  if (!Array.isArray(project.relations)) {
+    project.relations = [];
+  }
+
+  return project.relations;
+}
+
+// 给世界书条目补一个稳定 id，避免关系保存后找不到
+function ensureLoreActorId(entry) {
+  if (!entry.id) {
+    entry.id = makeId('lore_actor');
+  }
+
+  return entry.id;
+}
+
+// 从世界书标题/内容里尽量提取 NPC 名
+function getLoreActorDisplayName(entry, index = 0) {
+  const content = String(entry.content || '');
+  const title = String(entry.comment || entry.name || '').trim();
+
+  const nameMatch = content.match(/(?:姓名|名字|角色名|NPC名|人物名)\s*[:：]\s*([^\n，。；;]+)/i);
+
+  if (nameMatch && nameMatch[1]) {
+    return nameMatch[1].trim();
+  }
+
+  return title
+    .replace(/^\[[^\]]+\]\s*/, '')
+    .replace(/^【[^】]+】\s*/, '')
+    .replace(/^NPC\s*[:：]\s*/i, '')
+    .trim() || `世界书NPC${index + 1}`;
+}
+
+// 收集世界书里的 NPC / 条目
+function getWorldbookRelationActors() {
+  ensureProjectReady();
+
+  const actors = [];
+  const seen = new Set();
+  let changed = false;
+
+  const pushEntry = (entry, scope, label, ownerCharId = '', ownerCharName = '') => {
+    if (!entry) return;
+
+    // 关闭的世界书不进关系网，避免一堆废条目
+    if (entry.enabled === false) return;
+
+    const eid = ensureLoreActorId(entry);
+    if (!entry.id) changed = true;
+
+    let actorId = '';
+
+    if (scope === 'character') {
+      actorId = `lore:character:${ownerCharId}:${eid}`;
+    } else {
+      actorId = `lore:${scope}:${eid}`;
+    }
+
+    if (seen.has(actorId)) return;
+    seen.add(actorId);
+
+    const name = getLoreActorDisplayName(entry, actors.length);
+
+    actors.push({
+      id: actorId,
+      type: 'lore',
+      name,
+      sub: ownerCharName ? `${label} · ${ownerCharName}` : label,
+      entry
+    });
+  };
+
+  // 共享世界背景
+  const sharedBook = getSharedWorldbook();
+  (sharedBook.entries || []).forEach(e => {
+    pushEntry(e, 'shared', '共享世界书');
+  });
+
+  // 项目普通世界书
+  const commonBook = getProjectCommonLorebook();
+  (commonBook.entries || []).forEach(e => {
+    pushEntry(e, 'common', '项目世界书');
+  });
+
+  // 每个角色自己的世界书
+  (project.characters || []).forEach((c, charIndex) => {
+    const charName = c.name || `角色${charIndex + 1}`;
+    const entries = c.lorebook?.entries || [];
+
+    entries.forEach(e => {
+      pushEntry(e, 'character', '角色世界书', c.id, charName);
+    });
+  });
+
+  if (changed) {
+    saveProject();
+  }
+
+  return actors;
+}
+
+// 关系网可选择对象：角色 + 世界书 NPC
+function getRelationActors() {
+  ensureProjectReady();
+
+  const characterActors = (project.characters || []).map((c, i) => ({
+    id: `char:${c.id}`,
+    rawId: c.id,
+    type: 'character',
+    name: c.name || `角色${i + 1}`,
+    sub: '角色管理',
+    character: c
+  }));
+
+  return [
+    ...characterActors,
+    ...getWorldbookRelationActors()
+  ];
+}
+
+// 兼容旧数据：以前保存的是纯角色 id，现在新保存的是 char:角色id
+function normalizeRelationActorId(id) {
+  const s = String(id || '');
+
+  if (!s) return '';
+
+  if (s.startsWith('char:') || s.startsWith('lore:')) {
+    return s;
+  }
+
+  if (project?.characters?.some(c => String(c.id) === s)) {
+    return `char:${s}`;
+  }
+
+  return s;
+}
+
+function sameRelationActorId(a, b) {
+  return normalizeRelationActorId(a) === normalizeRelationActorId(b);
+}
+
+function getRelationActorById(id) {
+  ensureProjectReady();
+
+  const target = normalizeRelationActorId(id);
+
+  return getRelationActors().find(actor => {
+    return sameRelationActorId(actor.id, target);
+  }) || null;
+}
+
+// 兼容旧函数名：有些地方还在用 getCharacterById
+function getCharacterById(id) {
+  ensureProjectReady();
+
+  const raw = String(id || '').replace(/^char:/, '');
+
+  return project.characters.find(c => String(c.id) === String(raw));
+}
+
+// 关系网显示用名字
+function getRelationActorNameById(id) {
+  const actor = getRelationActorById(id);
+
+  if (actor) return actor.name;
+
+  return '已失效对象';
+}
+
+// 兼容旧函数名：群像卡导出里也能继续用
+function getCharacterNameById(id) {
+  return getRelationActorNameById(id);
+}
+
+// 生成下拉选项：角色 + 世界书 NPC
+function relationSelectOptions(selectedId = '') {
+  ensureProjectReady();
+
+  const actors = getRelationActors();
+
+  return actors.map(actor => {
+    const selected = sameRelationActorId(actor.id, selectedId) ? 'selected' : '';
+    const label = actor.sub ? `${actor.name} · ${actor.sub}` : actor.name;
+
+    return `<option value="${escAttr(actor.id)}" ${selected}>${esc(label)}</option>`;
+  }).join('');
+}
+
+function renderRelations() {
+  ensureRelationsReady();
+
+  const list = document.getElementById('relationsList');
+  const count = document.getElementById('relationsCount');
+
+  if (!list || !count) return;
+
+  const arr = project.relations || [];
+  count.textContent = `${arr.length} 条`;
+
+  if (!arr.length) {
+    list.innerHTML = `
+      <div style="padding:22px; border:2px dashed var(--line); color:var(--ink-dim); text-align:center; line-height:1.7;">
+        还没有角色关系。<br>
+        可以连接角色管理里的角色，也可以连接世界书里的 NPC。
+      </div>
+    `;
+    return;
+  }
+
+  list.innerHTML = arr.map((r, i) => {
+    const fromActor = getRelationActorById(r.fromId);
+    const toActor = getRelationActorById(r.toId);
+
+    const fromName = fromActor?.name || '已失效对象';
+    const toName = toActor?.name || '已失效对象';
+
+    const fromSub = fromActor?.sub || '';
+    const toSub = toActor?.sub || '';
+
+    const enabled = r.enabled !== false;
+
+    return `
+      <div class="entry">
+        <div class="entry-head">
+          <div class="entry-num">缘 ${String(i + 1).padStart(2, '0')}</div>
+
+          <div style="flex:1; min-width:0;">
+            <div style="font-family:'ZCOOL XiaoWei'; font-size:16px;">
+              ${esc(fromName)} → ${esc(toName)}
+            </div>
+
+            <div style="font-family:'JetBrains Mono'; font-size:10px; color:var(--ink-dim); margin-top:2px;">
+              ${esc(r.type || '未设关系')} · ${esc(r.tone || '未设倾向')}
+            </div>
+
+            <div style="font-family:'JetBrains Mono'; font-size:9px; color:var(--ink-dim); opacity:.75; margin-top:2px;">
+              ${esc(fromSub || '角色')} → ${esc(toSub || '角色')}
+            </div>
+          </div>
+
+          <button class="toggle-pill ${enabled ? 'on' : ''}" onclick="toggleRelation(${i})">
+            ${enabled ? 'ON' : 'OFF'}
+          </button>
+        </div>
+
+        <div class="entry-body">
+          <div style="font-size:13px; line-height:1.7; color:var(--ink-2); white-space:pre-wrap;">
+            ${esc(r.summary || '暂无关系说明')}
+          </div>
+
+          <div class="entry-meta">
+            <div style="margin-left:auto; display:flex; gap:6px;">
+              <button class="icon-btn" onclick="openRelationEditor(${i})">编辑</button>
+              <button class="icon-btn danger" onclick="deleteRelation(${i})">删除</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function openRelationEditor(index = -1) {
+  ensureRelationsReady();
+  saveCard();
+
+  const actors = getRelationActors();
+
+  if (actors.length < 2) {
+    return modal('关系对象不足', `
+      <p>至少需要两个可选对象，才能建立关系。</p>
+      <p style="font-size:12px; color:var(--ink-dim); line-height:1.7;">
+        可以新增角色，也可以在世界书里添加 NPC / 配角 / 势力条目。
+      </p>
+    `, [
+      { label: '知道了' },
+      { label: '去新增角色', primary: true, onClick: () => goPage('card') }
+    ]);
+  }
+
+  const arr = project.relations || [];
+  const editing = index >= 0 && arr[index];
+
+  const currentCharActor = actors.find(a => {
+    return a.type === 'character' && String(a.rawId) === String(card?.id);
+  }) || actors[0];
+
+  const otherActor = actors.find(a => {
+    return !sameRelationActorId(a.id, currentCharActor.id);
+  }) || actors[1];
+
+  const current = editing ? clonePlain(arr[index]) : {
+    id: makeId('rel'),
+    fromId: currentCharActor.id,
+    toId: otherActor.id,
+    type: '',
+    tone: '',
+    summary: '',
+    enabled: true
+  };
+
+  const box = document.createElement('div');
+
+  box.innerHTML = `
+    <div class="banner show warn" style="margin-bottom:12px;">
+      现在关系对象支持：角色管理里的角色 + 世界书里的 NPC / 条目。
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label>对象 A</label>
+        <select id="relFrom">${relationSelectOptions(current.fromId)}</select>
+      </div>
+
+      <div class="field">
+        <label>对象 B</label>
+        <select id="relTo">${relationSelectOptions(current.toId)}</select>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label>关系类型</label>
+        <input id="relType" type="text" value="${escAttr(current.type || '')}" placeholder="例如：恋人 / 师徒 / 旧识 / 敌对 / 主仆 / 利用">
+      </div>
+
+      <div class="field">
+        <label>关系倾向</label>
+        <input id="relTone" type="text" value="${escAttr(current.tone || '')}" placeholder="例如：暧昧 / 亲密 / 隐瞒 / 敌意 / 依赖">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>关系说明</label>
+      <textarea id="relSummary" rows="5" placeholder="写清楚两人的过去、现在关系、矛盾、秘密、互动方式等">${esc(current.summary || '')}</textarea>
+    </div>
+
+    <label class="check-line ${current.enabled !== false ? 'selected' : ''}">
+      <input id="relEnabled" type="checkbox" ${current.enabled !== false ? 'checked' : ''}>
+      <span>启用这条关系</span>
+      <span class="state-badge">${current.enabled !== false ? '启用' : '关闭'}</span>
+    </label>
+  `;
+
+  modal(editing ? '编辑角色关系' : '添加角色关系', box, [
+    { label: '取消' },
+    {
+      label: editing ? '保存' : '添加',
+      primary: true,
+      onClick: () => {
+        const fromId = document.getElementById('relFrom').value;
+        const toId = document.getElementById('relTo').value;
+
+        if (!fromId || !toId || sameRelationActorId(fromId, toId)) {
+          return modal('关系无效', '<p>对象 A 和对象 B 不能是同一个。</p>', [
+            { label: '返回' }
+          ]);
+        }
+
+        const next = {
+          id: current.id || makeId('rel'),
+          fromId,
+          toId,
+          type: document.getElementById('relType').value.trim() || '未设关系',
+          tone: document.getElementById('relTone').value.trim() || '未设倾向',
+          summary: document.getElementById('relSummary').value.trim(),
+          enabled: document.getElementById('relEnabled').checked
+        };
+
+        if (editing) {
+          project.relations[index] = next;
+        } else {
+          project.relations.push(next);
+        }
+
+        saveProject();
+        renderRelations();
+
+        showTinyNotice(editing ? '关系已保存' : '关系已添加');
+      }
+    }
+  ]);
+
+  setTimeout(() => {
+    bindCheckLineVisual(box, 'relEnabled', '启用', '关闭');
+  }, 0);
+}
+
+function toggleRelation(index) {
+  ensureRelationsReady();
+
+  if (!project.relations[index]) return;
+
+  project.relations[index].enabled = project.relations[index].enabled === false;
+  saveProject();
+  renderRelations();
+}
+
+function deleteRelation(index) {
+  ensureRelationsReady();
+
+  const r = project.relations[index];
+  if (!r) return;
+
+  modal('删除这条关系？', `
+    <p>
+      将删除
+      <strong>${esc(getRelationActorNameById(r.fromId))}</strong>
+      和
+      <strong>${esc(getRelationActorNameById(r.toId))}</strong>
+      的关系记录。
+    </p>
+  `, [
+    { label: '取消' },
+    {
+      label: '删除',
+      primary: true,
+      onClick: () => {
+        project.relations.splice(index, 1);
+        saveProject();
+        renderRelations();
+        showTinyNotice('关系已删除');
+      }
+    }
+  ]);
+}
+
+// ====================================================
+// 关系网预览 / 导出写入检查
+
+function getRelationActorBadge(actor) {
+  if (!actor) return '失效对象';
+
+  if (actor.type === 'character') {
+    return '角色';
+  }
+
+  if (actor.type === 'lore') {
+    return actor.sub || '世界书';
+  }
+
+  return '对象';
+}
+
+function isCurrentCardRelation(r) {
+  if (!r || !card?.id) return false;
+
+  const currentId = `char:${card.id}`;
+
+  return (
+    sameRelationActorId(r.fromId, currentId) ||
+    sameRelationActorId(r.toId, currentId)
+  );
+}
+
+function openRelationMapPreview() {
+  ensureRelationsReady();
+  saveCard();
+
+  const arr = project.relations || [];
+  const active = arr.filter(r => r.enabled !== false);
+
+  if (!active.length) {
+    return modal('关系预览', `
+      <p>当前还没有启用中的关系。</p>
+      <p style="font-size:12px; color:var(--ink-dim); line-height:1.7;">
+        可以先添加关系，或者用 AI 生成关系。
+      </p>
+    `, [
+      { label: '知道了' },
+      { label: '添加关系', primary: true, onClick: () => openRelationEditor() }
+    ]);
+  }
+
+  const currentRelatedCount = active.filter(isCurrentCardRelation).length;
+
+  const html = `
+    <div class="banner show" style="margin-bottom:12px;">
+      当前启用关系：<strong>${active.length}</strong> 条。<br>
+      和当前角色「${esc(card.name || '未命名角色')}」有关：<strong>${currentRelatedCount}</strong> 条。
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:10px; max-height:60vh; overflow:auto; padding-right:4px;">
+      ${active.map((r, i) => {
+        const fromActor = getRelationActorById(r.fromId);
+        const toActor = getRelationActorById(r.toId);
+
+        const fromName = fromActor?.name || '已失效对象';
+        const toName = toActor?.name || '已失效对象';
+
+        const fromBadge = getRelationActorBadge(fromActor);
+        const toBadge = getRelationActorBadge(toActor);
+
+        const currentHit = isCurrentCardRelation(r);
+
+        return `
+          <div class="entry" style="${currentHit ? 'border-color:var(--seal); box-shadow:3px 3px 0 var(--seal);' : ''}">
+            <div class="entry-head">
+              <div class="entry-num">缘 ${String(i + 1).padStart(2, '0')}</div>
+
+              <div style="flex:1; min-width:0;">
+                <div style="font-family:'ZCOOL XiaoWei'; font-size:17px; line-height:1.4;">
+                  ${esc(fromName)} → ${esc(toName)}
+                </div>
+
+                <div style="font-family:'JetBrains Mono'; font-size:10px; color:var(--ink-dim); margin-top:3px;">
+                  ${esc(fromBadge)} → ${esc(toBadge)}
+                  ${currentHit ? ' · 当前角色相关' : ''}
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+              <span style="
+                display:inline-block;
+                padding:3px 8px;
+                background:var(--ink);
+                color:var(--paper);
+                font-family:'JetBrains Mono';
+                font-size:10px;
+              ">${esc(r.type || '未设关系')}</span>
+
+              <span style="
+                display:inline-block;
+                padding:3px 8px;
+                border:1px solid var(--seal);
+                color:var(--seal);
+                font-family:'JetBrains Mono';
+                font-size:10px;
+              ">${esc(r.tone || '未设倾向')}</span>
+            </div>
+
+            <div style="
+              font-size:13px;
+              line-height:1.75;
+              color:var(--ink-2);
+              white-space:pre-wrap;
+            ">${esc(r.summary || '暂无关系说明')}</div>
+
+            <div class="entry-meta" style="margin-top:10px;">
+              <div style="margin-left:auto; display:flex; gap:6px;">
+                <button class="icon-btn" onclick="closeModal(); openRelationEditor(${project.relations.indexOf(r)})">编辑</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+
+  modal('关系网预览', html, [
+    { label: '检查导出', primary: true, onClick: () => openRelationExportPreview() },
+    { label: '关闭' }
+  ]);
+}
+
+function countRelationLoreEntriesInV3(v3) {
+  const entries = v3?.data?.character_book?.entries || [];
+
+  return entries.filter(e => {
+    return e.extensions?.source === 'project_relations';
+  }).length;
+}
+
+function getRelationExportPreviewData() {
+  ensureProjectReady();
+  saveCard();
+
+  const relationReport = getRelationHealthReport();
+
+  let currentCount = 0;
+  let groupCount = 0;
+  let currentError = '';
+  let groupError = '';
+
+  try {
+    const currentV3 = buildV3();
+    currentCount = countRelationLoreEntriesInV3(currentV3);
+  } catch (err) {
+    currentError = err.message || String(err);
+  }
+
+  try {
+    const groupV3 = buildGroupV3();
+    groupCount = countRelationLoreEntriesInV3(groupV3);
+  } catch (err) {
+    groupError = err.message || String(err);
+  }
+
+  const activeRelations = (project.relations || []).filter(r => r.enabled !== false);
+  const currentRelated = activeRelations.filter(isCurrentCardRelation);
+
+  return {
+    activeRelations,
+    currentRelated,
+    currentCount,
+    groupCount,
+    currentError,
+    groupError,
+    relationReport
+  };
+}
+
+function openRelationExportPreview() {
+  const data = getRelationExportPreviewData();
+
+  const {
+    activeRelations,
+    currentRelated,
+    currentCount,
+    groupCount,
+    currentError,
+    groupError,
+    relationReport
+  } = data;
+
+  const currentOk = !currentError && currentCount >= currentRelated.length;
+  const groupOk = !groupError && groupCount >= activeRelations.length;
+
+  const html = `
+    <div class="banner show ${currentOk && groupOk ? '' : 'warn'}" style="margin-bottom:12px;">
+      这里检查的是：关系网有没有被转换成世界书条目写入导出 JSON。
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
+      <div style="border:1px solid var(--line); padding:12px; background:var(--paper);">
+        <div style="font-family:'ZCOOL XiaoWei'; font-size:16px; margin-bottom:6px;">当前角色导出</div>
+        <div style="font-family:'JetBrains Mono'; font-size:11px; color:var(--ink-dim); line-height:1.7;">
+          当前角色相关关系：${currentRelated.length} 条<br>
+          实际写入 JSON：${currentCount} 条
+        </div>
+        <div style="margin-top:8px; color:${currentOk ? 'var(--moss)' : 'var(--seal)'};">
+          ${currentError ? '生成失败' : currentOk ? '✓ 已写入' : '⚠ 可能未完整写入'}
+        </div>
+      </div>
+
+      <div style="border:1px solid var(--line); padding:12px; background:var(--paper);">
+        <div style="font-family:'ZCOOL XiaoWei'; font-size:16px; margin-bottom:6px;">群像卡导出</div>
+        <div style="font-family:'JetBrains Mono'; font-size:11px; color:var(--ink-dim); line-height:1.7;">
+          启用关系：${activeRelations.length} 条<br>
+          实际写入 JSON：${groupCount} 条
+        </div>
+        <div style="margin-top:8px; color:${groupOk ? 'var(--moss)' : 'var(--seal)'};">
+          ${groupError ? '生成失败' : groupOk ? '✓ 已写入' : '⚠ 可能未完整写入'}
+        </div>
+      </div>
+    </div>
+
+    ${
+      currentError
+        ? `<div class="banner show err"><strong>当前角色导出错误：</strong><br>${esc(currentError)}</div>`
+        : ''
+    }
+
+    ${
+      groupError
+        ? `<div class="banner show err"><strong>群像卡导出错误：</strong><br>${esc(groupError)}</div>`
+        : ''
+    }
+
+    ${
+      relationReport.issues.length
+        ? `<div class="banner show err">
+            <strong>关系网严重问题：</strong><br>
+            ${relationReport.issues.map(x => `• ${esc(x)}`).join('<br>')}
+          </div>`
+        : `<div class="banner show">关系网没有发现严重问题。</div>`
+    }
+
+    ${
+      relationReport.warnings.length
+        ? `<div class="banner show warn">
+            <strong>关系网提醒：</strong><br>
+            ${relationReport.warnings.map(x => `• ${esc(x)}`).join('<br>')}
+          </div>`
+        : ''
+    }
+
+    <div class="ref-box" style="margin-top:12px;">
+      <div><code>当前角色 JSON</code> 只写入和当前角色有关的关系。</div>
+      <div><code>群像卡 JSON</code> 会写入所有启用中的关系。</div>
+      <div><code>关闭 OFF 的关系</code> 不会写入导出。</div>
+      <div><code>失效对象</code> 会被体检标出来，建议修复后再导出。</div>
+    </div>
+  `;
+
+  modal('关系导出检查', html, [
+    {
+      label: '自动修复',
+      primary: true,
+      onClick: () => {
+        const fixed = autoRepairRelations();
+        modal('修复完成', `<p>已清理 ${fixed.removed} 条无效或重复关系。</p>`, [
+          { label: '重新检查', primary: true, onClick: () => openRelationExportPreview() },
+          { label: '关闭' }
+        ]);
+      }
+    },
+    {
+      label: '去导出',
+      onClick: () => goPage('export')
+    },
+    {
+      label: '关闭'
+    }
+  ]);
+}
+
+// ====================================================
+// AI 生成 / 修改角色关系
+
+function aiCreateRelationFlow() {
+  ensureRelationsReady();
+  saveCard();
+  
+  const cfg = load(K.apiCurrent, null) || getAPIConfig();
+  
+  if (!cfg) {
+    return modal('请先配置 API', '<p>前往「接口」配置 AI 后再使用。</p>', [
+      { label: '取消' },
+      { label: '去配置', primary: true, onClick: () => goPage('api') }
+    ]);
+  }
+  
+  const actors = getRelationActors();
+  
+  if (actors.length < 2) {
+    return modal('关系对象不足', `
+      <p>至少需要两个可选对象，才能生成关系。</p>
+      <p style="font-size:12px; color:var(--ink-dim); line-height:1.7;">
+        可以先新增角色，或者在世界书里添加 NPC / 配角 / 势力条目。
+      </p>
+    `, [
+      { label: '知道了' }
+    ]);
+  }
+  
+  const box = document.createElement('div');
+  
+  box.innerHTML = `
+    <div class="banner show warn" style="margin-bottom:12px;">
+      AI 会根据角色卡和世界书内容，帮你生成一条关系。你也可以写要求，比如“暧昧但互相隐瞒”。
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label>对象 A</label>
+        <select id="aiRelFrom">${relationSelectOptions(`char:${card.id}`)}</select>
+      </div>
+
+      <div class="field">
+        <label>对象 B</label>
+        <select id="aiRelTo">${relationSelectOptions('')}</select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>生成要求</label>
+      <textarea id="aiRelReq" rows="4" placeholder="例如：两人是旧识，表面疏离，其实互相在意；或者：NPC 暗中利用主角。"></textarea>
+    </div>
+
+    <p style="font-size:12px; color:var(--ink-dim); line-height:1.7;">
+      生成后会自动添加到关系网，你还可以继续手动编辑。
+    </p>
+  `;
+  
+  modal('AI 生成角色关系', box, [
+    { label: '取消' },
+    {
+      label: '开始生成',
+      primary: true,
+      close: false,
+      onClick: async () => {
+        const fromId = document.getElementById('aiRelFrom').value;
+        const toId = document.getElementById('aiRelTo').value;
+        const req = document.getElementById('aiRelReq').value.trim();
+        
+        if (!fromId || !toId || sameRelationActorId(fromId, toId)) {
+          return modal('关系无效', '<p>对象 A 和对象 B 不能是同一个。</p>', [
+            { label: '返回' }
+          ]);
+        }
+        
+        const fromActor = getRelationActorById(fromId);
+        const toActor = getRelationActorById(toId);
+        
+        if (!fromActor || !toActor) {
+          return modal('关系对象失效', '<p>选中的对象不存在，请重新选择。</p>', [
+            { label: '返回' }
+          ]);
+        }
+        
+        const btn = document.querySelector('#modalActions .primary');
+        const old = btn.textContent;
+        
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner"></span>生成中...';
+        
+        try {
+          const prompt = buildRelationAIPrompt(fromActor, toActor, req);
+          const result = await callAPI(cfg, prompt, 3000);
+          const data = parseAIJSON(result);
+          
+          const next = {
+            id: makeId('rel'),
+            fromId,
+            toId,
+            type: data.type || '未设关系',
+            tone: data.tone || '未设倾向',
+            summary: data.summary || '',
+            enabled: true
+          };
+          
+          project.relations.push(next);
+          
+          saveProject();
+          renderRelations();
+          
+          modal('生成完成', `
+            <p>已生成关系：</p>
+            <p>
+              <strong>${esc(getRelationActorNameById(fromId))}</strong>
+              →
+              <strong>${esc(getRelationActorNameById(toId))}</strong>
+            </p>
+            <div class="banner show">
+              关系类型：${esc(next.type)}<br>
+              关系倾向：${esc(next.tone)}
+            </div>
+          `, [
+            { label: '查看关系网', primary: true, onClick: () => goPage('relations') },
+            { label: '关闭' }
+          ]);
+          
+        } catch (err) {
+          console.error(err);
+          modal('生成失败', `<p>${esc(err.message || err)}</p>`, [
+            { label: '关闭' }
+          ]);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = old;
+        }
+      }
+    }
+  ]);
+  
+  setTimeout(() => {
+    const fromSelect = document.getElementById('aiRelFrom');
+    const toSelect = document.getElementById('aiRelTo');
+    
+    if (fromSelect && toSelect && sameRelationActorId(fromSelect.value, toSelect.value)) {
+      const actors = getRelationActors();
+      const other = actors.find(a => !sameRelationActorId(a.id, fromSelect.value));
+      if (other) toSelect.value = other.id;
+    }
+  }, 0);
+}
+
+function buildRelationAIPrompt(fromActor, toActor, req = '') {
+  const fromInfo = describeRelationActorForAI(fromActor);
+  const toInfo = describeRelationActorForAI(toActor);
+  
+  return `你是 SillyTavern 群像角色关系编辑。请根据两个对象的信息，生成一条适合关系网使用的关系设定。
+
+对象 A：
+${fromInfo}
+
+对象 B：
+${toInfo}
+
+用户要求：
+${req || '请根据两人的设定自然生成一条有剧情价值的关系。'}
+
+请严格返回 JSON 对象：
+{
+  "type": "关系类型，例如：旧识 / 恋人 / 暧昧 / 师徒 / 敌对 / 利用 / 保护 / 主仆 / 同盟",
+  "tone": "关系倾向，例如：亲密 / 暧昧 / 疏离 / 隐瞒 / 敌意 / 依赖 / 复杂",
+  "summary": "关系说明，写清楚过去、现在、矛盾、秘密、互动方式，150-300字"
+}
+
+要求：
+1. 不要写成空泛介绍，要有可用于剧情推进的钩子。
+2. 如果其中一方是世界书 NPC，也要自然融入世界书设定。
+3. 不要把 A 和 B 的身份写反。
+4. 不要 Markdown，不要解释。`;
+}
+
+function describeRelationActorForAI(actor) {
+  if (!actor) return '未知对象';
+  
+  if (actor.type === 'character') {
+    const c = actor.character || {};
+    
+    return `类型：角色管理角色
+名称：${actor.name || '未命名'}
+昵称：${c.nickname || '无'}
+标签：${(c.tags || []).join('、') || '无'}
+
+描述：
+${c.description || '暂无'}
+
+性格：
+${c.personality || '暂无'}
+
+场景：
+${c.scenario || '暂无'}`;
+  }
+  
+  if (actor.type === 'lore') {
+    const e = actor.entry || {};
+    
+    return `类型：世界书 NPC / 条目
+名称：${actor.name || e.comment || '未命名世界书对象'}
+来源：${actor.sub || '世界书'}
+关键词：${(e.keys || []).join('、') || '无'}
+
+世界书内容：
+${e.content || '暂无'}`;
+  }
+  
+  return `名称：${actor.name || '未知对象'}`;
+}
+
+// ====================================================
+// 关系网体检 / 自动修复
+
+function getRelationActorSafe(id) {
+  if (!id) return null;
+  
+  if (typeof getRelationActorById === 'function') {
+    return getRelationActorById(id);
+  }
+  
+  // 兜底：如果你还没加 NPC 关系功能，只检查项目角色
+  const cleanId = String(id).replace(/^char:/, '');
+  const c = getCharacterById(cleanId);
+  
+  return c ? {
+    id: `char:${c.id}`,
+    rawId: c.id,
+    type: 'character',
+    name: c.name || '未命名角色',
+    source: c
+  } : null;
+}
+
+function getRelationActorNameSafe(id) {
+  if (!id) return '未选择';
+  
+  if (typeof getRelationActorNameById === 'function') {
+    return getRelationActorNameById(id);
+  }
+  
+  const actor = getRelationActorSafe(id);
+  return actor?.name || '已不存在';
+}
+
+function relationIdsSameSafe(a, b) {
+  if (!a || !b) return false;
+  
+  if (typeof sameRelationActorId === 'function') {
+    return sameRelationActorId(a, b);
+  }
+  
+  return String(a) === String(b);
+}
+
+function getRelationHealthReport() {
+  ensureRelationsReady();
+  
+  const issues = [];
+  const warnings = [];
+  const seen = new Set();
+  
+  (project.relations || []).forEach((r, i) => {
+    const n = i + 1;
+    
+    const fromActor = getRelationActorSafe(r.fromId);
+    const toActor = getRelationActorSafe(r.toId);
+    
+    if (!r.fromId) {
+      issues.push(`关系 ${n} 没有选择角色 A。`);
+    } else if (!fromActor) {
+      issues.push(`关系 ${n} 的角色 A 已不存在：${r.fromId}`);
+    }
+    
+    if (!r.toId) {
+      issues.push(`关系 ${n} 没有选择角色 B。`);
+    } else if (!toActor) {
+      issues.push(`关系 ${n} 的角色 B 已不存在：${r.toId}`);
+    }
+    
+    if (r.fromId && r.toId && relationIdsSameSafe(r.fromId, r.toId)) {
+      issues.push(`关系 ${n} 的两端角色相同。`);
+    }
+    
+    const fromName = getRelationActorNameSafe(r.fromId);
+    const toName = getRelationActorNameSafe(r.toId);
+    
+    if (!String(r.type || '').trim()) {
+      warnings.push(`关系 ${n}「${fromName} → ${toName}」没有关系类型。`);
+    }
+    
+    if (!String(r.tone || '').trim()) {
+      warnings.push(`关系 ${n}「${fromName} → ${toName}」没有关系倾向。`);
+    }
+    
+    if (!String(r.summary || '').trim()) {
+      warnings.push(`关系 ${n}「${fromName} → ${toName}」没有关系说明。`);
+    }
+    
+    const key = [
+      String(r.fromId || ''),
+      String(r.toId || ''),
+      String(r.type || '').trim(),
+      String(r.tone || '').trim(),
+      String(r.summary || '').trim()
+    ].join('::');
+    
+    if (seen.has(key)) {
+      warnings.push(`关系 ${n} 可能和前面的关系重复：${fromName} → ${toName}`);
+    }
+    
+    seen.add(key);
+  });
+  
+  return { issues, warnings };
+}
+
+function autoRepairRelations() {
+  ensureRelationsReady();
+  
+  const before = project.relations.length;
+  const seen = new Set();
+  
+  project.relations = (project.relations || []).filter((r) => {
+    if (!r) return false;
+    
+    const fromOk = !!getRelationActorSafe(r.fromId);
+    const toOk = !!getRelationActorSafe(r.toId);
+    
+    if (!r.fromId || !r.toId || !fromOk || !toOk) {
+      return false;
+    }
+    
+    if (relationIdsSameSafe(r.fromId, r.toId)) {
+      return false;
+    }
+    
+    const key = [
+      String(r.fromId || ''),
+      String(r.toId || ''),
+      String(r.type || '').trim(),
+      String(r.tone || '').trim(),
+      String(r.summary || '').trim()
+    ].join('::');
+    
+    if (seen.has(key)) {
+      return false;
+    }
+    
+    seen.add(key);
+    
+    r.id = r.id || makeId('rel');
+    r.type = String(r.type || '').trim() || '未设关系';
+    r.tone = String(r.tone || '').trim() || '未设倾向';
+    r.summary = String(r.summary || '').trim();
+    
+    if (typeof r.enabled !== 'boolean') {
+      r.enabled = true;
+    }
+    
+    return true;
+  });
+  
+  const removed = before - project.relations.length;
+  
+  saveProject();
+  renderRelations();
+  
+  return { removed };
+}
+
 // ====================================================
 // 备选开场白
 function renderAltGreetings() {
@@ -4372,34 +5645,84 @@ function delLore(i) {
 }
 
 // ====================================================
-// 正则
+// 正则：项目公共正则
+
 function renderRegex() {
   const list = document.getElementById('regexList');
+  if (!list) return;
+  
+  const arr = getProjectRegexScripts();
+  
   list.innerHTML = '';
-  const arr = card.regex_scripts || [];
+  
   document.getElementById('regexCount').textContent = `${arr.length} 条`;
+  
+  if (!arr.length) {
+    list.innerHTML = `
+      <div style="padding:22px; border:2px dashed var(--line); color:var(--ink-dim); text-align:center; line-height:1.7;">
+        当前项目还没有公共正则脚本。<br>
+        添加后，本项目内所有角色都会共用这一套正则。
+      </div>
+    `;
+    return;
+  }
   
   arr.forEach((r, i) => {
     const div = document.createElement('div');
     div.className = 'entry';
+    
     div.innerHTML = `
       <div class="entry-head">
-        <div class="entry-num">${String(i+1).padStart(2,'0')}</div>
-        <input type="text" class="entry-title-input" value="${escAttr(r.scriptName || '')}" placeholder="脚本名" onchange="updateRegex(${i}, 'scriptName', this.value)">
-        <button class="toggle-pill ${!r.disabled ? 'on' : ''}" onclick="toggleRegex(${i})">${!r.disabled ? 'ON' : 'OFF'}</button>
+        <div class="entry-num">${String(i + 1).padStart(2, '0')}</div>
+
+        <input
+          type="text"
+          class="entry-title-input"
+          value="${escAttr(r.scriptName || '')}"
+          placeholder="脚本名"
+          onchange="updateRegex(${i}, 'scriptName', this.value)"
+        >
+
+        <span style="
+          font-family:'JetBrains Mono', monospace;
+          font-size:9px;
+          color:var(--paper);
+          background:var(--moss);
+          padding:3px 7px;
+          white-space:nowrap;
+        ">项目公共</span>
+
+        <button class="toggle-pill ${!r.disabled ? 'on' : ''}" onclick="toggleRegex(${i})">
+          ${!r.disabled ? 'ON' : 'OFF'}
+        </button>
       </div>
+
       <div class="entry-body">
         <div>
           <label style="font-size:11px;">查找 <span class="en">/pattern/flags</span></label>
-          <input type="text" value="${escAttr(r.findRegex || '')}" onchange="updateRegex(${i}, 'findRegex', this.value)" placeholder="/pattern/gi" style="font-family: 'JetBrains Mono', monospace;">
+          <input
+            type="text"
+            value="${escAttr(r.findRegex || '')}"
+            onchange="updateRegex(${i}, 'findRegex', this.value)"
+            placeholder="/pattern/gi"
+            style="font-family: 'JetBrains Mono', monospace;"
+          >
         </div>
-          <div>
-  <label style="font-size:11px;">替换 <span class="en">HTML / CSS / $1</span></label>
-  <textarea rows="4" onchange="updateRegex(${i}, 'replaceString', this.value)" placeholder="替换内容，可写 HTML 和 $1 捕获组" style="font-family: 'JetBrains Mono', monospace; font-size: 12px;">${esc(r.replaceString || '')}</textarea>
-</div>
+
+        <div>
+          <label style="font-size:11px;">替换 <span class="en">HTML / CSS / $1</span></label>
+          <textarea
+            rows="4"
+            onchange="updateRegex(${i}, 'replaceString', this.value)"
+            placeholder="替换内容，可写 HTML 和 $1 捕获组"
+            style="font-family: 'JetBrains Mono', monospace; font-size: 12px;"
+          >${esc(r.replaceString || '')}</textarea>
+        </div>
+
         <div class="entry-meta">
           <div class="entry-meta-row">
             <label>作用域</label>
+
             <select onchange="updateRegexPlacement(${i}, this.value)">
               <option value="1" ${r.placement?.includes(1) ? 'selected' : ''}>用户输入</option>
               <option value="2" ${r.placement?.includes(2) ? 'selected' : ''}>AI 输出</option>
@@ -4407,9 +5730,11 @@ function renderRegex() {
               <option value="4" ${r.placement?.includes(4) ? 'selected' : ''}>世界书</option>
             </select>
           </div>
+
           <div style="display:flex; gap:6px; flex-wrap:wrap; width:100%;">
             <button class="toggle-pill ${r.markdownOnly ? 'on' : ''}" onclick="toggleRegexField(${i}, 'markdownOnly')">仅显示</button>
-                        <button class="toggle-pill ${r.promptOnly ? 'on' : ''}" onclick="toggleRegexField(${i}, 'promptOnly')">仅提示</button>
+            <button class="toggle-pill ${r.promptOnly ? 'on' : ''}" onclick="toggleRegexField(${i}, 'promptOnly')">仅提示</button>
+
             <div style="margin-left:auto; display:flex; gap:6px;">
               <button class="icon-btn" onclick="previewRegexUI(${i})">👁️预览</button>
               <button class="icon-btn" onclick="aiEditEntry('regex', ${i})" style="color: var(--seal); border-color: var(--seal);">✨修改</button>
@@ -4417,36 +5742,89 @@ function renderRegex() {
             </div>
           </div>
         </div>
-
       </div>
     `;
+    
     list.appendChild(div);
   });
 }
 
 function addRegex() {
-  card.regex_scripts = card.regex_scripts || [];
-  card.regex_scripts.push({
-    id: crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(),
-    scriptName: '新脚本', findRegex: '', replaceString: '',
-    trimStrings: [], placement: [2], disabled: false,
-    markdownOnly: false, promptOnly: false, runOnEdit: false, substituteRegex: 0
+  const arr = getProjectRegexScripts();
+  
+  arr.push({
+    id: uid(),
+    scriptName: '新脚本',
+    findRegex: '',
+    replaceString: '',
+    trimStrings: [],
+    placement: [2],
+    disabled: false,
+    markdownOnly: false,
+    promptOnly: false,
+    runOnEdit: false,
+    substituteRegex: 0
   });
-  save(K.card, card);
+  
+  saveProjectRegexScripts();
   renderRegex();
 }
-function updateRegex(i, f, v) { card.regex_scripts[i][f] = v; save(K.card, card); }
-function updateRegexPlacement(i, v) { card.regex_scripts[i].placement = [parseInt(v)]; save(K.card, card); }
-function toggleRegex(i) { card.regex_scripts[i].disabled = !card.regex_scripts[i].disabled; save(K.card, card); renderRegex(); }
-function toggleRegexField(i, f) { card.regex_scripts[i][f] = !card.regex_scripts[i][f]; save(K.card, card); renderRegex(); }
+
+function updateRegex(i, f, v) {
+  const arr = getProjectRegexScripts();
+  if (!arr[i]) return;
+  
+  arr[i][f] = v;
+  
+  saveProjectRegexScripts();
+}
+
+function updateRegexPlacement(i, v) {
+  const arr = getProjectRegexScripts();
+  if (!arr[i]) return;
+  
+  arr[i].placement = [parseInt(v)];
+  
+  saveProjectRegexScripts();
+}
+
+function toggleRegex(i) {
+  const arr = getProjectRegexScripts();
+  if (!arr[i]) return;
+  
+  arr[i].disabled = !arr[i].disabled;
+  
+  saveProjectRegexScripts();
+  renderRegex();
+}
+
+function toggleRegexField(i, f) {
+  const arr = getProjectRegexScripts();
+  if (!arr[i]) return;
+  
+  arr[i][f] = !arr[i][f];
+  
+  saveProjectRegexScripts();
+  renderRegex();
+}
+
 function delRegex(i) {
-  modal('删除？', '<p>无法撤销</p>', [
+  const arr = getProjectRegexScripts();
+  const r = arr[i];
+  
+  if (!r) return;
+  
+  modal('删除？', `<p>将删除公共正则「${esc(r.scriptName || '未命名脚本')}」，此操作无法撤销。</p>`, [
     { label: '取消' },
-    { label: '删除', primary: true, onClick: () => {
-      card.regex_scripts.splice(i, 1);
-      save(K.card, card);
-      renderRegex();
-    }}
+    {
+      label: '删除',
+      primary: true,
+      onClick: () => {
+        arr.splice(i, 1);
+        saveProjectRegexScripts();
+        renderRegex();
+      }
+    }
   ]);
 }
 
@@ -4508,29 +5886,284 @@ function renderPreview() {
   
   const total = (card.description?.length || 0) + (card.personality?.length || 0) + (card.scenario?.length || 0) + (card.mes_example?.length || 0);
   
-  document.getElementById('prevStats').innerHTML = `作者: ${card.creator || '匿名'} · v${card.character_version}<br>描述: ${(card.description?.length || 0)} 字<br>性格: ${(card.personality?.length || 0)} 字 · 场景: ${(card.scenario?.length || 0)} 字<br>开场白: ${(card.first_mes?.length || 0)} 字 + ${(card.alternate_greetings?.length || 0)} 备选<br>世界书: ${(card.lorebook?.entries?.length || 0)} 条<br>正则: ${(card.regex_scripts?.length || 0)} · 变量: ${(card.variables?.length || 0)}<br>人设共 ${total} 字 / 约 ${Math.ceil(total/2.5)} tokens`;
+  document.getElementById('prevStats').innerHTML = `作者: ${card.creator || '匿名'} · v${card.character_version}<br>描述: ${(card.description?.length || 0)} 字<br>性格: ${(card.personality?.length || 0)} 字 · 场景: ${(card.scenario?.length || 0)} 字<br>开场白: ${(card.first_mes?.length || 0)} 字 + ${(card.alternate_greetings?.length || 0)} 备选<br>世界书: ${(card.lorebook?.entries?.length || 0)} 条<br>正则: ${getProjectRegexScripts().length} · 变量: ${(card.variables?.length || 0)}<br>正则: ${(card.regex_scripts?.length || 0)} · 变量: ${(card.variables?.length || 0)}<br>人设共 ${total} 字 / 约 ${Math.ceil(total/2.5)} tokens`;
+}
+
+// ====================================================
+// 导出前体检 / 自动修复
+
+function ensureArray(v) {
+  return Array.isArray(v) ? v : [];
+}
+
+function ensureString(v) {
+  return String(v ?? '');
+}
+
+function normalizeCardForExport(sourceCard) {
+  const c = {
+    ...createEmptyCard(),
+    ...(clonePlain(sourceCard || {}))
+  };
+
+  c.id = c.id || makeId('char');
+  c.name = ensureString(c.name);
+  c.nickname = ensureString(c.nickname);
+  c.creator = ensureString(c.creator);
+  c.character_version = ensureString(c.character_version || '1.0');
+
+  c.tags = ensureArray(c.tags)
+    .map(x => String(x).trim())
+    .filter(Boolean);
+
+  c.description = ensureString(c.description);
+  c.personality = ensureString(c.personality);
+  c.scenario = ensureString(c.scenario);
+  c.mes_example = ensureString(c.mes_example);
+  c.system_prompt = ensureString(c.system_prompt);
+  c.post_history_instructions = ensureString(c.post_history_instructions);
+  c.creator_notes = ensureString(c.creator_notes);
+  c.first_mes = ensureString(c.first_mes);
+
+  c.alternate_greetings = ensureArray(c.alternate_greetings)
+    .map(x => String(x ?? ''))
+    .filter(x => x.trim());
+
+  c.lorebook = {
+    name: ensureString(c.lorebook?.name),
+    scan_depth: Number(c.lorebook?.scan_depth) || 2,
+    token_budget: Number(c.lorebook?.token_budget) || 2048,
+    recursive_scanning: !!c.lorebook?.recursive_scanning,
+    entries: ensureArray(c.lorebook?.entries).map((e, i) => normalizeLoreEntryForExport(e, i))
+  };
+
+  c.regex_scripts = ensureArray(c.regex_scripts).map((r, i) => normalizeRegexForExport(r, i));
+  c.variables = ensureArray(c.variables).map(v => ({
+    name: ensureString(v?.name).trim(),
+    value: ensureString(v?.value)
+  })).filter(v => v.name);
+
+  return c;
+}
+
+function normalizeLoreEntryForExport(e, idx = 0) {
+  const item = e || {};
+
+  return {
+    id: item.id || Date.now() + Math.random(),
+    keys: ensureArray(item.keys)
+      .map(k => String(k).trim())
+      .filter(Boolean),
+    content: ensureString(item.content),
+    comment: ensureString(item.comment || item.name || `世界书${idx + 1}`),
+    name: ensureString(item.name || item.comment || `世界书${idx + 1}`),
+    enabled: item.enabled !== false,
+    insertion_order: Number(item.insertion_order) || 100,
+    case_sensitive: !!item.case_sensitive,
+    use_regex: !!item.use_regex,
+    constant: !!item.constant,
+    position: item.position || 'after_char',
+    extensions: item.extensions && typeof item.extensions === 'object' ? item.extensions : {},
+    selective: item.selective !== false,
+    secondary_keys: ensureArray(item.secondary_keys),
+    priority: Number(item.priority) || 10
+  };
+}
+
+function normalizeRegexForExport(r, idx = 0) {
+  const item = r || {};
+
+  return {
+    id: item.id || uid(),
+    scriptName: ensureString(item.scriptName || item.name || `正则${idx + 1}`),
+    findRegex: ensureString(item.findRegex),
+    replaceString: ensureString(item.replaceString),
+    trimStrings: ensureArray(item.trimStrings),
+    placement: ensureArray(item.placement).length ? ensureArray(item.placement).map(Number).filter(Boolean) : [2],
+    disabled: !!item.disabled,
+    markdownOnly: !!item.markdownOnly,
+    promptOnly: !!item.promptOnly,
+    runOnEdit: !!item.runOnEdit,
+    substituteRegex: Number(item.substituteRegex) || 0
+  };
+}
+
+function getExportIssuesForCard(sourceCard) {
+  const issues = [];
+  const warnings = [];
+
+  const c = normalizeCardForExport(sourceCard);
+
+  if (!c.name.trim()) {
+    warnings.push('角色名为空，导出后在酒馆里会显示为空名。');
+  }
+
+  if (!c.description.trim()) {
+    warnings.push('角色描述为空，AI 可能不知道角色是谁。');
+  }
+
+  if (!c.first_mes.trim()) {
+    warnings.push('主开场白为空，导入后可能没有默认开场。');
+  }
+
+  c.lorebook.entries.forEach((e, i) => {
+    if (!e.content.trim()) {
+      warnings.push(`世界书第 ${i + 1} 条内容为空。`);
+    }
+
+    if (!e.keys.length && !e.constant) {
+      warnings.push(`世界书第 ${i + 1} 条没有关键词，也不是常驻，可能不会触发。`);
+    }
+  });
+
+  c.regex_scripts.forEach((r, i) => {
+    if (!r.scriptName.trim()) {
+      warnings.push(`正则第 ${i + 1} 条没有脚本名。`);
+    }
+
+    if (!r.findRegex.trim()) {
+      warnings.push(`正则「${r.scriptName || i + 1}」没有查找规则。`);
+    }
+
+    if (!r.replaceString.trim()) {
+      warnings.push(`正则「${r.scriptName || i + 1}」没有替换内容。`);
+    }
+  });
+
+  c.variables.forEach((v, i) => {
+    if (!v.name.trim()) {
+      issues.push(`变量第 ${i + 1} 项变量名为空。`);
+    }
+  });
+
+  return { issues, warnings, card: c };
+}
+
+function openExportHealthCheck() {
+  ensureProjectReady();
+  saveCard();
+
+  const current = getExportIssuesForCard(card);
+  const group = project?.characters || [];
+const relationReport = getRelationHealthReport();
+
+  let groupWarnings = 0;
+  let groupIssues = 0;
+
+  group.forEach(c => {
+    const result = getExportIssuesForCard(c);
+    groupWarnings += result.warnings.length;
+    groupIssues += result.issues.length;
+  });
+
+  const currentHtml = `
+    <p><strong>当前角色：</strong>${esc(card.name || '未命名角色')}</p>
+
+    <div style="padding:10px; border:1px solid var(--line); margin-bottom:10px;">
+      <div>严重问题：<strong style="color:var(--seal);">${current.issues.length}</strong> 个</div>
+      <div>提醒事项：<strong style="color:var(--gold);">${current.warnings.length}</strong> 个</div>
+    </div>
+
+    ${
+      current.issues.length
+        ? `<div class="banner show err">${current.issues.map(x => `• ${esc(x)}`).join('<br>')}</div>`
+        : `<div class="banner show">当前角色没有发现会阻断导出的严重问题。</div>`
+    }
+
+    ${
+      current.warnings.length
+        ? `<div class="banner show warn">${current.warnings.map(x => `• ${esc(x)}`).join('<br>')}</div>`
+        : `<div class="banner show">当前角色没有明显提醒项。</div>`
+    }
+
+    <p style="font-size:12px; color:var(--ink-dim); line-height:1.7;">
+  群像卡检查：共 ${project.characters.length} 个角色，严重问题 ${groupIssues} 个，提醒事项 ${groupWarnings} 个。<br>
+  关系网检查：严重问题 ${relationReport.issues.length} 个，提醒事项 ${relationReport.warnings.length} 个。
+</p>
+
+${
+relationReport.issues.length
+? `<div class="banner show err">
+  <strong>关系网严重问题：</strong><br>
+  ${relationReport.issues.map(x => `• ${esc(x)}`).join('<br>')}
+</div>`
+: `<div class="banner show">关系网没有发现会阻断导出的严重问题。</div>`
+}
+
+${
+relationReport.warnings.length
+? `<div class="banner show warn">
+  <strong>关系网提醒：</strong><br>
+  ${relationReport.warnings.map(x => `• ${esc(x)}`).join('<br>')}
+</div>`
+: ''
+}
+  `;
+
+  modal('导出前体检', currentHtml, [
+    {
+      label: '自动修复',
+      primary: true,
+      onClick: () => autoRepairExportData()
+    },
+    {
+      label: '关闭'
+    }
+  ]);
+}
+
+function autoRepairExportData() {
+  ensureProjectReady();
+  saveCard();
+  getProjectRegexScripts();
+  
+  let fixed = 0;
+  const relationFix = autoRepairRelations();
+
+  project.characters.forEach((c, i) => {
+    const before = JSON.stringify(c);
+    const cleaned = normalizeCardForExport(c);
+
+    // 保留原角色 id，避免切换角色错乱
+    cleaned.id = c.id || cleaned.id;
+
+    project.characters[i] = cleaned;
+
+    if (project.activeCharacterId === c.id) {
+      card = cleaned;
+    }
+
+    const after = JSON.stringify(cleaned);
+
+    if (before !== after) {
+      fixed++;
+    }
+  });
+
+  if (!project.activeCharacterId || !project.characters.some(c => c.id === project.activeCharacterId)) {
+    project.activeCharacterId = project.characters[0]?.id || '';
+    card = getActiveCharacter();
+  }
+
+  saveProject();
+  loadCard();
+
+  modal('自动修复完成', `
+  <p>已整理 ${fixed} 个角色的数据结构。</p>
+  <p>已清理 ${relationFix.removed} 条无效或重复关系。</p>
+  <p style="font-size:12px; color:var(--ink-dim); line-height:1.7;">
+    这一步主要修复空数组、缺失字段、旧格式字段、异常变量、失效关系等问题，不会主动改你写好的正文内容。
+  </p>
+`, [
+  { label: '好的' }
+]);
 }
 
 // ====================================================
 // V3 JSON 构建
 function buildV3FromCard(sourceCard) {
-  const c = {
-    ...createEmptyCard(),
-    ...(sourceCard || {})
-  };
-  
-  c.lorebook = c.lorebook || {
-    name: '',
-    scan_depth: 2,
-    token_budget: 2048,
-    recursive_scanning: false,
-    entries: []
-  };
-  
-  c.regex_scripts = c.regex_scripts || [];
-  c.variables = c.variables || [];
-  c.alternate_greetings = c.alternate_greetings || [];
-  
+  const c = normalizeCardForExport(sourceCard);
+
   const extensions = {
     talkativeness: '0.5',
     fav: false,
@@ -4627,6 +6260,7 @@ function mergeCardWithProjectCommonLore(sourceCard) {
   };
   
   const commonBook = getProjectCommonLorebook();
+  
   const commonEntries = (commonBook.entries || []).map(e => ({
     ...clonePlain(e),
     extensions: {
@@ -4636,17 +6270,27 @@ function mergeCardWithProjectCommonLore(sourceCard) {
   }));
   
   const characterEntries = c.lorebook.entries || [];
-  
-  c.lorebook.name = c.lorebook.name || commonBook.name || '';
-  c.lorebook.scan_depth = c.lorebook.scan_depth || commonBook.scan_depth || 2;
-  c.lorebook.token_budget = c.lorebook.token_budget || commonBook.token_budget || 2048;
-  
-  c.lorebook.entries = [
-    ...commonEntries,
-    ...characterEntries
-  ];
-  
-  return c;
+const relationEntries = collectCurrentCharacterRelationLoreEntries(c);
+
+c.lorebook.name = c.lorebook.name || commonBook.name || '';
+c.lorebook.scan_depth = c.lorebook.scan_depth || commonBook.scan_depth || 2;
+c.lorebook.token_budget = c.lorebook.token_budget || commonBook.token_budget || 2048;
+
+c.lorebook.entries = [
+  ...commonEntries,
+  ...relationEntries,
+  ...characterEntries
+];
+
+const projectRegex = getProjectRegexScripts();
+const characterRegex = c.regex_scripts || [];
+
+c.regex_scripts = mergeRegexScriptLists(
+  projectRegex,
+  characterRegex
+);
+
+return c;
 }
 
 function buildV3() {
@@ -4710,15 +6354,24 @@ function switchOutput(name, btn) {
 // 导出
 function downloadJSON() {
   try {
+    ensureProjectReady();
     saveCard();
     
     const json = JSON.stringify(buildV3(), null, 2);
-    const filename = `${safeFileName(card.name || 'character', 'character')}.json`;
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+    const a = document.createElement('a');
     
-    downloadBlobText(json, filename);
+    a.href = URL.createObjectURL(blob);
+    a.download = `${safeFileName(card.name || 'character', 'character')}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    showTinyNotice('JSON 已导出');
   } catch (err) {
     console.error(err);
-    modal('当前角色 JSON 导出失败', `<p>${esc(err.message || err)}</p>`, [
+    modal('导出失败', `<p>${esc(err.message || err)}</p>`, [
       { label: '关闭' }
     ]);
   }
@@ -4726,21 +6379,14 @@ function downloadJSON() {
 
 function copyJSON() {
   try {
+    ensureProjectReady();
     saveCard();
     
-    const text = JSON.stringify(buildV3(), null, 2);
-    
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(text).then(() => {
-        modal('已复制', '<p>当前角色 JSON 已复制。</p>', [
-          { label: '好的' }
-        ]);
-      }).catch(() => {
-        showCopyFallback('当前角色 JSON', text);
-      });
-    } else {
-      showCopyFallback('当前角色 JSON', text);
-    }
+    navigator.clipboard.writeText(JSON.stringify(buildV3(), null, 2)).then(() => {
+      showTinyNotice('当前角色 JSON 已复制');
+    }).catch(() => {
+      modal('复制失败', '<p>无法访问剪贴板，请用导出 JSON 文件的方式保存。</p>');
+    });
   } catch (err) {
     console.error(err);
     modal('复制失败', `<p>${esc(err.message || err)}</p>`, [
@@ -4849,29 +6495,240 @@ function buildProjectPackage() {
   return pkg;
 }
 
+// ====================================================
+// 工作区备份 / 恢复
+
+function buildWorkspaceBackup() {
+  ensureProjectReady();
+  saveCard();
+  
+  const cleanWorkspace = clonePlain(workspace || {
+    spec: 'tavern_atelier_workspace_v1',
+    activeProjectId: project?.id || '',
+    projects: project ? [project] : [],
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  });
+  
+  cleanWorkspace.projects = ensureArray(cleanWorkspace.projects).map(normalizeProject);
+  
+  return {
+    spec: 'tavern_atelier_workspace_backup_v1',
+    app: '造卡所 · Mobile',
+    exportedAt: new Date().toISOString(),
+    activeProjectId: cleanWorkspace.activeProjectId,
+    workspace: cleanWorkspace,
+    note: '这是造卡所完整工作区备份，可用于恢复全部项目。'
+  };
+}
+
+function downloadWorkspaceBackup() {
+  try {
+    const backup = buildWorkspaceBackup();
+    const json = JSON.stringify(backup, null, 2);
+    const date = new Date().toISOString().slice(0, 10);
+    const name = safeFileName(`造卡所_全部项目备份_${date}`, 'tavern_workspace_backup');
+    
+    downloadBlobText(json, `${name}.json`);
+    showTinyNotice('全部项目已备份');
+  } catch (err) {
+    console.error(err);
+    modal('备份失败', `<p>${esc(err.message || err)}</p>`, [
+      { label: '关闭' }
+    ]);
+  }
+}
+
+function copyWorkspaceBackup() {
+  try {
+    const json = JSON.stringify(buildWorkspaceBackup(), null, 2);
+    
+    navigator.clipboard.writeText(json).then(() => {
+      showTinyNotice('全部备份 JSON 已复制');
+    }).catch(() => {
+      modal('复制失败', '<p>无法访问剪贴板，请使用“备份全部项目”下载文件。</p>');
+    });
+  } catch (err) {
+    console.error(err);
+    modal('复制失败', `<p>${esc(err.message || err)}</p>`, [
+      { label: '关闭' }
+    ]);
+  }
+}
+
+function importWorkspaceBackup(input) {
+  const file = input.files?.[0];
+  if (!file) return;
+  
+  const reader = new FileReader();
+  
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      
+      if (data.spec === 'tavern_atelier_workspace_backup_v1') {
+        restoreWorkspaceBackup(data);
+        return;
+      }
+      
+      if (data.spec === 'tavern_atelier_workspace_v1') {
+        restoreWorkspaceBackup({
+          spec: 'tavern_atelier_workspace_backup_v1',
+          workspace: data,
+          activeProjectId: data.activeProjectId
+        });
+        return;
+      }
+      
+      if (data.spec === 'tavern_atelier_project_v1') {
+        importProjectAsNewProject(data);
+        return;
+      }
+      
+      modal('无法识别', `
+        <p>这个文件不是造卡所工作区备份，也不是项目包。</p>
+        <p style="font-size:12px; color:var(--ink-dim); line-height:1.7;">
+          如果它是普通角色卡，请用上面的「导入现有角色卡」按钮。
+        </p>
+      `, [
+        { label: '知道了' }
+      ]);
+      
+    } catch (err) {
+      console.error(err);
+      modal('恢复失败', `<p>${esc(err.message || err)}</p>`, [
+        { label: '关闭' }
+      ]);
+    } finally {
+      input.value = '';
+    }
+  };
+  
+  reader.readAsText(file);
+}
+
+function restoreWorkspaceBackup(data) {
+  const incoming = data.workspace;
+  
+  if (!incoming || !Array.isArray(incoming.projects) || !incoming.projects.length) {
+    throw new Error('备份文件里没有可恢复的项目。');
+  }
+  
+  modal('确认恢复全部备份？', `
+    <p>这个备份里有 <strong>${incoming.projects.length}</strong> 个项目。</p>
+    <p style="color:var(--seal);">
+      恢复后会覆盖当前本地工作区。建议你已经先导出了当前备份。
+    </p>
+  `, [
+    { label: '取消' },
+    {
+      label: '确认恢复',
+      primary: true,
+      onClick: () => {
+        workspace = clonePlain(incoming);
+        workspace.spec = 'tavern_atelier_workspace_v1';
+        workspace.projects = workspace.projects.map(normalizeProject);
+        
+        if (!workspace.activeProjectId || !workspace.projects.some(p => p.id === workspace.activeProjectId)) {
+          workspace.activeProjectId = data.activeProjectId || workspace.projects[0].id;
+        }
+        
+        project = workspace.projects.find(p => p.id === workspace.activeProjectId) || workspace.projects[0];
+        project = normalizeProject(project);
+        workspace.activeProjectId = project.id;
+        
+        card = getActiveCharacter();
+        
+        saveWorkspace();
+        saveProject();
+        loadCard();
+        goPage('card');
+        
+        modal('恢复完成', `
+          <p>已恢复 ${workspace.projects.length} 个项目。</p>
+          <p>当前项目：<strong>${esc(project.title || '未命名项目')}</strong></p>
+        `, [
+          { label: '好的' }
+        ]);
+      }
+    }
+  ]);
+}
+
+function importProjectAsNewProject(data) {
+  if (!data || data.spec !== 'tavern_atelier_project_v1') {
+    throw new Error('不是有效的造卡所项目包。');
+  }
+  
+  if (!Array.isArray(data.characters) || !data.characters.length) {
+    throw new Error('项目包里没有角色。');
+  }
+  
+  if (!workspace) initProject();
+  
+  const imported = normalizeProject(clonePlain(data));
+  
+  imported.id = makeId('project');
+  imported.title = `${imported.title || '导入项目'} · 导入`;
+  
+  imported.characters.forEach(c => {
+    c.id = makeId('char');
+  });
+  
+  imported.activeCharacterId = imported.characters[0]?.id || '';
+  
+  workspace.projects.push(imported);
+  workspace.activeProjectId = imported.id;
+  
+  project = imported;
+  card = getActiveCharacter();
+  
+  saveProject();
+  loadCard();
+  goPage('card');
+  
+  modal('项目导入完成', `
+    <p>已作为新项目导入：<strong>${esc(project.title || '未命名项目')}</strong></p>
+    <p>角色数：${project.characters.length} 人</p>
+  `, [
+    { label: '好的' }
+  ]);
+}
+
 function downloadProjectJSON() {
-  const pkg = buildProjectPackage();
-  const json = JSON.stringify(pkg, null, 2);
-  const name = safeFileName(pkg.title || '造卡所项目', 'tavern_project');
-  downloadBlobText(json, `${name}.tavern-project.json`);
+  try {
+    ensureProjectReady();
+    saveCard();
+    
+    const pkg = buildProjectPackage();
+    const json = JSON.stringify(pkg, null, 2);
+    const name = safeFileName(pkg.title || '造卡所项目', 'tavern_project');
+    
+    downloadBlobText(json, `${name}.tavern-project.json`);
+    showTinyNotice('项目包已导出');
+  } catch (err) {
+    console.error(err);
+    modal('项目包导出失败', `<p>${esc(err.message || err)}</p>`, [
+      { label: '关闭' }
+    ]);
+  }
 }
 
 function copyProjectJSON() {
   try {
+    ensureProjectReady();
+    saveCard();
+    
     const json = JSON.stringify(buildProjectPackage(), null, 2);
     
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(json).then(() => {
-        modal('已复制项目包', '<p>整个项目 JSON 已复制。可保存为 .tavern-project.json 文件。</p>');
-      }).catch(() => {
-        showCopyFallback('项目包 JSON', json);
-      });
-    } else {
-      showCopyFallback('项目包 JSON', json);
-    }
+    navigator.clipboard.writeText(json).then(() => {
+      showTinyNotice('项目包 JSON 已复制');
+    }).catch(() => {
+      modal('复制失败', '<p>无法访问剪贴板，请用导出项目包的方式保存。</p>');
+    });
   } catch (err) {
     console.error(err);
-    modal('复制项目包失败', `<p>${esc(err.message || err)}</p>`, [
+    modal('复制失败', `<p>${esc(err.message || err)}</p>`, [
       { label: '关闭' }
     ]);
   }
@@ -4933,23 +6790,220 @@ function collectGroupRegex(chars) {
   const result = [];
   const seen = new Set();
   
+  const addOne = (r, i = 0) => {
+    if (!r) return;
+    
+    const key = `${r.scriptName || ''}::${r.findRegex || ''}::${r.replaceString || ''}`;
+    
+    if (seen.has(key)) return;
+    seen.add(key);
+    
+    const copy = normalizeRegexScript(clonePlain(r), i);
+    copy.id = uid();
+    
+    result.push(copy);
+  };
+  
+  // 项目公共正则优先加入
+  getProjectRegexScripts().forEach(addOne);
+  
+  // 兼容旧数据：如果某些导入卡仍然带角色正则，也一起带上
   chars.forEach((c, charIndex) => {
     (c.regex_scripts || []).forEach((r, i) => {
-      const key = `${r.scriptName || ''}::${r.findRegex || ''}::${r.replaceString || ''}`;
-      
-      if (seen.has(key)) return;
-      seen.add(key);
-      
-      const copy = normalizeRegexScript(clonePlain(r), i);
-      copy.id = uid();
-      
-      // 不要给正则强行加角色名前缀。
-      // 正则是显示规则，不应该默认变成某个角色专用。
-      result.push(copy);
+      addOne(r, charIndex * 1000 + i);
     });
   });
   
   return result;
+}
+
+function collectGroupRelationsText() {
+  ensureRelationsReady();
+  
+  const arr = project.relations || [];
+  const active = arr.filter(r => r.enabled !== false);
+  
+  if (!active.length) return '暂无明确关系。';
+  
+  return active.map((r, i) => {
+    const fromName = getRelationActorNameSafe(r.fromId);
+const toName = getRelationActorNameSafe(r.toId);
+    
+    return `【关系 ${i + 1}】
+${fromName} → ${toName}
+关系类型：${r.type || '未设'}
+关系倾向：${r.tone || '未设'}
+关系说明：${r.summary || '暂无说明'}`;
+  }).join('\n\n');
+}
+
+function relationActorMatchesCharacter(actorId, characterId) {
+  if (!actorId || !characterId) return false;
+  
+  const a = String(actorId);
+  const c = String(characterId);
+  
+  return a === c || a === `char:${c}` || a.replace(/^char:/, '') === c;
+}
+
+function collectCurrentCharacterRelationLoreEntries(sourceCard) {
+  ensureRelationsReady();
+  
+  const currentId = sourceCard?.id || card?.id || '';
+  const currentName = sourceCard?.name || card?.name || '当前角色';
+  
+  if (!currentId) return [];
+  
+  const active = (project.relations || []).filter(r => {
+    if (r.enabled === false) return false;
+    
+    const fromOk = !!getRelationActorSafe(r.fromId);
+    const toOk = !!getRelationActorSafe(r.toId);
+    
+    if (!fromOk || !toOk) return false;
+    if (relationIdsSameSafe(r.fromId, r.toId)) return false;
+    
+    return (
+      relationActorMatchesCharacter(r.fromId, currentId) ||
+      relationActorMatchesCharacter(r.toId, currentId)
+    );
+  });
+  
+  return active.map((r, i) => {
+    const fromName = getRelationActorNameSafe(r.fromId);
+    const toName = getRelationActorNameSafe(r.toId);
+    
+    const side = relationActorMatchesCharacter(r.fromId, currentId) ?
+      'A端' :
+      'B端';
+    
+    return {
+      id: makeId('single_relation_lore'),
+      keys: [currentName, fromName, toName, r.type, r.tone].filter(Boolean),
+      content: `【当前角色关系】
+当前导出角色：${currentName}
+当前角色位于关系：${side}
+
+${fromName} → ${toName}
+关系类型：${r.type || '未设'}
+关系倾向：${r.tone || '未设'}
+
+关系说明：
+${r.summary || '暂无说明'}
+
+写作要求：
+当剧情涉及 ${fromName} 和 ${toName} 时，必须参考这条关系。不要写反两人的亲疏、立场、秘密、矛盾或暧昧程度。`,
+      comment: `[关系] ${fromName} → ${toName}`,
+      name: `[关系] ${fromName} → ${toName}`,
+      enabled: true,
+      insertion_order: 55 + i,
+      case_sensitive: false,
+      use_regex: false,
+      constant: true,
+      position: 'before_char',
+      extensions: {
+        source: 'project_relations_single_export',
+        relation_id: r.id || '',
+        export_for_character_id: currentId,
+        export_for_character_name: currentName
+      },
+      selective: true,
+      secondary_keys: [],
+      priority: 25
+    };
+  });
+}
+
+function collectGroupRelationLoreEntries() {
+  ensureRelationsReady();
+  
+  const arr = project.relations || [];
+  const active = arr.filter(r => r.enabled !== false);
+  
+  return active.map((r, i) => makeRelationLoreEntryForExport(r, i, 'group'));
+}
+
+// ====================================================
+// 当前角色导出：把关系网写入当前角色世界书
+
+function isRelationInvolvesCard(r, sourceCard = card) {
+  if (!r || !sourceCard?.id) return false;
+  
+  const currentId = `char:${sourceCard.id}`;
+  
+  return (
+    sameRelationActorId(r.fromId, currentId) ||
+    sameRelationActorId(r.toId, currentId)
+  );
+}
+
+function makeRelationLoreEntryForExport(r, i = 0, mode = 'current') {
+  const fromName = getRelationActorNameSafe(r.fromId);
+const toName = getRelationActorNameSafe(r.toId);
+
+  const fromActor = getRelationActorById(r.fromId);
+  const toActor = getRelationActorById(r.toId);
+  
+  return {
+    id: makeId('relation_export_lore'),
+    keys: [
+      fromName,
+      toName,
+      r.type,
+      r.tone
+    ].filter(Boolean),
+    
+    content: `【角色关系】
+${fromName} → ${toName}
+
+关系类型：${r.type || '未设'}
+关系倾向：${r.tone || '未设'}
+
+关系说明：
+${r.summary || '暂无说明'}
+
+写作要求：
+当 ${fromName} 与 ${toName} 同时出现，或其中一方被提及时，必须参考这条关系。
+不要写反两人的亲疏、旧怨、秘密、立场、暧昧程度或互动方式。`,
+    
+    comment: mode === 'group' ?
+      `[关系] ${fromName} → ${toName}` :
+      `[当前角色关系] ${fromName} → ${toName}`,
+    
+    enabled: true,
+    insertion_order: 58 + i,
+    case_sensitive: false,
+    use_regex: false,
+    constant: true,
+    position: 'before_char',
+    
+    extensions: {
+      source: 'project_relations',
+      relation_id: r.id || '',
+      relation_export_mode: mode,
+      from_id: r.fromId || '',
+      to_id: r.toId || '',
+      from_type: fromActor?.type || '',
+      to_type: toActor?.type || ''
+    },
+    
+    selective: true,
+    secondary_keys: [],
+    priority: 20
+  };
+}
+
+function collectCurrentCardRelationLoreEntries(sourceCard = card) {
+  ensureRelationsReady();
+  
+  const arr = project.relations || [];
+  
+  const active = arr.filter(r => {
+    if (r.enabled === false) return false;
+    return isRelationInvolvesCard(r, sourceCard);
+  });
+  
+  return active.map((r, i) => makeRelationLoreEntryForExport(r, i, 'current'));
 }
 
 function collectGroupVars(chars) {
@@ -5011,15 +7065,21 @@ ${c.scenario || '暂无'}`;
 4. 如果场景适合多人互动，可以让多个角色依次回应。
 5. 角色关系应依据各自设定自然发展，不要强行让所有人同时出现。`;
   
+  const relationsText = collectGroupRelationsText();
+  
   const scenario = `项目名：${projectTitle}
 
 这是一个由多个角色组成的群像项目。当前包含 ${chars.length} 名角色：
 ${chars.map((c, i) => `${i + 1}. ${c.name || `角色${i + 1}`}：${(c.tags || []).join('、') || '暂无标签'}`).join('\n')}
 
+【角色关系网】
+${relationsText}
+
 使用方式：
 - 用户可以指定想和哪位角色互动。
 - 如果用户没有指定角色，可以根据当前剧情自然安排角色登场。
-- 多角色同时出现时，需要保持每个人的语气和立场差异。`;
+- 多角色同时出现时，需要保持每个人的语气和立场差异。
+- 当关系网中存在明确关系时，必须优先参考关系网，不要写反人物亲疏、秘密、矛盾或暧昧程度。`;
   
   const first_mes = chars[0]?.first_mes ?
     `【${chars[0].name || '角色1'}】\n${chars[0].first_mes}` :
@@ -5066,7 +7126,10 @@ ${chars.map((c, i) => `${i + 1}. ${c.name || `角色${i + 1}`}：${(c.tags || []
       scan_depth: 2,
       token_budget: 2048,
       recursive_scanning: false,
-      entries: collectGroupLorebookEntries(chars)
+      entries: [
+  ...collectGroupLorebookEntries(chars),
+  ...collectGroupRelationLoreEntries()
+]
     },
     regex_scripts: collectGroupRegex(chars),
     variables: collectGroupVars(chars)
@@ -5081,34 +7144,43 @@ function buildGroupV3() {
 }
 
 function downloadGroupJSON() {
-  const v3 = buildGroupV3();
-  const json = JSON.stringify(v3, null, 2);
-  const name = safeFileName(v3.data?.name || project?.title || 'group_card', 'group_card');
-  downloadBlobText(json, `${name}_群像卡.json`);
-}
-
-function copyGroupJSON() {
   try {
-    const json = JSON.stringify(buildGroupV3(), null, 2);
+    ensureProjectReady();
+    saveCard();
     
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(json).then(() => {
-        modal('已复制群像卡', '<p>群像卡 JSON 已复制，可保存为 JSON 文件后导入酒馆。</p>');
-      }).catch(() => {
-        showCopyFallback('群像卡 JSON', json);
-      });
-    } else {
-      showCopyFallback('群像卡 JSON', json);
-    }
+    const v3 = buildGroupV3();
+    const json = JSON.stringify(v3, null, 2);
+    const name = safeFileName(v3.data?.name || project?.title || 'group_card', 'group_card');
+    
+    downloadBlobText(json, `${name}_群像卡.json`);
+    showTinyNotice('群像卡已导出');
   } catch (err) {
     console.error(err);
-    modal('复制群像卡失败', `<p>${esc(err.message || err)}</p>`, [
+    modal('群像卡导出失败', `<p>${esc(err.message || err)}</p>`, [
       { label: '关闭' }
     ]);
   }
 }
 
-let customCoverImg = null;
+function copyGroupJSON() {
+  try {
+    ensureProjectReady();
+    saveCard();
+    
+    const json = JSON.stringify(buildGroupV3(), null, 2);
+    
+    navigator.clipboard.writeText(json).then(() => {
+      showTinyNotice('群像卡 JSON 已复制');
+    }).catch(() => {
+      modal('复制失败', '<p>无法访问剪贴板，请用导出群像卡的方式保存。</p>');
+    });
+  } catch (err) {
+    console.error(err);
+    modal('复制失败', `<p>${esc(err.message || err)}</p>`, [
+      { label: '关闭' }
+    ]);
+  }
+}
 
 function loadCustomCover(input) {
   const file = input.files[0];
@@ -5288,13 +7360,11 @@ function importCard(input) {
         const data = JSON.parse(e.target.result);
 
 if (data.spec === 'tavern_atelier_project_v1') {
-  importProjectData(data);
-  modal('✓ 项目包已导入', `<p>项目：<strong>${esc(project.title || '未命名项目')}</strong><br>角色数：${project.characters.length}</p>`);
+  importProjectData(data, 'ask');
   return;
 }
 
-importCardData(data);
-modal('✓ 已导入', `<p>角色：<strong>${esc(card.name)}</strong></p>`);
+importCardData(data, 'ask');
       } catch (err) {
         modal('✗ 失败', `<p>${err.message}</p>`);
       }
@@ -5308,8 +7378,7 @@ modal('✓ 已导入', `<p>角色：<strong>${esc(card.name)}</strong></p>`);
         const json = extractCharaChunk(bytes);
         if (!json) throw new Error('PNG 中无角色卡数据');
         const data = JSON.parse(json);
-        importCardData(data);
-        modal('✓ 已导入', `<p>从 PNG 导入：<strong>${card.name}</strong></p>`);
+importCardData(data, 'ask');
       } catch (err) {
         modal('✗ 失败', `<p>${err.message}</p>`);
       }
@@ -5346,93 +7415,257 @@ function extractCharaChunk(bytes) {
   return null;
 }
 
+function remapImportedProjectIds(p) {
+  const idMap = {};
+
+  p.id = makeId('project');
+
+  p.characters.forEach(c => {
+    const oldId = c.id;
+    c.id = makeId('char');
+
+    if (oldId) {
+      idMap[oldId] = c.id;
+    }
+  });
+
+  if (idMap[p.activeCharacterId]) {
+    p.activeCharacterId = idMap[p.activeCharacterId];
+  } else {
+    p.activeCharacterId = p.characters[0]?.id || '';
+  }
+
+  p.relations = (p.relations || []).map(rel => {
+    const copy = { ...rel };
+
+    ['from', 'to', 'source', 'target', 'characterId', 'charId', 'ownerCharacterId', 'sourceCharacterId', 'targetCharacterId'].forEach(k => {
+      if (copy[k] && idMap[copy[k]]) {
+        copy[k] = idMap[copy[k]];
+      }
+    });
+
+    return copy;
+  });
+
+  return p;
+}
+
 function importProjectData(data) {
   if (!data || data.spec !== 'tavern_atelier_project_v1') {
     throw new Error('不是有效的造卡所项目包。');
   }
-  
+
   if (!Array.isArray(data.characters) || !data.characters.length) {
     throw new Error('项目包里没有角色数据。');
   }
-  
-  project = clonePlain(data);
-  
-  project.characters.forEach((c, i) => {
-    c.id = c.id || makeId('char');
-    c.name = c.name || (i === 0 ? '' : `角色${i + 1}`);
-    c.lorebook = c.lorebook || {
-      name: '',
-      scan_depth: 2,
-      token_budget: 2048,
-      recursive_scanning: false,
-      entries: []
-    };
-    c.regex_scripts = c.regex_scripts || [];
-    c.variables = c.variables || [];
-    c.alternate_greetings = c.alternate_greetings || [];
-  });
-  
-  if (!project.activeCharacterId || !project.characters.some(c => c.id === project.activeCharacterId)) {
-    project.activeCharacterId = project.characters[0].id;
-  }
-  
-  card = getActiveCharacter();
-  
-  saveProject();
-  localStorage.setItem(K.card, JSON.stringify(card));
-  
-  loadCard();
+
+  if (!workspace) initProject();
+
+  const imported = normalizeProject(clonePlain(data));
+
+  modal('导入项目包', `
+    <p>检测到项目包：<strong>${esc(imported.title || '未命名项目')}</strong></p>
+    <p>角色数：${imported.characters.length} 人</p>
+    <p style="font-size:12px; color:var(--ink-dim); line-height:1.7;">
+      建议选择“作为新项目导入”，这样不会覆盖当前项目。
+    </p>
+  `, [
+    {
+      label: '作为新项目',
+      primary: true,
+      onClick: () => importProjectAsNewProject(imported)
+    },
+    {
+      label: '覆盖当前',
+      onClick: () => {
+        const keepId = project?.id || imported.id;
+
+        project = imported;
+        project.id = keepId;
+
+        if (!project.activeCharacterId || !project.characters.some(c => c.id === project.activeCharacterId)) {
+          project.activeCharacterId = project.characters[0].id;
+        }
+
+        card = getActiveCharacter();
+
+        saveProject();
+        loadCard();
+        goPage('card');
+
+        modal('覆盖完成', `
+          <p>当前项目已替换为：<strong>${esc(project.title || '未命名项目')}</strong></p>
+        `, [
+          { label: '好的' }
+        ]);
+      }
+    },
+    {
+      label: '取消'
+    }
+  ]);
 }
 
-function importCardData(data) {
-  const d = data.data || data;
+function normalizeImportedCardData(data) {
+  const d = data?.data || data || {};
+  const next = createEmptyCard(d.name || data?.name || '导入角色');
   
-  card.name = d.name || '';
-  card.nickname = d.nickname || '';
-  card.creator = d.creator || data.creator || '';
-  card.character_version = d.character_version || '1.0';
-  card.tags = d.tags || [];
-  card.description = d.description || '';
-  card.personality = d.personality || '';
-  card.scenario = d.scenario || '';
-  card.mes_example = d.mes_example || '';
-  card.system_prompt = d.system_prompt || '';
-  card.post_history_instructions = d.post_history_instructions || '';
-  card.creator_notes = d.creator_notes || data.creatorcomment || '';
-  card.first_mes = d.first_mes || '';
-  card.alternate_greetings = d.alternate_greetings || [];
+  next.name = d.name || data?.name || '';
+  next.nickname = d.nickname || '';
+  next.creator = d.creator || data?.creator || '';
+  next.character_version = d.character_version || data?.character_version || '1.0';
+  next.tags = Array.isArray(d.tags) ? d.tags : [];
   
-  const book = d.character_book || d.lorebook;
+  next.description = d.description || '';
+  next.personality = d.personality || '';
+  next.scenario = d.scenario || '';
+  next.mes_example = d.mes_example || '';
+  next.system_prompt = d.system_prompt || '';
+  next.post_history_instructions = d.post_history_instructions || '';
+  next.creator_notes = d.creator_notes || data?.creatorcomment || '';
+  next.first_mes = d.first_mes || '';
+  next.alternate_greetings = Array.isArray(d.alternate_greetings) ? d.alternate_greetings : [];
+  
+  const book = d.character_book || d.lorebook || data?.character_book || data?.lorebook;
+  
   if (book) {
-    card.lorebook = {
+    next.lorebook = {
       name: book.name || '',
       scan_depth: book.scan_depth || 2,
       token_budget: book.token_budget || 2048,
-      recursive_scanning: book.recursive_scanning || false,
-      entries: (book.entries || []).map(e => ({
+      recursive_scanning: !!book.recursive_scanning,
+      entries: (book.entries || []).map((e, idx) => normalizeLoreEntry({
         id: e.id || Date.now() + Math.random(),
-        keys: e.keys || [],
+        keys: Array.isArray(e.keys) ? e.keys : [],
         content: e.content || '',
-        comment: e.comment || e.name || '',
+        comment: e.comment || e.name || `条目${idx + 1}`,
         enabled: e.enabled !== false,
         insertion_order: e.insertion_order ?? 100,
         case_sensitive: !!e.case_sensitive,
         use_regex: !!e.use_regex,
         constant: !!e.constant,
         position: e.position || 'after_char',
-        extensions: e.extensions || {}
-      }))
+        extensions: e.extensions || {},
+        selective: e.selective !== false,
+        secondary_keys: e.secondary_keys || [],
+        priority: e.priority ?? 10
+      }, idx))
     };
   }
   
   const exts = d.extensions || {};
-  if (exts.regex_scripts) card.regex_scripts = exts.regex_scripts;
-  if (exts.variables) {
-    card.variables = Object.entries(exts.variables).map(([name, value]) => ({ name, value }));
+  
+  if (Array.isArray(exts.regex_scripts)) {
+    next.regex_scripts = exts.regex_scripts.map((r, i) => normalizeRegexScript(r, i));
   }
   
-  save(K.card, card);
-  loadCard();
+  if (exts.variables && typeof exts.variables === 'object') {
+    next.variables = Object.entries(exts.variables).map(([name, value]) => ({
+      name,
+      value: String(value ?? '')
+    }));
+  }
+  
+  return next;
+}
+
+function importCardData(data, mode = 'ask') {
+  ensureProjectReady();
+
+  const imported = normalizeImportedCardData(data);
+
+  if (mode === 'ask') {
+    const body = `
+      <p>检测到角色卡：<strong>${esc(imported.name || '未命名角色')}</strong></p>
+      <p style="font-size:12px; color:var(--ink-dim); line-height:1.7;">
+        请选择导入方式。建议用「添加为新角色」，这样不会覆盖你现在正在做的卡。
+      </p>
+    `;
+
+    return modal('导入角色卡', body, [
+      {
+        label: '覆盖当前',
+        onClick: () => importCardData(data, 'replace')
+      },
+      {
+        label: '添加新角色',
+        primary: true,
+        onClick: () => importCardData(data, 'new_character')
+      },
+      {
+        label: '新建项目',
+        onClick: () => importCardData(data, 'new_project')
+      }
+    ]);
+  }
+
+  saveCard();
+
+  if (mode === 'replace') {
+    const keepId = card.id;
+
+    Object.keys(card).forEach(k => delete card[k]);
+    Object.assign(card, imported);
+
+    card.id = keepId;
+
+    const idx = project.characters.findIndex(c => c.id === keepId);
+    if (idx >= 0) {
+      project.characters[idx] = card;
+    }
+
+    saveProject();
+    loadCard();
+    goPage('card');
+
+    modal('导入完成', `<p>已覆盖当前角色：<strong>${esc(card.name || '未命名角色')}</strong></p>`, [
+      { label: '好的' }
+    ]);
+
+    return;
+  }
+
+  if (mode === 'new_character') {
+    imported.id = makeId('char');
+
+    project.characters.push(imported);
+    project.activeCharacterId = imported.id;
+    card = imported;
+
+    saveProject();
+    loadCard();
+    goPage('card');
+
+    modal('导入完成', `<p>已添加为新角色：<strong>${esc(card.name || '未命名角色')}</strong></p>`, [
+      { label: '好的' }
+    ]);
+
+    return;
+  }
+
+  if (mode === 'new_project') {
+    const p = createEmptyProject(imported.name ? `${imported.name} 项目` : '导入角色项目');
+
+    imported.id = makeId('char');
+
+    p.characters = [imported];
+    p.activeCharacterId = imported.id;
+    p.title = imported.name ? `${imported.name} 项目` : '导入角色项目';
+
+    workspace.projects.push(p);
+    workspace.activeProjectId = p.id;
+
+    project = normalizeProject(p);
+    card = getActiveCharacter();
+
+    saveProject();
+    loadCard();
+    goPage('card');
+
+    modal('导入完成', `<p>已新建项目：<strong>${esc(project.title)}</strong></p>`, [
+      { label: '好的' }
+    ]);
+  }
 }
 
 // ====================================================
@@ -5726,34 +7959,114 @@ function newCard() {
   modal('新建空项目？', '<p>当前项目里的所有角色都会被清空，请确认已经导出或备份。</p>', [
     { label: '取消' },
     {
-      label: '新建',
+  label: '新建',
+  primary: true,
+  onClick: () => {
+    project = createEmptyProject('未命名项目');
+    card = getActiveCharacter();
+    
+    if (!workspace) {
+      workspace = {
+        spec: 'tavern_atelier_workspace_v1',
+        activeProjectId: project.id,
+        projects: [],
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+    }
+    
+    workspace.projects.push(project);
+    workspace.activeProjectId = project.id;
+    
+    saveProject();
+    localStorage.setItem(K.card, JSON.stringify(card));
+    
+    loadCard();
+    goPage('card');
+    
+    showTinyNotice('已新建空项目');
+  }
+}
+  ]);
+}
+
+function openLocalDataTools() {
+  ensureProjectReady();
+  
+  const body = `
+    <p style="font-size:13px; color:var(--ink-dim); line-height:1.7;">
+      当前本地保存了 ${workspace?.projects?.length || 0} 个项目。
+      清理前强烈建议先点「备份全部项目」。
+    </p>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <button type="button" onclick="closeModal(); downloadWorkspaceBackup()">备份全部项目</button>
+      <button type="button" onclick="closeModal(); autoRepairExportData()">修复数据结构</button>
+
+      <button type="button" class="ghost" onclick="closeModal(); hardReloadFromStorage()">从本地重载</button>
+      <button type="button" class="ghost" onclick="closeModal(); resetCurrentWorkspaceConfirm()">清空并新建</button>
+    </div>
+  `;
+  
+  modal('本地数据工具', body, [
+    { label: '关闭' }
+  ]);
+}
+
+function hardReloadFromStorage() {
+  workspace = null;
+  project = null;
+  card = null;
+  
+  initProject();
+  loadCard();
+  goPage('card');
+  
+  showTinyNotice('已从本地重载');
+}
+
+function resetCurrentWorkspaceConfirm() {
+  modal('确认清空本地工作区？', `
+    <p style="color:var(--seal);">
+      这会清空当前造卡所的全部项目数据。请确认你已经备份。
+    </p>
+  `, [
+    { label: '取消' },
+    {
+      label: '确认清空',
       primary: true,
       onClick: () => {
-        const first = createEmptyCard('');
-        project = {
-          spec: 'tavern_atelier_project_v1',
-          title: '未命名项目',
-          mode: 'multi',
-          activeCharacterId: first.id,
-          characters: [first],
-          relations: [],
+        localStorage.removeItem(K.card);
+        localStorage.removeItem(K.project);
+        localStorage.removeItem(K.workspace);
+        
+        const fresh = createEmptyProject('未命名项目');
+        
+        workspace = {
+          spec: 'tavern_atelier_workspace_v1',
+          activeProjectId: fresh.id,
+          projects: [fresh],
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString()
         };
         
-        card = first;
+        project = fresh;
+        card = getActiveCharacter();
         
+        saveWorkspace();
         saveProject();
-        localStorage.setItem(K.card, JSON.stringify(card));
         
         loadCard();
         goPage('card');
         
-        showTinyNotice('已新建空项目');
+        modal('已清空', '<p>已经重建一个空白项目。</p>', [
+          { label: '好的' }
+        ]);
       }
     }
   ]);
 }
+
 // ====================================================
 // 🧩 做卡预设导入：自动识别每一块对应关系
 
@@ -6399,7 +8712,7 @@ function applyRegexToText(r, text) {
 }
 
 function previewRegexUI(i) {
-  const r = card.regex_scripts[i];
+  const r = getProjectRegexScripts()[i];
 
   if (!r) {
     return modal('预览失败', '<p>没有找到这条正则。</p>', [
@@ -7084,8 +9397,8 @@ ${req}
 
 function aiEditRegexAll() {
   saveCard();
-
-  const arr = card.regex_scripts || [];
+  
+  const arr = getProjectRegexScripts();
 
   pickTargetsForEdit({
     title: '选择要修改的正则脚本',
@@ -7150,14 +9463,14 @@ ${req}
             const old = card.regex_scripts[idx];
             delete item._index;
 
-            card.regex_scripts[idx] = normalizeRegexScript({
-              ...old,
-              ...item
-            }, idx);
+            arr[idx] = normalizeRegexScript({
+  ...old,
+  ...item
+}, idx);
           });
 
-          save(K.card, card);
-          renderRegex();
+          saveProjectRegexScripts();
+renderRegex();
         }
       );
     }
@@ -7622,43 +9935,72 @@ async function aiGenerate(type) {
   
   modal('✓ 已添加', `<p>已按你的要求新增 1 条世界书：<strong>${esc(e.comment || e.name || '新世界书条目')}</strong></p>`);
 } else if (type === 'regex') {
-      const data = JSON.parse(result);
-      card.regex_scripts = card.regex_scripts || [];
-      card.regex_scripts.push({
-        id: crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(),
-        scriptName: data.scriptName || '新脚本',
-        findRegex: data.findRegex || '',
-        replaceString: data.replaceString || '',
-        trimStrings: [], placement: data.placement || [2],
-        disabled: false, markdownOnly: false,
-        promptOnly: false, runOnEdit: false, substituteRegex: 0
-      });
-            save(K.card, card);
-      renderRegex();
-      modal('✓ 已添加', `<p>${data.scriptName}</p>`);
-    } else if (type === 'ui_beautify') {
-      const data = JSON.parse(result);
-      card.lorebook.entries = card.lorebook.entries || [];
-      card.lorebook.entries.push({
-        id: Date.now() + Math.random(),
-        keys: data.lore.keys || [], content: data.lore.content || '',
-        comment: data.lore.comment || 'UI美化规则', enabled: true,
-        insertion_order: 50, case_sensitive: false, use_regex: false, constant: true,
-        position: 'before_char', extensions: {}
-      });
-      card.regex_scripts = card.regex_scripts || [];
-      card.regex_scripts.push({
-        id: crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(),
-        scriptName: data.regex.scriptName || 'UI美化正则',
-        findRegex: data.regex.findRegex || '', replaceString: data.regex.replaceString || '',
-        trimStrings: [], placement: data.regex.placement || [2], disabled: false,
-        markdownOnly: false, promptOnly: false, runOnEdit: false, substituteRegex: 0
-      });
-            save(K.card, card);
-      renderLoreEntries();
-      renderRegex();
-      modal('✓ 联合生成成功', `<p>已自动添加 1 条世界书和 1 条正则脚本。</p>`);
-      }
+  const data = JSON.parse(result);
+  
+  const arr = getProjectRegexScripts();
+  
+  arr.push({
+    id: uid(),
+    scriptName: data.scriptName || '新脚本',
+    findRegex: data.findRegex || '',
+    replaceString: data.replaceString || '',
+    trimStrings: [],
+    placement: data.placement || [2],
+    disabled: false,
+    markdownOnly: false,
+    promptOnly: false,
+    runOnEdit: false,
+    substituteRegex: 0
+  });
+  
+  saveProjectRegexScripts();
+  renderRegex();
+  
+  modal('✓ 已添加', `<p>${esc(data.scriptName || '新脚本')} 已添加到项目公共正则。</p>`);
+} else if (type === 'ui_beautify') {
+  const data = JSON.parse(result);
+  
+  const commonBook = getProjectCommonLorebook();
+  
+  commonBook.entries.push({
+    id: Date.now() + Math.random(),
+    keys: data.lore.keys || [],
+    content: data.lore.content || '',
+    comment: data.lore.comment || 'UI美化规则',
+    enabled: true,
+    insertion_order: 50,
+    case_sensitive: false,
+    use_regex: false,
+    constant: true,
+    position: 'before_char',
+    extensions: {
+      scope: 'project_common',
+      source: 'ui_beautify'
+    }
+  });
+  
+  const arr = getProjectRegexScripts();
+  
+  arr.push({
+    id: uid(),
+    scriptName: data.regex.scriptName || 'UI美化正则',
+    findRegex: data.regex.findRegex || '',
+    replaceString: data.regex.replaceString || '',
+    trimStrings: [],
+    placement: data.regex.placement || [2],
+    disabled: false,
+    markdownOnly: false,
+    promptOnly: false,
+    runOnEdit: false,
+    substituteRegex: 0
+  });
+  
+  saveProjectRegexScripts();
+  renderLoreEntries();
+  renderRegex();
+  
+  modal('✓ 联合生成成功', `<p>已添加 1 条项目普通世界书和 1 条项目公共正则。切换角色也不会消失。</p>`);
+}
       else if (type === 'vars') {
         const arr = JSON.parse(result);
         card.variables = card.variables || [];
